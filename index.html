@@ -1,0 +1,2778 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>SHADOW SEEK ULTRA // 3D Прятки</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&family=JetBrains+Mono:wght@600;800&display=swap" rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-touch-callout: none;
+        }
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: #05070d;
+            font-family: 'Inter', sans-serif;
+            color: #f8fafc;
+            touch-action: none;
+        }
+        #game-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 1;
+            display: block;
+            touch-action: none;
+        }
+        .glass {
+            background: rgba(10, 14, 24, 0.82);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            box-shadow: 0 12px 36px rgba(0, 0, 0, 0.65);
+        }
+        .glass-card {
+            background: rgba(18, 25, 42, 0.72);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #06b6d4 0%, #2563eb 100%);
+            box-shadow: 0 4px 22px rgba(6, 182, 212, 0.38);
+            transition: transform 0.1s ease, filter 0.12s ease;
+        }
+        .btn-primary:active { transform: scale(0.96); filter: brightness(1.12); }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #f43f5e 0%, #be123c 100%);
+            box-shadow: 0 4px 22px rgba(244, 63, 94, 0.38);
+            transition: transform 0.1s ease, filter 0.12s ease;
+        }
+        .btn-danger:active { transform: scale(0.96); filter: brightness(1.12); }
+
+        .safe-hud {
+            padding-top: max(8px, env(safe-area-inset-top));
+            padding-bottom: max(10px, env(safe-area-inset-bottom));
+            padding-left: max(12px, env(safe-area-inset-left));
+            padding-right: max(12px, env(safe-area-inset-right));
+        }
+
+        /* Реалистичная виньетка сердцебиения и напряжения */
+        #tension-vignette {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 4;
+            box-shadow: inset 0 0 55px rgba(0, 0, 0, 0.55);
+            transition: box-shadow 0.12s ease-out;
+        }
+
+        /* Тактильные кнопки для пальцев в альбомном режиме */
+        .tactile-btn {
+            background: rgba(12, 18, 32, 0.62);
+            border: 1.5px solid rgba(255, 255, 255, 0.24);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.55);
+            transition: transform 0.08s ease, background 0.1s ease, border-color 0.1s ease;
+        }
+        .tactile-btn:active, .tactile-btn.active {
+            transform: scale(0.91);
+            background: rgba(6, 182, 212, 0.36);
+            border-color: rgba(34, 211, 238, 0.95);
+        }
+
+        /* Мягкое уведомление о повороте телефона в горизонтальный режим */
+        #portrait-tip { display: none; }
+        @media screen and (orientation: portrait) and (max-width: 840px) {
+            #portrait-tip { display: flex; }
+        }
+
+        ::-webkit-scrollbar { width: 5px; height: 5px; }
+        ::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.4); border-radius: 8px; }
+        ::-webkit-scrollbar-thumb { background: rgba(100, 116, 139, 0.5); border-radius: 8px; }
+    </style>
+</head>
+<body>
+
+    <!-- 3D Сцена Three.js -->
+    <canvas id="game-canvas"></canvas>
+
+    <!-- Атмосферная виньетка и пульс опасности -->
+    <div id="tension-vignette"></div>
+
+    <!-- Всплывающие уведомления -->
+    <div id="toast-container" class="fixed top-3 right-3 z-50 flex flex-col gap-1.5 pointer-events-none"></div>
+
+    <!-- Подсказка альбомного (горизонтального) режима -->
+    <div id="portrait-tip" class="fixed bottom-2 left-1/2 -translate-x-1/2 z-50 glass px-3.5 py-2 rounded-2xl border border-cyan-400/50 items-center gap-2.5 max-w-[94vw]">
+        <span class="text-lg">📱🔄</span>
+        <div class="text-[11px] leading-tight text-slate-200">
+            <strong class="text-cyan-300">Поверни телефон горизонтально</strong> для широкого 3D-обзора и удобных кнопок!
+        </div>
+        <button id="btn-go-landscape" class="px-2.5 py-1.5 rounded-xl bg-cyan-500/25 border border-cyan-400/50 text-cyan-200 text-[11px] font-bold whitespace-nowrap">
+            На весь экран
+        </button>
+    </div>
+
+    <!-- =========================================================================
+         ЭКРАН 1: ГЛАВНОЕ МЕНЮ
+         ========================================================================= -->
+    <div id="screen-menu" class="fixed inset-0 z-30 flex items-center justify-center p-3 sm:p-5 bg-gradient-to-br from-[#05070d]/85 via-[#0a1020]/75 to-[#05070d]/85 overflow-y-auto">
+        <div class="glass rounded-3xl w-full max-w-4xl p-4 sm:p-7 grid grid-cols-1 md:grid-cols-12 gap-5 my-auto">
+            <!-- Левая колонка -->
+            <div class="md:col-span-6 flex flex-col justify-between">
+                <div>
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                        <span class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/30 text-cyan-300 text-[11px] font-bold uppercase tracking-wider">
+                            <span class="w-2 h-2 rounded-full bg-cyan-400 animate-ping"></span>
+                            Realistic 3D • Mobile & PC
+                        </span>
+                        <button id="btn-fullscreen" class="px-2.5 py-1 rounded-lg bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-[11px] font-bold text-slate-200">
+                            ⛶ Полный экран
+                        </button>
+                    </div>
+
+                    <h1 class="text-3xl sm:text-4xl md:text-5xl font-black tracking-tight leading-none mb-2">
+                        SHADOW <span class="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-rose-500">SEEK</span>
+                    </h1>
+                    <p class="text-slate-400 text-xs sm:text-sm mb-4">
+                        Реалистичные 3D-прятки от первого лица. Используй тени, присед под мебелью и дымовую завесу — или выследи всех с фонариком и радаром!
+                    </p>
+
+                    <div class="mb-3.5">
+                        <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Позывной игрока</label>
+                        <input id="input-nickname" type="text" maxlength="16" placeholder="Введи имя..."
+                            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/90 border border-slate-700 text-white text-sm font-semibold focus:outline-none focus:border-cyan-400">
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Цвет экипировки</label>
+                        <div id="color-picker" class="flex flex-wrap gap-2"></div>
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-between gap-2 pt-3 border-t border-slate-800/80 text-xs">
+                    <span id="net-status" class="flex items-center gap-2 text-[11px] text-slate-400">
+                        <span class="w-2 h-2 rounded-full bg-amber-400"></span> Подключение...
+                    </span>
+                    <button id="btn-settings-menu" class="text-cyan-400 hover:text-cyan-300 font-bold text-xs">
+                        ⚙️ Настройки графики и управления
+                    </button>
+                </div>
+            </div>
+
+            <!-- Правая колонка -->
+            <div class="md:col-span-6 flex flex-col justify-center gap-3">
+                <div class="glass-card rounded-2xl p-4">
+                    <h3 class="text-sm sm:text-base font-extrabold text-white mb-1">⚡ Быстрая игра (Онлайн или AI-боты)</h3>
+                    <p class="text-[11px] sm:text-xs text-slate-400 mb-3">Мгновенно запускает реалистичный матч с ботами или подключает к открытому лобби.</p>
+                    <button id="btn-quick-play" class="w-full py-3 px-4 rounded-xl btn-primary font-black text-white text-xs sm:text-sm tracking-wide">
+                        ИГРАТЬ СЕЙЧАС
+                    </button>
+                </div>
+
+                <div class="glass-card rounded-2xl p-4">
+                    <h3 class="text-sm sm:text-base font-extrabold text-white mb-1">➕ Создать комнату с настройками</h3>
+                    <p class="text-[11px] sm:text-xs text-slate-400 mb-3">Выбери карту, время форы, длительность охоты, число ботов и режим заражения.</p>
+                    <button id="btn-create-room" class="w-full py-2.5 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600/70 font-bold text-white text-xs sm:text-sm transition">
+                        СОЗДАТЬ ЛОББИ
+                    </button>
+                </div>
+
+                <div class="glass-card rounded-2xl p-4">
+                    <h3 class="text-sm sm:text-base font-extrabold text-white mb-2">🔑 Подключиться по коду</h3>
+                    <div class="flex gap-2">
+                        <input id="input-room-code" type="text" maxlength="4" placeholder="КОД"
+                            class="flex-1 min-w-0 px-3 py-2.5 rounded-xl bg-slate-900/90 border border-slate-700 text-white font-mono uppercase tracking-widest text-center text-sm font-black focus:outline-none focus:border-rose-400">
+                        <button id="btn-join-room" class="px-5 py-2.5 rounded-xl btn-danger font-black text-white text-xs sm:text-sm whitespace-nowrap">
+                            ВОЙТИ
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================================================
+         ЭКРАН 2: ЛОББИ И НАСТРОЙКИ МАТЧА
+         ========================================================================= -->
+    <div id="screen-lobby" class="fixed inset-0 z-30 hidden items-center justify-center p-3 sm:p-5 bg-[#05070d]/88 overflow-y-auto">
+        <div class="glass rounded-3xl w-full max-w-5xl p-4 sm:p-6 md:p-7 my-auto grid grid-cols-1 md:grid-cols-12 gap-5">
+            <!-- Шапка -->
+            <div class="md:col-span-12 flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-800">
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <h2 class="text-lg sm:text-2xl font-black text-white">КОМНАТА ПОДГОТОВКИ</h2>
+                    <button id="btn-copy-code" class="px-3 py-1 rounded-xl bg-cyan-500/15 border border-cyan-500/40 text-cyan-300 font-mono font-black text-xs sm:text-sm hover:bg-cyan-500/25">
+                        КОД: <span id="lobby-code-text">----</span> 📋
+                    </button>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button id="btn-settings-lobby" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold border border-slate-700">
+                        ⚙️ Настройки
+                    </button>
+                    <button id="btn-leave-lobby" class="px-3 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 text-xs font-bold border border-rose-500/30">
+                        🚪 Выйти
+                    </button>
+                </div>
+            </div>
+
+            <!-- Список игроков и ботов -->
+            <div class="md:col-span-5 flex flex-col gap-3">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-slate-300">Участники (<span id="lobby-count">1</span>/10)</h3>
+                    <div id="host-bot-btns" class="flex gap-1.5">
+                        <button id="btn-add-bot" class="px-2.5 py-1 rounded-lg bg-indigo-500/25 hover:bg-indigo-500/35 border border-indigo-500/40 text-indigo-300 text-xs font-bold">
+                            + Бот
+                        </button>
+                        <button id="btn-del-bot" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-400 text-xs font-bold">
+                            - Бот
+                        </button>
+                    </div>
+                </div>
+
+                <div id="lobby-players" class="flex flex-col gap-1.5 max-h-52 sm:max-h-68 overflow-y-auto pr-1"></div>
+
+                <div class="mt-auto pt-2 flex flex-col gap-2">
+                    <button id="btn-start-match" class="w-full py-3.5 rounded-xl btn-danger font-black text-white text-sm tracking-wide shadow-lg">
+                        🎲 ЗАПУСТИТЬ МАТЧ (РАНДОМ ВОДЯЩИЙ)
+                    </button>
+                    <p id="lobby-guest-wait" class="text-center text-xs text-slate-400 hidden">Ожидаем, когда хост начнёт раунд...</p>
+                </div>
+            </div>
+
+            <!-- Параметры матча -->
+            <div class="md:col-span-7 glass-card rounded-2xl p-4 flex flex-col gap-3.5">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-cyan-400">Параметры раунда</h3>
+                    <span id="host-role-tag" class="text-[11px] px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30 font-semibold">Управление хоста</span>
+                </div>
+
+                <!-- Выбор 3D-карты -->
+                <div>
+                    <label class="block text-[11px] font-bold text-slate-400 mb-1.5">3D Локация</label>
+                    <div class="grid grid-cols-3 gap-2" id="map-cards">
+                        <button data-map="mansion" class="map-card-btn p-2.5 rounded-xl border text-left transition bg-cyan-500/15 border-cyan-400">
+                            <div class="text-xs sm:text-sm font-extrabold text-white">🏚️ Особняк</div>
+                            <div class="text-[10px] text-slate-400 mt-0.5 hidden sm:block">Паркет, столы, лунный свет</div>
+                        </button>
+                        <button data-map="bunker" class="map-card-btn p-2.5 rounded-xl border text-left transition bg-slate-900/70 border-slate-700/80">
+                            <div class="text-xs sm:text-sm font-extrabold text-white">🏭 Бункер</div>
+                            <div class="text-[10px] text-slate-400 mt-0.5 hidden sm:block">Контейнеры, трубы, неон</div>
+                        </button>
+                        <button data-map="garden" class="map-card-btn p-2.5 rounded-xl border text-left transition bg-slate-900/70 border-slate-700/80">
+                            <div class="text-xs sm:text-sm font-extrabold text-white">🌙 Парк-лабиринт</div>
+                            <div class="text-[10px] text-slate-400 mt-0.5 hidden sm:block">Изгороди, арки, фонари</div>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Слайдеры -->
+                <div class="grid grid-cols-2 gap-2.5">
+                    <div class="bg-slate-900/65 p-2.5 rounded-xl border border-slate-800">
+                        <div class="flex justify-between text-[11px] font-bold mb-1">
+                            <span class="text-slate-300">Фора на прятки</span>
+                            <span id="lbl-hide-time" class="text-cyan-400 font-mono">15 сек</span>
+                        </div>
+                        <input id="inp-hide-time" type="range" min="10" max="45" step="5" value="15" class="w-full accent-cyan-400">
+                    </div>
+
+                    <div class="bg-slate-900/65 p-2.5 rounded-xl border border-slate-800">
+                        <div class="flex justify-between text-[11px] font-bold mb-1">
+                            <span class="text-slate-300">Длительность раунда</span>
+                            <span id="lbl-hunt-time" class="text-cyan-400 font-mono">120 сек</span>
+                        </div>
+                        <input id="inp-hunt-time" type="range" min="60" max="240" step="30" value="120" class="w-full accent-cyan-400">
+                    </div>
+
+                    <div class="bg-slate-900/65 p-2.5 rounded-xl border border-slate-800">
+                        <div class="flex justify-between text-[11px] font-bold mb-1">
+                            <span class="text-slate-300">Водящих</span>
+                            <span id="lbl-seekers" class="text-rose-400 font-mono">1</span>
+                        </div>
+                        <input id="inp-seekers" type="range" min="1" max="2" step="1" value="1" class="w-full accent-rose-500">
+                    </div>
+
+                    <div class="bg-slate-900/65 p-2.5 rounded-xl border border-slate-800">
+                        <div class="flex justify-between text-[11px] font-bold mb-1">
+                            <span class="text-slate-300">Скорость бега</span>
+                            <span id="lbl-speed" class="text-cyan-400 font-mono">1.0x</span>
+                        </div>
+                        <input id="inp-speed" type="range" min="0.8" max="1.4" step="0.1" value="1.0" class="w-full accent-cyan-400">
+                    </div>
+                </div>
+
+                <!-- Режим заражения -->
+                <label class="flex items-center justify-between p-2.5 rounded-xl bg-slate-900/65 border border-slate-800 cursor-pointer">
+                    <div>
+                        <div class="text-xs font-bold text-slate-200">☣️ Режим «Заражение»</div>
+                        <div class="text-[10px] text-slate-400">Пойманные игроки становятся водящими и помогают выслеживать остальных</div>
+                    </div>
+                    <input id="inp-infect" type="checkbox" class="w-4 h-4 accent-rose-500">
+                </label>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================================================
+         ЭКРАН 3: ИГРОВОЙ HUD (ПРОЗРАЧНЫЙ, НИКОГДА НЕ БЛОКИРУЕТ 3D ОБЗОР)
+         ========================================================================= -->
+    <div id="screen-hud" class="fixed inset-0 z-10 hidden pointer-events-none safe-hud">
+        <!-- Верхняя компактная панель -->
+        <div class="w-full flex flex-col items-center gap-1.5">
+            <div class="flex items-center gap-2.5 sm:gap-4 glass px-3.5 sm:px-5 py-1.5 sm:py-2 rounded-2xl pointer-events-auto">
+                <div id="hud-role-badge" class="px-2.5 py-1 rounded-lg text-[10px] sm:text-xs font-black uppercase tracking-wider bg-cyan-500/20 text-cyan-300 border border-cyan-500/40">
+                    🏃 ВЫ ПРЯЧЕТЕСЬ
+                </div>
+
+                <div class="text-center min-w-[74px]">
+                    <div id="hud-phase-title" class="text-[9px] sm:text-[10px] uppercase tracking-widest text-slate-400 font-bold">ФОРА</div>
+                    <div id="hud-timer" class="text-lg sm:text-2xl font-mono font-black text-white leading-none">00:15</div>
+                </div>
+
+                <div class="h-6 w-px bg-slate-700/80"></div>
+
+                <div class="flex items-center gap-2.5 text-xs font-bold">
+                    <span class="text-cyan-400" title="Прячущиеся">🏃 <span id="hud-alive-hiders">0</span></span>
+                    <span class="text-rose-400" title="Водящие">🔦 <span id="hud-alive-seekers">0</span></span>
+                </div>
+
+                <button id="btn-hud-pause" class="ml-1 px-2.5 py-1.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-600/70 text-xs font-bold text-slate-200">
+                    ⏸️
+                </button>
+            </div>
+
+            <!-- Неблокирующий статус-баннер (в т.ч. анимация рулетки роли в первые 2.5с) -->
+            <div id="hud-status-banner" class="px-4 py-1 rounded-xl glass border border-emerald-500/45 text-center text-[11px] sm:text-xs font-extrabold text-emerald-300 shadow-lg transition-colors duration-200">
+                ПРЯЧЬТЕСЬ! До выхода водящего: 15.0с
+            </div>
+        </div>
+
+        <!-- Правый верхний угол: Лента событий -->
+        <div id="hud-killfeed" class="absolute top-24 right-3 flex flex-col gap-1 items-end max-w-[220px] sm:max-w-xs"></div>
+
+        <!-- Центральный прицел и кнопка захвата -->
+        <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 flex flex-col items-center">
+            <div id="crosshair" class="w-2 h-2 rounded-full bg-white/90 shadow-[0_0_8px_#fff] transition-transform duration-100"></div>
+            <div id="catch-prompt" class="hidden mt-2.5 px-3.5 py-1 rounded-xl bg-rose-600/95 text-white text-xs font-black tracking-wide uppercase shadow-lg animate-bounce">
+                ПОЙМАТЬ ЦЕЛЬ! [ЛКМ / E]
+            </div>
+        </div>
+
+        <!-- Плашка режима наблюдателя -->
+        <div id="spectator-pill" class="hidden absolute top-28 left-1/2 -translate-x-1/2 glass px-4 py-1.5 rounded-2xl border border-amber-400/50 text-center">
+            <span class="text-amber-300 font-black text-xs">👻 ВАС ПОЙМАЛИ — СВОБОДНЫЙ ПОЛЁТ НАБЛЮДАТЕЛЯ</span>
+        </div>
+
+        <!-- =====================================================================
+             СЕНСОРНОЕ УПРАВЛЕНИЕ ДЛЯ ТЕЛЕФОНОВ (ГОРИЗОНТАЛЬНЫЙ РЕЖИМ)
+             ===================================================================== -->
+        <div id="mobile-controls" class="fixed inset-0 z-12 pointer-events-none hidden">
+            <!-- Левый нижний угол: Плавающий джойстик с кольцом стамины -->
+            <div id="touch-move-zone" class="absolute bottom-2 left-2 w-44 h-44 pointer-events-auto flex items-center justify-center">
+                <div id="joy-base" class="w-28 h-28 sm:w-32 sm:h-32 rounded-full bg-slate-900/55 border-2 border-white/25 backdrop-blur-sm relative flex items-center justify-center shadow-xl">
+                    <!-- Кольцо стамины вокруг джойстика -->
+                    <svg class="absolute inset-0 w-full h-full -rotate-90 pointer-events-none" viewBox="0 0 100 100">
+                        <circle cx="50" cy="50" r="46" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="4" />
+                        <circle id="joy-stamina-ring" cx="50" cy="50" r="46" fill="none" stroke="#22d3ee" stroke-width="4"
+                            stroke-dasharray="289" stroke-dashoffset="0" stroke-linecap="round" />
+                    </svg>
+                    <div id="joy-stick" class="w-12 h-12 rounded-full bg-cyan-400/85 border-2 border-white shadow-lg pointer-events-none"></div>
+                </div>
+            </div>
+
+            <!-- Правая половина экрана: Свободный обзор камеры пальцем -->
+            <div id="touch-look-zone" class="absolute top-14 right-0 w-[56vw] h-[calc(100vh-3.5rem)] pointer-events-auto"></div>
+
+            <!-- Правый нижний угол: Эргономичные кнопки для большого пальца -->
+            <div class="absolute bottom-3 right-3 pointer-events-auto flex flex-col items-end gap-2">
+                <div class="flex items-center gap-2">
+                    <button id="tbtn-flashlight" class="tactile-btn active w-12 h-12 rounded-2xl flex flex-col items-center justify-center text-white">
+                        <span class="text-base leading-none">🔦</span>
+                        <span class="text-[9px] font-bold mt-0.5 text-slate-200">Свет</span>
+                    </button>
+
+                    <button id="tbtn-ability" class="tactile-btn px-3 h-12 rounded-2xl flex flex-col items-center justify-center text-cyan-300 border-cyan-400/50">
+                        <span id="tbtn-ability-title" class="text-xs font-black leading-none">💨 Дым</span>
+                        <span id="tbtn-ability-cd" class="text-[9px] font-mono font-bold mt-0.5 text-white">ГОТОВО</span>
+                    </button>
+
+                    <button id="tbtn-crouch" class="tactile-btn w-12 h-12 rounded-2xl flex flex-col items-center justify-center text-white">
+                        <span class="text-base leading-none">🧎</span>
+                        <span class="text-[9px] font-bold mt-0.5 text-slate-200">Присед</span>
+                    </button>
+                </div>
+
+                <div class="flex items-center gap-2.5">
+                    <button id="tbtn-catch" class="hidden tactile-btn px-4 h-14 rounded-2xl bg-rose-600/85 border-rose-300 text-white font-black text-xs uppercase tracking-wider shadow-lg">
+                        ✋ ПОЙМАТЬ
+                    </button>
+
+                    <button id="tbtn-jump" class="tactile-btn w-16 h-14 rounded-2xl flex flex-col items-center justify-center text-white">
+                        <span class="text-lg leading-none">⬆️</span>
+                        <span class="text-[10px] font-black mt-0.5">ПРЫЖОК</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- =====================================================================
+             ДЕСКТОПНЫЙ НИЖНИЙ HUD (КЛАВИАТУРА И МЫШЬ)
+             ===================================================================== -->
+        <div id="desktop-controls" class="absolute bottom-4 left-1/2 -translate-x-1/2 w-full max-w-xl px-4 flex flex-col gap-2">
+            <div class="glass px-4 py-2 rounded-2xl">
+                <div class="flex justify-between text-[11px] font-bold uppercase tracking-wider mb-1">
+                    <span class="text-slate-300">⚡ Выносливость (Shift)</span>
+                    <span id="desk-stamina-txt" class="text-cyan-400 font-mono">100%</span>
+                </div>
+                <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
+                    <div id="desk-stamina-bar" class="h-full bg-gradient-to-r from-cyan-400 to-blue-500 w-full"></div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2">
+                <div class="glass p-2.5 rounded-2xl flex items-center justify-between border border-slate-700/70">
+                    <div>
+                        <div class="text-[9px] font-bold text-slate-400 uppercase">[Q] Способность</div>
+                        <div id="desk-ability-name" class="text-xs font-extrabold text-white">Дым + Рывок</div>
+                    </div>
+                    <div id="desk-ability-cd" class="px-2 py-0.5 rounded-lg bg-cyan-500/20 text-cyan-300 font-mono font-bold text-[11px]">
+                        ГОТОВО
+                    </div>
+                </div>
+
+                <div class="glass p-2.5 rounded-2xl flex items-center justify-between border border-slate-700/70">
+                    <div>
+                        <div class="text-[9px] font-bold text-slate-400 uppercase">[F] Свет</div>
+                        <div class="text-xs font-extrabold text-white">Фонарик</div>
+                    </div>
+                    <div id="desk-flash-state" class="px-2 py-0.5 rounded-lg bg-amber-500/20 text-amber-300 font-mono font-bold text-[11px]">
+                        ВКЛ
+                    </div>
+                </div>
+
+                <div class="glass p-2.5 rounded-2xl flex items-center justify-between border border-slate-700/70">
+                    <div>
+                        <div class="text-[9px] font-bold text-slate-400 uppercase">[C / Ctrl]</div>
+                        <div class="text-xs font-extrabold text-white">Положение</div>
+                    </div>
+                    <div id="desk-crouch-state" class="px-2 py-0.5 rounded-lg bg-slate-800 text-slate-300 font-mono font-bold text-[11px]">
+                        СТОЯ
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Пауза (только по кнопке ⏸️ или ESC) -->
+        <div id="pause-overlay" class="fixed inset-0 z-25 hidden items-center justify-center bg-black/70 backdrop-blur-sm pointer-events-auto p-4">
+            <div class="glass rounded-3xl p-6 max-w-sm w-full text-center">
+                <h3 class="text-xl font-black text-white mb-1">ПАУЗА</h3>
+                <p class="text-xs text-slate-300 mb-4">Матч продолжается в реальном времени</p>
+                <div class="flex flex-col gap-2">
+                    <button id="btn-resume" class="w-full py-3 rounded-xl btn-primary font-black text-white text-xs sm:text-sm">
+                        ▶ ВЕРНУТЬСЯ В ИГРУ
+                    </button>
+                    <button id="btn-settings-pause" class="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 font-bold text-slate-200 text-xs sm:text-sm border border-slate-700">
+                        ⚙️ НАСТРОЙКИ
+                    </button>
+                    <button id="btn-quit-game" class="w-full py-2.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 font-bold text-rose-300 text-xs sm:text-sm border border-rose-500/30">
+                        🚪 ВЫЙТИ В МЕНЮ
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================================================
+         ЭКРАН 4: ИТОГИ РАУНДА И MVP
+         ========================================================================= -->
+    <div id="screen-gameover" class="fixed inset-0 z-40 hidden items-center justify-center p-4 bg-[#05070d]/90 backdrop-blur-lg overflow-y-auto">
+        <div class="glass rounded-3xl p-6 sm:p-8 max-w-lg w-full text-center border border-slate-700 my-auto">
+            <div id="end-icon" class="text-5xl mb-2">🏆</div>
+            <h2 id="end-title" class="text-2xl sm:text-3xl font-black text-white mb-1">ПОБЕДА ПРЯЧУЩИХСЯ!</h2>
+            <p id="end-subtitle" class="text-xs sm:text-sm text-slate-300 mb-4">Время раунда вышло! Выжившие победили.</p>
+
+            <div id="end-mvp-box" class="mb-3 px-3.5 py-2 rounded-xl bg-amber-500/15 border border-amber-400/40 text-amber-200 text-xs font-extrabold"></div>
+
+            <div id="end-stats-list" class="glass-card rounded-2xl p-3 mb-5 text-left flex flex-col gap-1.5 max-h-48 overflow-y-auto"></div>
+
+            <div class="flex flex-col sm:flex-row gap-2.5">
+                <button id="btn-rematch" class="flex-1 py-3 rounded-xl btn-primary font-black text-white text-xs sm:text-sm">
+                    🔄 МГНОВЕННЫЙ РЕВАНШ
+                </button>
+                <button id="btn-to-lobby" class="py-3 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 font-bold text-slate-200 text-xs sm:text-sm">
+                    В ЛОББИ
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================================================
+         МОДАЛЬНОЕ ОКНО НАСТРОЕК ГРАФИКИ И УПРАВЛЕНИЯ
+         ========================================================================= -->
+    <div id="modal-settings" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-md overflow-y-auto">
+        <div class="glass rounded-3xl p-5 sm:p-7 max-w-md w-full border border-slate-700 my-auto">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-lg sm:text-xl font-black text-white">⚙️ Настройки игры</h3>
+                <button id="btn-close-settings" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold">✕</button>
+            </div>
+
+            <div class="flex flex-col gap-3.5">
+                <div>
+                    <label class="block text-xs font-bold text-slate-300 mb-1">Режим управления</label>
+                    <select id="opt-touch-mode" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white text-xs sm:text-sm font-semibold">
+                        <option value="auto" selected>Автоопределение (Телефон / ПК)</option>
+                        <option value="on">Сенсорный джойстик + кнопки (Телефон)</option>
+                        <option value="off">Клавиатура + Мышь (ПК)</option>
+                    </select>
+                </div>
+
+                <div>
+                    <div class="flex justify-between text-xs font-bold mb-1">
+                        <span class="text-slate-300">Чувствительность камеры</span>
+                        <span id="val-sens" class="text-cyan-400 font-mono">1.0</span>
+                    </div>
+                    <input id="opt-sens" type="range" min="0.2" max="3.0" step="0.1" value="1.0" class="w-full accent-cyan-400">
+                </div>
+
+                <div>
+                    <div class="flex justify-between text-xs font-bold mb-1">
+                        <span class="text-slate-300">Угол обзора (FOV)</span>
+                        <span id="val-fov" class="text-cyan-400 font-mono">80°</span>
+                    </div>
+                    <input id="opt-fov" type="range" min="65" max="105" step="2" value="80" class="w-full accent-cyan-400">
+                </div>
+
+                <div>
+                    <div class="flex justify-between text-xs font-bold mb-1">
+                        <span class="text-slate-300">Громкость реалистичных звуков</span>
+                        <span id="val-vol" class="text-cyan-400 font-mono">75%</span>
+                    </div>
+                    <input id="opt-vol" type="range" min="0" max="1" step="0.05" value="0.75" class="w-full accent-cyan-400">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-300 mb-1">Пресет графики (PBR текстуры и тени)</label>
+                    <select id="opt-quality" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white text-xs sm:text-sm font-semibold">
+                        <option value="low">Низкий (Максимальные 60 FPS для смартфонов)</option>
+                        <option value="medium" selected>Средний (PBR текстуры + пыль в луче света)</option>
+                        <option value="high">Высокий (Реалистичные мягкие тени + Bump-карты)</option>
+                    </select>
+                </div>
+            </div>
+
+            <button id="btn-save-settings" class="w-full mt-5 py-3 rounded-xl btn-primary font-black text-white text-xs sm:text-sm">
+                ПРИМЕНИТЬ
+            </button>
+        </div>
+    </div>
+
+    <!-- =========================================================================
+         ЯДРО ИГРЫ: PROCEDURAL PBR TEXTURES + THREE.JS + WEB AUDIO + FIREBASE
+         ========================================================================= -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import {
+            getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc,
+            onSnapshot, collection, getDocs
+        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // =========================================================================
+        // 1. ОПРЕДЕЛЕНИЕ МОБИЛЬНОГО УСТРОЙСТВА И ГОРИЗОНТАЛЬНОГО РЕЖИМА
+        // =========================================================================
+        const isTouchHardware = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
+
+        const userPrefs = {
+            nickname: 'Игрок_' + Math.floor(100 + Math.random() * 899),
+            color: '#06b6d4',
+            touchMode: 'auto',
+            sensitivity: 1.0,
+            fov: 80,
+            volume: 0.75,
+            quality: isTouchHardware ? 'medium' : 'high'
+        };
+        document.getElementById('opt-quality').value = userPrefs.quality;
+
+        function isMobileControlsEnabled() {
+            if (userPrefs.touchMode === 'on') return true;
+            if (userPrefs.touchMode === 'off') return false;
+            return isTouchHardware;
+        }
+
+        async function enterLandscapeFullscreen() {
+            try {
+                const docEl = document.documentElement;
+                if (!document.fullscreenElement && docEl.requestFullscreen) {
+                    await docEl.requestFullscreen();
+                } else if (!document.webkitFullscreenElement && docEl.webkitRequestFullscreen) {
+                    docEl.webkitRequestFullscreen();
+                }
+                if (screen.orientation && screen.orientation.lock) {
+                    await screen.orientation.lock('landscape').catch(() => {});
+                }
+                showToast('Полноэкранный горизонтальный режим активен', 'success');
+            } catch (_) {
+                showToast('Поверните телефон горизонтально для полного обзора', 'info');
+            }
+        }
+        document.getElementById('btn-fullscreen').onclick = enterLandscapeFullscreen;
+        document.getElementById('btn-go-landscape').onclick = enterLandscapeFullscreen;
+
+        // =========================================================================
+        // 2. ПРОЦЕДУРНЫЕ РЕАЛИСТИЧНЫЕ PBR-ТЕКСТУРЫ (CANVAS GENERATOR)
+        // =========================================================================
+        const textureCache = {};
+
+        function getProceduralTexture(type, repeatX = 1, repeatY = 1) {
+            const key = `${type}_${repeatX}_${repeatY}`;
+            if (textureCache[key]) return textureCache[key];
+
+            const size = 256;
+            const c = document.createElement('canvas');
+            c.width = size;
+            c.height = size;
+            const ctx = c.getContext('2d');
+
+            if (type === 'wood') {
+                ctx.fillStyle = '#3b2416';
+                ctx.fillRect(0, 0, size, size);
+                for (let row = 0; row < 8; row++) {
+                    const y = row * (size / 8);
+                    ctx.fillStyle = row % 2 === 0 ? '#462b1a' : '#351f12';
+                    ctx.fillRect(0, y, size, size / 8 - 2);
+                    // Волокна дерева
+                    ctx.strokeStyle = 'rgba(20, 10, 5, 0.35)';
+                    ctx.lineWidth = 1.5;
+                    for (let w = 0; w < 6; w++) {
+                        ctx.beginPath();
+                        ctx.moveTo(0, y + 4 + w * 4);
+                        ctx.bezierCurveTo(85, y + 2 + w * 4, 170, y + 7 + w * 4, size, y + 4 + w * 4);
+                        ctx.stroke();
+                    }
+                    // Стык доски
+                    ctx.fillStyle = '#1d1008';
+                    ctx.fillRect((row * 73) % size, y, 2, size / 8);
+                }
+            } else if (type === 'concrete') {
+                ctx.fillStyle = '#293241';
+                ctx.fillRect(0, 0, size, size);
+                for (let i = 0; i < 1600; i++) {
+                    const x = Math.random() * size;
+                    const y = Math.random() * size;
+                    const shade = Math.random() > 0.5 ? 'rgba(255,255,255,0.035)' : 'rgba(0,0,0,0.08)';
+                    ctx.fillStyle = shade;
+                    ctx.fillRect(x, y, 3, 3);
+                }
+                // Плиты бетона
+                ctx.strokeStyle = 'rgba(10, 15, 25, 0.55)';
+                ctx.lineWidth = 3;
+                ctx.strokeRect(1, 1, size - 2, size - 2);
+                ctx.beginPath();
+                ctx.moveTo(0, size / 2); ctx.lineTo(size, size / 2);
+                ctx.moveTo(size / 2, 0); ctx.lineTo(size / 2, size);
+                ctx.stroke();
+            } else if (type === 'metal') {
+                ctx.fillStyle = '#1e293b';
+                ctx.fillRect(0, 0, size, size);
+                // Гофрированный металл контейнера
+                for (let x = 0; x < size; x += 16) {
+                    ctx.fillStyle = 'rgba(255,255,255,0.07)';
+                    ctx.fillRect(x, 0, 6, size);
+                    ctx.fillStyle = 'rgba(0,0,0,0.22)';
+                    ctx.fillRect(x + 8, 0, 6, size);
+                }
+                // Потёртости
+                for (let i = 0; i < 400; i++) {
+                    ctx.fillStyle = 'rgba(148, 163, 184, 0.04)';
+                    ctx.fillRect(Math.random() * size, Math.random() * size, 8, 1);
+                }
+            } else if (type === 'brick') {
+                ctx.fillStyle = '#1e2433';
+                ctx.fillRect(0, 0, size, size);
+                const rows = 8;
+                const cols = 4;
+                const bh = size / rows;
+                const bw = size / cols;
+                for (let r = 0; r < rows; r++) {
+                    const offset = (r % 2) * (bw / 2);
+                    for (let col = -1; col <= cols; col++) {
+                        const v = 36 + Math.floor(Math.random() * 14);
+                        ctx.fillStyle = `rgb(${v}, ${v + 6}, ${v + 18})`;
+                        ctx.fillRect(col * bw + offset + 2, r * bh + 2, bw - 4, bh - 4);
+                    }
+                }
+            } else if (type === 'grass') {
+                ctx.fillStyle = '#143322';
+                ctx.fillRect(0, 0, size, size);
+                for (let i = 0; i < 2200; i++) {
+                    const x = Math.random() * size;
+                    const y = Math.random() * size;
+                    ctx.fillStyle = Math.random() > 0.45 ? '#1b432d' : '#0e2418';
+                    ctx.fillRect(x, y, 2, 4);
+                }
+            } else if (type === 'cobble') {
+                ctx.fillStyle = '#1f2937';
+                ctx.fillRect(0, 0, size, size);
+                for (let y = 0; y < size; y += 32) {
+                    for (let x = 0; x < size; x += 32) {
+                        const ox = ((y / 32) % 2) * 14;
+                        ctx.fillStyle = (x + y) % 64 === 0 ? '#334155' : '#283548';
+                        ctx.beginPath();
+                        ctx.roundRect((x + ox) % (size - 28) + 2, y + 2, 26, 26, 6);
+                        ctx.fill();
+                    }
+                }
+            }
+
+            const tex = new THREE.CanvasTexture(c);
+            tex.wrapS = THREE.RepeatWrapping;
+            tex.wrapT = THREE.RepeatWrapping;
+            tex.repeat.set(repeatX, repeatY);
+            tex.anisotropy = isTouchHardware ? 2 : 4;
+            textureCache[key] = tex;
+            return tex;
+        }
+
+        // =========================================================================
+        // 3. РЕАЛИСТИЧНЫЙ ЗВУКОВОЙ ДВИЖОК (ШАГИ ПО ПОВЕРХНОСТЯМ, ДЫХАНИЕ, ПУЛЬС)
+        // =========================================================================
+        class RealisticAudio {
+            constructor() {
+                this.ctx = null;
+                this.volume = 0.75;
+                this.noiseBuf = null;
+            }
+            init() {
+                if (!this.ctx) {
+                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                    if (AudioCtx) {
+                        this.ctx = new AudioCtx();
+                        const len = this.ctx.sampleRate * 1.5;
+                        this.noiseBuf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+                        const ch = this.noiseBuf.getChannelData(0);
+                        for (let i = 0; i < len; i++) ch[i] = Math.random() * 2 - 1;
+                    }
+                }
+                if (this.ctx && this.ctx.state === 'suspended') {
+                    this.ctx.resume().catch(() => {});
+                }
+            }
+            tone(freq, type, dur, volMult = 1, slideTo = null) {
+                if (this.volume <= 0.01) return;
+                this.init();
+                if (!this.ctx) return;
+                const now = this.ctx.currentTime;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, now);
+                if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, now + dur);
+                gain.gain.setValueAtTime(this.volume * volMult * 0.24, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(now);
+                osc.stop(now + dur);
+            }
+            footstep(crouch, surface = 'wood') {
+                if (this.volume <= 0.01) return;
+                this.init();
+                if (!this.ctx) return;
+                const vol = crouch ? 0.14 : 0.32;
+                if (surface === 'wood') {
+                    this.tone(115, 'triangle', 0.07, vol, 48);
+                } else if (surface === 'bunker') {
+                    this.tone(165, 'sine', 0.06, vol, 75);
+                } else {
+                    // Шуршание травы/гравия
+                    const src = this.ctx.createBufferSource();
+                    src.buffer = this.noiseBuf;
+                    const flt = this.ctx.createBiquadFilter();
+                    flt.type = 'bandpass';
+                    flt.frequency.value = 1100;
+                    const g = this.ctx.createGain();
+                    g.gain.setValueAtTime(this.volume * vol * 0.35, this.ctx.currentTime);
+                    g.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.08);
+                    src.connect(flt); flt.connect(g); g.connect(this.ctx.destination);
+                    src.start(); src.stop(this.ctx.currentTime + 0.08);
+                }
+            }
+            breath() {
+                if (this.volume <= 0.01) return;
+                this.init();
+                if (!this.ctx || !this.noiseBuf) return;
+                const src = this.ctx.createBufferSource();
+                src.buffer = this.noiseBuf;
+                const flt = this.ctx.createBiquadFilter();
+                flt.type = 'lowpass';
+                flt.frequency.value = 420;
+                const g = this.ctx.createGain();
+                const now = this.ctx.currentTime;
+                g.gain.setValueAtTime(0.001, now);
+                g.gain.linearRampToValueAtTime(this.volume * 0.14, now + 0.16);
+                g.gain.exponentialRampToValueAtTime(0.001, now + 0.42);
+                src.connect(flt); flt.connect(g); g.connect(this.ctx.destination);
+                src.start(now); src.stop(now + 0.44);
+            }
+            flashlightClick() { this.tone(1400, 'square', 0.025, 0.22, 600); }
+            jump() { this.tone(175, 'sine', 0.14, 0.34, 320); }
+            tick() { this.tone(820, 'sine', 0.05, 0.26); }
+            domeShatter() {
+                this.tone(420, 'sawtooth', 0.24, 0.55, 110);
+                setTimeout(() => this.tone(580, 'sawtooth', 0.38, 0.65, 180), 140);
+            }
+            heartbeat(intensity) {
+                this.tone(58, 'sine', 0.13, 0.7 * intensity, 34);
+                setTimeout(() => this.tone(48, 'sine', 0.16, 0.55 * intensity, 28), 140);
+            }
+            radar() {
+                this.tone(920, 'sine', 0.35, 0.5, 460);
+                setTimeout(() => this.tone(1380, 'sine', 0.4, 0.42, 690), 110);
+            }
+            smoke() {
+                if (this.volume <= 0.01) return;
+                this.init();
+                if (!this.ctx || !this.noiseBuf) return;
+                const src = this.ctx.createBufferSource();
+                src.buffer = this.noiseBuf;
+                const flt = this.ctx.createBiquadFilter();
+                flt.type = 'lowpass';
+                flt.frequency.value = 650;
+                const g = this.ctx.createGain();
+                g.gain.setValueAtTime(this.volume * 0.34, this.ctx.currentTime);
+                g.gain.exponentialRampToValueAtTime(0.005, this.ctx.currentTime + 0.5);
+                src.connect(flt); flt.connect(g); g.connect(this.ctx.destination);
+                src.start(); src.stop(this.ctx.currentTime + 0.52);
+            }
+            caught() {
+                this.tone(220, 'sawtooth', 0.28, 0.65, 65);
+                setTimeout(() => this.tone(140, 'square', 0.34, 0.55, 45), 95);
+            }
+        }
+        const sfx = new RealisticAudio();
+
+        // =========================================================================
+        // 4. UI УТИЛИТЫ И ПАЛИТРА ЦВЕТОВ
+        // =========================================================================
+        const COLORS = ['#06b6d4', '#f43f5e', '#10b981', '#f59e0b', '#8b5cf6', '#84cc16', '#ec4899', '#f8fafc'];
+        const BOT_NAMES = ['ShadowAI', 'CyberFox', 'Ghost_99', 'PixelNinja', 'VortexBot', 'EchoRunner', 'NightOwl', 'PhantomX', 'ZeroCool'];
+
+        const colorPicker = document.getElementById('color-picker');
+        COLORS.forEach((hex, idx) => {
+            const b = document.createElement('button');
+            b.className = `w-7 h-7 sm:w-8 sm:h-8 rounded-xl border-2 transition ${idx === 0 ? 'border-white scale-110' : 'border-transparent'}`;
+            b.style.backgroundColor = hex;
+            b.onclick = () => {
+                userPrefs.color = hex;
+                [...colorPicker.children].forEach(c => c.classList.remove('border-white', 'scale-110'));
+                b.classList.add('border-white', 'scale-110');
+            };
+            colorPicker.appendChild(b);
+        });
+        document.getElementById('input-nickname').value = userPrefs.nickname;
+
+        function showToast(msg, type = 'info') {
+            const box = document.getElementById('toast-container');
+            const el = document.createElement('div');
+            const palette = {
+                info: 'border-cyan-500/50 text-cyan-200',
+                error: 'border-rose-500/60 text-rose-200',
+                success: 'border-emerald-500/50 text-emerald-200'
+            };
+            el.className = `glass px-3.5 py-2 rounded-xl text-xs font-bold border ${palette[type] || palette.info} shadow-lg transition-opacity duration-300`;
+            el.textContent = msg;
+            box.appendChild(el);
+            setTimeout(() => {
+                el.style.opacity = '0';
+                setTimeout(() => el.remove(), 300);
+            }, 2500);
+        }
+
+        function showScreen(id) {
+            ['screen-menu', 'screen-lobby', 'screen-hud', 'screen-gameover'].forEach(s => {
+                const el = document.getElementById(s);
+                if (s === id) {
+                    el.classList.remove('hidden');
+                    if (s !== 'screen-hud') el.classList.add('flex');
+                } else {
+                    el.classList.add('hidden');
+                    el.classList.remove('flex');
+                }
+            });
+        }
+
+        // =========================================================================
+        // 5. FIREBASE FIRESTORE МУЛЬТИПЛЕЕР + ЛОКАЛЬНЫЙ РЕЖИМ С БОТАМИ
+        // =========================================================================
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'shadow-seek-ultra';
+        let db = null;
+        let auth = null;
+        let currentUser = null;
+        let isLocalOnly = false;
+
+        let roomCode = null;
+        let roomUnsub = null;
+        let playersUnsub = null;
+        let roomState = null;
+        let playersMap = {};
+
+        async function initNetwork() {
+            const st = document.getElementById('net-status');
+            try {
+                if (typeof __firebase_config === 'undefined') throw new Error('Offline');
+                const cfg = JSON.parse(__firebase_config);
+                const app = initializeApp(cfg);
+                auth = getAuth(app);
+                db = getFirestore(app);
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                } else {
+                    await signInAnonymously(auth);
+                }
+                currentUser = auth.currentUser;
+                st.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400"></span> Онлайн-мультиплеер подключён`;
+            } catch (_) {
+                isLocalOnly = true;
+                currentUser = { uid: 'u_' + Math.random().toString(36).slice(2, 9) };
+                st.innerHTML = `<span class="w-2 h-2 rounded-full bg-cyan-400"></span> Автономный режим (AI-боты готовы)`;
+            }
+        }
+        initNetwork();
+
+        function gen4Code() {
+            const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+            let res = '';
+            for (let i = 0; i < 4; i++) res += chars[Math.floor(Math.random() * chars.length)];
+            return res;
+        }
+
+        const roomRef = (c) => doc(db, 'artifacts', appId, 'public', 'data', 'rooms', c);
+        const playersColRef = (c) => collection(db, 'artifacts', appId, 'public', 'data', `players_${c}`);
+        const playerRef = (c, uid) => doc(db, 'artifacts', appId, 'public', 'data', `players_${c}`, uid);
+
+        function isHost() {
+            return roomState && currentUser && roomState.hostId === currentUser.uid;
+        }
+
+        function makeBot(id, idx) {
+            return {
+                id,
+                name: BOT_NAMES[idx % BOT_NAMES.length] + ' [AI]',
+                color: COLORS[(idx + 1) % COLORS.length],
+                isBot: true,
+                role: 'hider',
+                caught: false,
+                x: 0, y: 0, z: 0, yaw: 0,
+                crouch: false,
+                radarUntil: 0,
+                caughtCount: 0
+            };
+        }
+
+        async function createRoom(withBotsCount = 0) {
+            userPrefs.nickname = document.getElementById('input-nickname').value.trim() || userPrefs.nickname;
+            const code = gen4Code();
+            roomCode = code;
+
+            const initialRoom = {
+                code,
+                hostId: currentUser.uid,
+                status: 'lobby',
+                phase: 'hiding',
+                phaseRemaining: 15,
+                map: 'mansion',
+                hideTime: 15,
+                huntTime: 120,
+                seekerCount: 1,
+                speedMult: 1.0,
+                infectMode: false,
+                winner: '',
+                winReason: '',
+                events: []
+            };
+
+            const me = {
+                id: currentUser.uid,
+                name: userPrefs.nickname,
+                color: userPrefs.color,
+                isBot: false,
+                role: 'hider',
+                caught: false,
+                x: 0, y: 0, z: 0, yaw: 0,
+                crouch: false,
+                radarUntil: 0,
+                caughtCount: 0
+            };
+
+            if (isLocalOnly) {
+                roomState = initialRoom;
+                playersMap = { [currentUser.uid]: me };
+                for (let i = 0; i < withBotsCount; i++) {
+                    const bid = 'bot_' + Math.random().toString(36).slice(2, 7);
+                    playersMap[bid] = makeBot(bid, i);
+                }
+                openLobbyScreen();
+                return;
+            }
+
+            try {
+                await setDoc(roomRef(code), initialRoom);
+                await setDoc(playerRef(code, currentUser.uid), me);
+                for (let i = 0; i < withBotsCount; i++) {
+                    const bid = 'bot_' + Math.random().toString(36).slice(2, 7);
+                    await setDoc(playerRef(code, bid), makeBot(bid, i));
+                }
+                subscribeRoom(code);
+                openLobbyScreen();
+            } catch (e) {
+                showToast('Ошибка сети: ' + e.message, 'error');
+            }
+        }
+
+        async function joinRoom(rawCode) {
+            const code = rawCode.trim().toUpperCase();
+            if (code.length < 4) {
+                showToast('Введи 4-значный код комнаты!', 'error');
+                return;
+            }
+            if (isLocalOnly) {
+                showToast('В автономном режиме создай комнату с ботами!', 'info');
+                return;
+            }
+            userPrefs.nickname = document.getElementById('input-nickname').value.trim() || userPrefs.nickname;
+            try {
+                const snap = await getDoc(roomRef(code));
+                if (!snap.exists()) {
+                    showToast('Комната не найдена!', 'error');
+                    return;
+                }
+                roomCode = code;
+                const me = {
+                    id: currentUser.uid,
+                    name: userPrefs.nickname,
+                    color: userPrefs.color,
+                    isBot: false,
+                    role: 'hider',
+                    caught: false,
+                    x: 0, y: 0, z: 0, yaw: 0,
+                    crouch: false,
+                    radarUntil: 0,
+                    caughtCount: 0
+                };
+                await setDoc(playerRef(code, currentUser.uid), me);
+                subscribeRoom(code);
+                openLobbyScreen();
+            } catch (e) {
+                showToast('Не удалось войти: ' + e.message, 'error');
+            }
+        }
+
+        async function quickStart() {
+            if (isLocalOnly) {
+                await createRoom(4);
+                return;
+            }
+            try {
+                const snap = await getDocs(collection(db, 'artifacts', appId, 'public', 'data', 'rooms'));
+                let openCode = null;
+                snap.forEach(d => {
+                    const data = d.data();
+                    if (data.status === 'lobby' && !openCode) openCode = data.code;
+                });
+                if (openCode) await joinRoom(openCode);
+                else await createRoom(4);
+            } catch (_) {
+                await createRoom(4);
+            }
+        }
+
+        function subscribeRoom(code) {
+            if (roomUnsub) roomUnsub();
+            if (playersUnsub) playersUnsub();
+
+            roomUnsub = onSnapshot(roomRef(code), (snap) => {
+                if (!snap.exists()) {
+                    leaveRoom();
+                    showToast('Комната была закрыта', 'error');
+                    return;
+                }
+                const prevStatus = roomState ? roomState.status : null;
+                const prevPhase = roomState ? roomState.phase : null;
+                roomState = snap.data();
+
+                if (roomState.status === 'lobby') {
+                    if (prevStatus !== 'lobby') {
+                        exitPointerLock();
+                        openLobbyScreen();
+                    } else {
+                        renderLobby();
+                    }
+                } else if (roomState.status === 'playing') {
+                    if (prevStatus !== 'playing') {
+                        startMatchEngine();
+                    } else {
+                        if (!isHost() && typeof roomState.phaseRemaining === 'number') {
+                            if (Math.abs(matchTimer - roomState.phaseRemaining) > 1.5) {
+                                matchTimer = roomState.phaseRemaining;
+                            }
+                        }
+                        if (prevPhase === 'hiding' && roomState.phase === 'hunting') {
+                            activateHuntingPhase(roomState.phaseRemaining || roomState.huntTime);
+                        }
+                    }
+                    renderKillfeed(roomState.events || []);
+                } else if (roomState.status === 'gameover' && prevStatus !== 'gameover') {
+                    openGameOverScreen();
+                }
+            }, (err) => console.error(err));
+
+            playersUnsub = onSnapshot(playersColRef(code), (snap) => {
+                const next = {};
+                snap.forEach(d => { next[d.id] = d.data(); });
+                playersMap = next;
+                if (roomState && roomState.status === 'lobby') renderLobby();
+            }, (err) => console.error(err));
+        }
+
+        // =========================================================================
+        // 6. ЛОББИ И НАСТРОЙКИ ХОСТА
+        // =========================================================================
+        function openLobbyScreen() {
+            showScreen('screen-lobby');
+            renderLobby();
+        }
+
+        function renderLobby() {
+            if (!roomState) return;
+            document.getElementById('lobby-code-text').textContent = roomState.code;
+
+            const list = document.getElementById('lobby-players');
+            list.innerHTML = '';
+            const arr = Object.values(playersMap);
+            document.getElementById('lobby-count').textContent = arr.length;
+
+            arr.forEach(p => {
+                const row = document.createElement('div');
+                row.className = 'glass-card px-3 py-2 rounded-xl flex items-center justify-between';
+                const hostBadge = p.id === roomState.hostId
+                    ? '<span class="text-[9px] px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 font-bold">ХОСТ</span>'
+                    : '';
+                const aiBadge = p.isBot
+                    ? '<span class="text-[9px] px-1.5 py-0.5 rounded bg-indigo-500/20 text-indigo-300 font-bold">AI</span>'
+                    : '';
+                row.innerHTML = `
+                    <div class="flex items-center gap-2 min-w-0">
+                        <span class="w-3.5 h-3.5 rounded-full flex-shrink-0" style="background:${p.color}"></span>
+                        <span class="text-xs sm:text-sm font-bold text-white truncate">${p.name}</span>
+                        ${hostBadge} ${aiBadge}
+                    </div>
+                    <span class="text-[11px] font-bold text-emerald-400">Готов</span>
+                `;
+                list.appendChild(row);
+            });
+
+            document.getElementById('lbl-hide-time').textContent = roomState.hideTime + ' сек';
+            document.getElementById('inp-hide-time').value = roomState.hideTime;
+
+            document.getElementById('lbl-hunt-time').textContent = roomState.huntTime + ' сек';
+            document.getElementById('inp-hunt-time').value = roomState.huntTime;
+
+            document.getElementById('lbl-seekers').textContent = roomState.seekerCount;
+            document.getElementById('inp-seekers').value = roomState.seekerCount;
+
+            document.getElementById('lbl-speed').textContent = Number(roomState.speedMult).toFixed(1) + 'x';
+            document.getElementById('inp-speed').value = roomState.speedMult;
+
+            document.getElementById('inp-infect').checked = roomState.infectMode;
+
+            document.querySelectorAll('.map-card-btn').forEach(btn => {
+                const active = btn.dataset.map === roomState.map;
+                btn.classList.toggle('bg-cyan-500/15', active);
+                btn.classList.toggle('border-cyan-400', active);
+                btn.classList.toggle('bg-slate-900/70', !active);
+                btn.classList.toggle('border-slate-700/80', !active);
+            });
+
+            const host = isHost();
+            document.getElementById('host-bot-btns').style.display = host ? 'flex' : 'none';
+            document.getElementById('btn-start-match').classList.toggle('hidden', !host);
+            document.getElementById('lobby-guest-wait').classList.toggle('hidden', host);
+            document.getElementById('host-role-tag').textContent = host ? 'Ты хост' : 'Задаёт хост';
+
+            ['inp-hide-time', 'inp-hunt-time', 'inp-seekers', 'inp-speed', 'inp-infect'].forEach(id => {
+                document.getElementById(id).disabled = !host;
+            });
+        }
+
+        async function patchRoom(patch) {
+            if (!isHost() || !roomState) return;
+            Object.assign(roomState, patch);
+            renderLobby();
+            if (!isLocalOnly) {
+                await updateDoc(roomRef(roomState.code), patch).catch(() => {});
+            }
+        }
+
+        document.getElementById('inp-hide-time').oninput = (e) => patchRoom({ hideTime: parseInt(e.target.value) });
+        document.getElementById('inp-hunt-time').oninput = (e) => patchRoom({ huntTime: parseInt(e.target.value) });
+        document.getElementById('inp-seekers').oninput = (e) => patchRoom({ seekerCount: parseInt(e.target.value) });
+        document.getElementById('inp-speed').oninput = (e) => patchRoom({ speedMult: parseFloat(e.target.value) });
+        document.getElementById('inp-infect').onchange = (e) => patchRoom({ infectMode: e.target.checked });
+        document.querySelectorAll('.map-card-btn').forEach(btn => {
+            btn.onclick = () => { if (isHost()) patchRoom({ map: btn.dataset.map }); };
+        });
+
+        document.getElementById('btn-add-bot').onclick = async () => {
+            if (!isHost()) return;
+            const count = Object.keys(playersMap).length;
+            if (count >= 10) {
+                showToast('Максимум 10 игроков в лобби!', 'error');
+                return;
+            }
+            const bid = 'bot_' + Math.random().toString(36).slice(2, 7);
+            const bot = makeBot(bid, count);
+            if (isLocalOnly) {
+                playersMap[bid] = bot;
+                renderLobby();
+            } else {
+                await setDoc(playerRef(roomState.code, bid), bot);
+            }
+        };
+
+        document.getElementById('btn-del-bot').onclick = async () => {
+            if (!isHost()) return;
+            const bots = Object.keys(playersMap).filter(id => playersMap[id].isBot);
+            if (!bots.length) return;
+            const last = bots[bots.length - 1];
+            if (isLocalOnly) {
+                delete playersMap[last];
+                renderLobby();
+            } else {
+                await deleteDoc(playerRef(roomState.code, last));
+            }
+        };
+
+        document.getElementById('btn-copy-code').onclick = () => {
+            if (!roomState) return;
+            const tmp = document.createElement('input');
+            tmp.value = roomState.code;
+            document.body.appendChild(tmp);
+            tmp.select();
+            document.execCommand('copy');
+            tmp.remove();
+            showToast('Код комнаты скопирован: ' + roomState.code, 'success');
+        };
+
+        async function leaveRoom() {
+            if (roomUnsub) roomUnsub();
+            if (playersUnsub) playersUnsub();
+            if (roomCode && !isLocalOnly && currentUser) {
+                try { await deleteDoc(playerRef(roomCode, currentUser.uid)); } catch (_) {}
+            }
+            roomCode = null;
+            roomState = null;
+            playersMap = {};
+            isPlaying = false;
+            exitPointerLock();
+            showScreen('screen-menu');
+        }
+        document.getElementById('btn-leave-lobby').onclick = leaveRoom;
+
+        // =========================================================================
+        // 7. ЗАПУСК РАУНДА (РАНДОМ РОЛЕЙ + НЕБЛОКИРУЮЩАЯ РУЛЕТКА ВВЕРХУ ЭКРАНА)
+        // =========================================================================
+        document.getElementById('btn-start-match').onclick = launchMatchFromHost;
+        document.getElementById('btn-rematch').onclick = launchMatchFromHost;
+
+        async function launchMatchFromHost() {
+            if (!isHost()) {
+                showToast('Только хост может запустить реванш', 'info');
+                return;
+            }
+            const arr = Object.values(playersMap);
+            if (arr.length < 2) {
+                showToast('Добавь хотя бы 1 бота для начала!', 'error');
+                return;
+            }
+
+            const shuffled = [...arr];
+            for (let i = shuffled.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+            }
+
+            const numSeekers = Math.min(roomState.seekerCount || 1, Math.max(1, Math.floor(arr.length / 2)));
+            const seekerIds = new Set(shuffled.slice(0, numSeekers).map(p => p.id));
+
+            const hiderSpawns = [
+                { x: -16, z: -16 }, { x: 16, z: -16 }, { x: -16, z: 16 },
+                { x: 16, z: 16 }, { x: 0, z: -20 }, { x: 0, z: 20 },
+                { x: -20, z: 0 }, { x: 20, z: 0 }, { x: -11, z: 13 }, { x: 11, z: -13 }
+            ];
+
+            let hIdx = 0;
+            for (const p of arr) {
+                const isSeeker = seekerIds.has(p.id);
+                const sp = isSeeker ? { x: 0, z: 0 } : hiderSpawns[hIdx++ % hiderSpawns.length];
+                // Смотрим в сторону центра карты при спавне
+                const lookYaw = isSeeker ? 0 : Math.atan2(sp.x, sp.z);
+                const patch = {
+                    role: isSeeker ? 'seeker' : 'hider',
+                    caught: false,
+                    x: sp.x,
+                    y: 0,
+                    z: sp.z,
+                    yaw: lookYaw,
+                    crouch: false,
+                    radarUntil: 0,
+                    caughtCount: 0
+                };
+                Object.assign(playersMap[p.id], patch);
+                if (!isLocalOnly) {
+                    await updateDoc(playerRef(roomState.code, p.id), patch);
+                }
+            }
+
+            const startState = {
+                status: 'playing',
+                phase: 'hiding',
+                phaseRemaining: roomState.hideTime || 15,
+                winner: '',
+                winReason: '',
+                events: []
+            };
+
+            if (isLocalOnly) {
+                Object.assign(roomState, startState);
+                startMatchEngine();
+            } else {
+                await updateDoc(roomRef(roomState.code), startState);
+            }
+        }
+
+        // =========================================================================
+        // 8. 3D СЦЕНА THREE.JS, РЕАЛИСТИЧНЫЕ КАРТЫ И СИЛОВОЙ КУПОЛ ВОДЯЩЕГО
+        // =========================================================================
+        const canvas = document.getElementById('game-canvas');
+        const renderer = new THREE.WebGLRenderer({
+            canvas,
+            antialias: !isTouchHardware,
+            powerPreference: 'high-performance'
+        });
+        renderer.toneMapping = THREE.ACESFilmicToneMapping;
+        renderer.toneMappingExposure = 1.12;
+
+        function applyRenderQuality() {
+            const q = userPrefs.quality;
+            const dpr = q === 'low' ? 1.0 : (q === 'medium' ? Math.min(window.devicePixelRatio || 1, 1.45) : Math.min(window.devicePixelRatio || 1, 2));
+            renderer.setPixelRatio(dpr);
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.shadowMap.enabled = (q === 'high');
+            renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+            if (dustPoints) dustPoints.visible = (q !== 'low');
+        }
+
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(userPrefs.fov, window.innerWidth / window.innerHeight, 0.1, 140);
+        // Жёсткий порядок вращения YXZ гарантирует идеально ровный горизонт без бокового завала
+        camera.rotation.order = 'YXZ';
+
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            applyRenderQuality();
+        });
+
+        let mapColliders = [];
+        const mapGroup = new THREE.Group();
+        scene.add(mapGroup);
+        let smokeClouds = [];
+        let domeShards = [];
+
+        // Атмосферные пылинки в воздухе (видны в луче фонарика)
+        const dustCount = 320;
+        const dustGeo = new THREE.BufferGeometry();
+        const dustPos = new Float32Array(dustCount * 3);
+        for (let i = 0; i < dustCount; i++) {
+            dustPos[i * 3] = (Math.random() - 0.5) * 52;
+            dustPos[i * 3 + 1] = 0.3 + Math.random() * 4.5;
+            dustPos[i * 3 + 2] = (Math.random() - 0.5) * 52;
+        }
+        dustGeo.setAttribute('position', new THREE.BufferAttribute(dustPos, 3));
+        const dustMat = new THREE.PointsMaterial({
+            color: 0xe2e8f0,
+            size: 0.065,
+            transparent: true,
+            opacity: 0.42
+        });
+        const dustPoints = new THREE.Points(dustGeo, dustMat);
+        scene.add(dustPoints);
+
+        applyRenderQuality();
+
+        // Полупрозрачный силовой купол для водящего в центре карты
+        const domeGeo = new THREE.CylinderGeometry(3.35, 3.35, 4.2, 28, 1, true);
+        const domeMat = new THREE.MeshBasicMaterial({
+            color: 0xf43f5e,
+            transparent: true,
+            opacity: 0.25,
+            side: THREE.DoubleSide,
+            depthWrite: false
+        });
+        const spawnForcefield = new THREE.Mesh(domeGeo, domeMat);
+        spawnForcefield.position.set(0, 2.1, 0);
+        spawnForcefield.visible = false;
+        scene.add(spawnForcefield);
+
+        function spawnDomeShatterFX() {
+            const geo = new THREE.OctahedronGeometry(0.24, 0);
+            const mat = new THREE.MeshBasicMaterial({ color: 0xfb7185, transparent: true, opacity: 0.9 });
+            for (let i = 0; i < 22; i++) {
+                const ang = (i / 22) * Math.PI * 2;
+                const m = new THREE.Mesh(geo, mat);
+                m.position.set(Math.cos(ang) * 3.3, 0.8 + Math.random() * 2.5, Math.sin(ang) * 3.3);
+                scene.add(m);
+                domeShards.push({
+                    mesh: m,
+                    vx: Math.cos(ang) * (4 + Math.random() * 4),
+                    vy: 2 + Math.random() * 4,
+                    vz: Math.sin(ang) * (4 + Math.random() * 4),
+                    life: 1.0
+                });
+            }
+        }
+
+        function clearMap() {
+            while (mapGroup.children.length > 0) {
+                const c = mapGroup.children[0];
+                if (c.geometry) c.geometry.dispose();
+                mapGroup.remove(c);
+            }
+            mapColliders = [];
+            smokeClouds = [];
+        }
+
+        function addBlock(w, h, d, x, y, z, colorHex, opts = {}) {
+            const geo = new THREE.BoxGeometry(w, h, d);
+            const matParams = {
+                color: colorHex,
+                roughness: opts.roughness ?? 0.78,
+                metalness: opts.metalness ?? 0.12,
+                emissive: opts.emissive ?? 0x000000,
+                emissiveIntensity: opts.emissiveIntensity ?? 0
+            };
+            if (opts.tex) {
+                const t = getProceduralTexture(opts.tex, opts.repX || 1, opts.repY || 1);
+                matParams.map = t;
+                if (userPrefs.quality === 'high') {
+                    matParams.bumpMap = t;
+                    matParams.bumpScale = 0.03;
+                }
+            }
+            const mat = new THREE.MeshStandardMaterial(matParams);
+            const mesh = new THREE.Mesh(geo, mat);
+            mesh.position.set(x, y + h / 2, z);
+            if (userPrefs.quality === 'high') {
+                mesh.castShadow = opts.castShadow !== false;
+                mesh.receiveShadow = true;
+            }
+            mapGroup.add(mesh);
+
+            if (opts.solid !== false) {
+                mapColliders.push({
+                    minX: x - w / 2, maxX: x + w / 2,
+                    minY: y, maxY: y + h,
+                    minZ: z - d / 2, maxZ: z + d / 2
+                });
+            }
+            return mesh;
+        }
+
+        function buildMap(mapId) {
+            clearMap();
+            const highQ = userPrefs.quality === 'high';
+
+            if (mapId === 'mansion') {
+                scene.background = new THREE.Color(0x0a0e18);
+                scene.fog = new THREE.FogExp2(0x0a0e18, 0.022);
+
+                mapGroup.add(new THREE.HemisphereLight(0x93c5fd, 0x291d16, 0.85));
+                const moon = new THREE.DirectionalLight(0xbfdbfe, 0.85);
+                moon.position.set(22, 36, 18);
+                if (highQ) {
+                    moon.castShadow = true;
+                    moon.shadow.mapSize.set(1024, 1024);
+                }
+                mapGroup.add(moon);
+
+                // Паркетный пол и кирпично-каменные стены
+                addBlock(56, 0.5, 56, 0, -0.5, 0, 0xffffff, { tex: 'wood', repX: 16, repY: 16, roughness: 0.55 });
+                addBlock(56, 7, 1, 0, 0, -28, 0xcbd5e1, { tex: 'brick', repX: 14, repY: 2 });
+                addBlock(56, 7, 1, 0, 0, 28, 0xcbd5e1, { tex: 'brick', repX: 14, repY: 2 });
+                addBlock(1, 7, 56, -28, 0, 0, 0xcbd5e1, { tex: 'brick', repX: 14, repY: 2 });
+                addBlock(1, 7, 56, 28, 0, 0, 0xcbd5e1, { tex: 'brick', repX: 14, repY: 2 });
+
+                // Колонны центрального холла
+                [[-6.5, -6.5], [6.5, -6.5], [-6.5, 6.5], [6.5, 6.5]].forEach(([px, pz]) => {
+                    addBlock(1.3, 6.5, 1.3, px, 0, pz, 0x94a3b8, { tex: 'concrete', repX: 1, repY: 3 });
+                });
+
+                // Дубовые столы (под них можно подлезть в приседе!)
+                [[-11, 0], [11, 0]].forEach(([tx, tz]) => {
+                    addBlock(2.4, 0.2, 4.8, tx, 1.16, tz, 0xd97706, { tex: 'wood', repX: 2, repY: 3, roughness: 0.45 });
+                    addBlock(0.28, 1.16, 0.28, tx - 0.95, 0, tz - 2.1, 0x451a03);
+                    addBlock(0.28, 1.16, 0.28, tx + 0.95, 0, tz - 2.1, 0x451a03);
+                    addBlock(0.28, 1.16, 0.28, tx - 0.95, 0, tz + 2.1, 0x451a03);
+                    addBlock(0.28, 1.16, 0.28, tx + 0.95, 0, tz + 2.1, 0x451a03);
+                });
+
+                // Перегородки комнат и укрытия
+                addBlock(10, 5.5, 0.8, -17, 0, -10, 0x94a3b8, { tex: 'brick', repX: 3, repY: 2 });
+                addBlock(10, 5.5, 0.8, 17, 0, -10, 0x94a3b8, { tex: 'brick', repX: 3, repY: 2 });
+                addBlock(10, 5.5, 0.8, -17, 0, 10, 0x94a3b8, { tex: 'brick', repX: 3, repY: 2 });
+                addBlock(10, 5.5, 0.8, 17, 0, 10, 0x94a3b8, { tex: 'brick', repX: 3, repY: 2 });
+
+                addBlock(0.8, 5.5, 9, -12, 0, -18, 0x94a3b8, { tex: 'brick', repX: 3, repY: 2 });
+                addBlock(0.8, 5.5, 9, 12, 0, -18, 0x94a3b8, { tex: 'brick', repX: 3, repY: 2 });
+                addBlock(0.8, 5.5, 9, -12, 0, 18, 0x94a3b8, { tex: 'brick', repX: 3, repY: 2 });
+                addBlock(0.8, 5.5, 9, 12, 0, 18, 0x94a3b8, { tex: 'brick', repX: 3, repY: 2 });
+
+                [
+                    [2.4, 3.2, 1.1, -22, 0, -15, 0x78350f, 'wood'],
+                    [2.4, 3.2, 1.1, 22, 0, -15, 0x78350f, 'wood'],
+                    [1.2, 2.8, 3.0, -24, 0, 16, 0x5c2d16, 'wood'],
+                    [1.2, 2.8, 3.0, 24, 0, 16, 0x5c2d16, 'wood'],
+                    [3.2, 1.1, 1.5, -18, 0, -4, 0x881337, null],
+                    [3.2, 1.1, 1.5, 18, 0, 4, 0x1e3a8a, null],
+                    [1.8, 1.4, 1.8, -6, 0, -19, 0x92400e, 'wood'],
+                    [1.8, 1.4, 1.8, 6, 0, 19, 0x92400e, 'wood'],
+                    [2.2, 1.2, 2.2, -16, 0, 22, 0x64748b, 'concrete'],
+                    [2.2, 1.2, 2.2, 16, 0, -22, 0x64748b, 'concrete']
+                ].forEach(([w, h, d, x, y, z, col, tex]) => addBlock(w, h, d, x, y, z, col, tex ? { tex } : {}));
+
+                [[-18, 4.2, -18], [18, 4.2, -18], [-18, 4.2, 18], [18, 4.2, 18], [0, 5.4, 0]].forEach(([lx, ly, lz]) => {
+                    const pl = new THREE.PointLight(0xfbbf24, 1.15, 22);
+                    pl.position.set(lx, ly, lz);
+                    mapGroup.add(pl);
+                    addBlock(0.5, 0.3, 0.5, lx, ly, lz, 0xfef08a, { solid: false, emissive: 0xf59e0b, emissiveIntensity: 1.6 });
+                });
+
+            } else if (mapId === 'bunker') {
+                scene.background = new THREE.Color(0x050914);
+                scene.fog = new THREE.FogExp2(0x050914, 0.022);
+
+                mapGroup.add(new THREE.HemisphereLight(0x38bdf8, 0x0f172a, 0.85));
+                const dir = new THREE.DirectionalLight(0xe0f2fe, 0.75);
+                dir.position.set(-15, 32, 20);
+                mapGroup.add(dir);
+
+                addBlock(56, 0.5, 56, 0, -0.5, 0, 0x94a3b8, { tex: 'concrete', repX: 16, repY: 16, roughness: 0.65 });
+                addBlock(56, 7.5, 1, 0, 0, -28, 0x64748b, { tex: 'concrete', repX: 12, repY: 2 });
+                addBlock(56, 7.5, 1, 0, 0, 28, 0x64748b, { tex: 'concrete', repX: 12, repY: 2 });
+                addBlock(1, 7.5, 56, -28, 0, 0, 0x64748b, { tex: 'concrete', repX: 12, repY: 2 });
+                addBlock(1, 7.5, 56, 28, 0, 0, 0x64748b, { tex: 'concrete', repX: 12, repY: 2 });
+
+                // Промышленные металлические контейнеры
+                [
+                    [6, 3.2, 2.8, -14, 0, -14, 0x0284c7],
+                    [6, 3.2, 2.8, 14, 0, -14, 0xe11d48],
+                    [2.8, 3.2, 6, -14, 0, 14, 0x7c3aed],
+                    [2.8, 3.2, 6, 14, 0, 14, 0x059669],
+                    [5.5, 3.0, 2.6, 0, 0, -16, 0x475569],
+                    [5.5, 3.0, 2.6, 0, 0, 16, 0x475569],
+                    [2.6, 3.0, 5.5, -18, 0, 0, 0x1d4ed8],
+                    [2.6, 3.0, 5.5, 18, 0, 0, 0xbe123c]
+                ].forEach(([w, h, d, x, y, z, col]) => {
+                    addBlock(w, h, d, x, y, z, col, { tex: 'metal', repX: 2, repY: 1, metalness: 0.45, roughness: 0.45 });
+                    addBlock(w + 0.1, 0.12, d + 0.1, x, h, z, 0x38bdf8, { solid: false, emissive: 0x06b6d4, emissiveIntensity: 1.4 });
+                });
+
+                // Вентиляционный тоннель (можно пролезть внутри в приседе!)
+                addBlock(4.5, 0.25, 3.2, 0, 1.15, -10, 0x94a3b8, { tex: 'metal', metalness: 0.5 });
+                addBlock(0.3, 1.15, 3.2, -2.1, 0, -10, 0x64748b, { tex: 'metal' });
+                addBlock(0.3, 1.15, 3.2, 2.1, 0, -10, 0x64748b, { tex: 'metal' });
+
+                [
+                    [1.6, 1.1, 1.6, -6, 0, -6, 0x64748b],
+                    [1.6, 2.1, 1.6, -7.8, 0, -6, 0x94a3b8],
+                    [1.6, 1.1, 1.6, 6, 0, 6, 0x64748b],
+                    [1.6, 2.1, 1.6, 7.8, 0, 6, 0x94a3b8]
+                ].forEach(([w, h, d, x, y, z, col]) => addBlock(w, h, d, x, y, z, col, { tex: 'metal', metalness: 0.4 }));
+
+                [[-14, 5, -14, 0x06b6d4], [14, 5, -14, 0xf43f5e], [-14, 5, 14, 0x8b5cf6], [14, 5, 14, 0x10b981]].forEach(([lx, ly, lz, col]) => {
+                    const pl = new THREE.PointLight(col, 1.4, 24);
+                    pl.position.set(lx, ly, lz);
+                    mapGroup.add(pl);
+                });
+
+            } else {
+                scene.background = new THREE.Color(0x091513);
+                scene.fog = new THREE.FogExp2(0x091513, 0.02);
+
+                mapGroup.add(new THREE.HemisphereLight(0x86efac, 0x0f291e, 0.85));
+                const moon = new THREE.DirectionalLight(0xd1fae5, 0.75);
+                moon.position.set(18, 32, -15);
+                mapGroup.add(moon);
+
+                addBlock(56, 0.5, 56, 0, -0.5, 0, 0xffffff, { tex: 'grass', repX: 18, repY: 18, roughness: 0.9 });
+                // Брусчатка в центре
+                addBlock(14, 0.06, 14, 0, 0, 0, 0xffffff, { solid: false, tex: 'cobble', repX: 5, repY: 5, roughness: 0.7 });
+
+                addBlock(56, 5.5, 1, 0, 0, -28, 0x94a3b8, { tex: 'brick', repX: 14, repY: 2 });
+                addBlock(56, 5.5, 1, 0, 0, 28, 0x94a3b8, { tex: 'brick', repX: 14, repY: 2 });
+                addBlock(1, 5.5, 56, -28, 0, 0, 0x94a3b8, { tex: 'brick', repX: 14, repY: 2 });
+                addBlock(1, 5.5, 56, 28, 0, 0, 0x94a3b8, { tex: 'brick', repX: 14, repY: 2 });
+
+                // Живые изгороди лабиринта
+                [
+                    [14, 2.7, 1.4, -10, 0, -14, 0x22c55e],
+                    [14, 2.7, 1.4, 10, 0, 14, 0x22c55e],
+                    [1.4, 2.7, 14, -14, 0, 8, 0x16a34a],
+                    [1.4, 2.7, 14, 14, 0, -8, 0x16a34a],
+                    [10, 2.7, 1.4, 0, 0, -7, 0x22c55e],
+                    [10, 2.7, 1.4, 0, 0, 7, 0x22c55e],
+                    [1.4, 2.7, 9, -21, 0, -16, 0x16a34a],
+                    [1.4, 2.7, 9, 21, 0, 16, 0x16a34a],
+                    [8, 2.7, 1.4, -18, 0, 21, 0x22c55e],
+                    [8, 2.7, 1.4, 18, 0, -21, 0x22c55e]
+                ].forEach(([w, h, d, x, y, z, col]) => addBlock(w, h, d, x, y, z, col, { tex: 'grass', repX: 4, repY: 2, roughness: 0.92 }));
+
+                // Центральная беседка
+                addBlock(0.5, 3.6, 0.5, -4.2, 0, -4.2, 0x92400e, { tex: 'wood' });
+                addBlock(0.5, 3.6, 0.5, 4.2, 0, -4.2, 0x92400e, { tex: 'wood' });
+                addBlock(0.5, 3.6, 0.5, -4.2, 0, 4.2, 0x92400e, { tex: 'wood' });
+                addBlock(0.5, 3.6, 0.5, 4.2, 0, 4.2, 0x92400e, { tex: 'wood' });
+                addBlock(9.4, 0.4, 9.4, 0, 3.6, 0, 0xb45309, { tex: 'wood', repX: 3, repY: 3 });
+
+                [[-7, 0, -7], [7, 0, 7], [-20, 0, 0], [20, 0, 0]].forEach(([lx, ly, lz]) => {
+                    addBlock(0.3, 3.8, 0.3, lx, 0, lz, 0x1e293b, { tex: 'metal' });
+                    addBlock(0.7, 0.7, 0.7, lx, 3.8, lz, 0xfef08a, { solid: false, emissive: 0xfacc15, emissiveIntensity: 1.6 });
+                    const pl = new THREE.PointLight(0xfde047, 1.3, 22);
+                    pl.position.set(lx, 4.2, lz);
+                    mapGroup.add(pl);
+                });
+            }
+        }
+
+        // =========================================================================
+        // 9. 3D АВАТАРЫ С КОНТАКТНЫМИ ТЕНЯМИ И РЕАЛИСТИЧНЫЙ ФОНАРИК
+        // =========================================================================
+        const avatars = {};
+        const _lerpVec = new THREE.Vector3();
+
+        function createAvatar(player) {
+            const group = new THREE.Group();
+            const col = new THREE.Color(player.color || '#06b6d4');
+
+            // Мягкая контактная тень под ногами (работает на 60 FPS на любом телефоне)
+            const shadowGeo = new THREE.CircleGeometry(0.55, 16);
+            shadowGeo.rotateX(-Math.PI / 2);
+            const shadowMat = new THREE.MeshBasicMaterial({
+                color: 0x000000,
+                transparent: true,
+                opacity: 0.45,
+                depthWrite: false
+            });
+            const contactShadow = new THREE.Mesh(shadowGeo, shadowMat);
+            contactShadow.position.y = 0.02;
+            group.add(contactShadow);
+
+            const body = new THREE.Mesh(
+                new THREE.CylinderGeometry(0.4, 0.44, 1.15, 14),
+                new THREE.MeshStandardMaterial({ color: col, roughness: 0.55, metalness: 0.15 })
+            );
+            body.position.y = 0.65;
+            group.add(body);
+
+            const head = new THREE.Mesh(
+                new THREE.SphereGeometry(0.33, 14, 14),
+                new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.4 })
+            );
+            head.position.y = 1.5;
+            group.add(head);
+
+            const isSeeker = player.role === 'seeker';
+            const visor = new THREE.Mesh(
+                new THREE.BoxGeometry(0.46, 0.14, 0.2),
+                new THREE.MeshStandardMaterial({
+                    color: isSeeker ? 0xf43f5e : 0x0f172a,
+                    emissive: isSeeker ? 0xf43f5e : 0x000000,
+                    emissiveIntensity: isSeeker ? 1.8 : 0
+                })
+            );
+            visor.position.set(0, 1.52, -0.26);
+            group.add(visor);
+
+            const ringGeo = new THREE.RingGeometry(0.65, 0.95, 18);
+            ringGeo.rotateX(-Math.PI / 2);
+            const ringMat = new THREE.MeshBasicMaterial({
+                color: 0xf43f5e,
+                side: THREE.DoubleSide,
+                transparent: true,
+                opacity: 0,
+                depthTest: false
+            });
+            const radarRing = new THREE.Mesh(ringGeo, ringMat);
+            radarRing.position.y = 0.1;
+            group.add(radarRing);
+
+            scene.add(group);
+            return { group, body, radarRing, walkPhase: 0 };
+        }
+
+        function clearAvatars() {
+            Object.values(avatars).forEach(a => scene.remove(a.group));
+            for (const k in avatars) delete avatars[k];
+        }
+
+        // Реалистичный фонарик с тёплым лучом и лёгким покачиванием в руке
+        const fpLight = new THREE.SpotLight(0xfffbeb, 3.6, 36, Math.PI / 4.6, 0.45, 1);
+        fpLight.position.set(0.22, -0.18, 0);
+        const fpTarget = new THREE.Object3D();
+        fpTarget.position.set(0, -0.1, -10);
+        camera.add(fpLight);
+        camera.add(fpTarget);
+        fpLight.target = fpTarget;
+        scene.add(camera);
+
+        // =========================================================================
+        // 10. УПРАВЛЕНИЕ: МУЛЬТИТАЧ (ТЕЛЕФОН) + КЛАВИАТУРА/МЫШЬ (ПК)
+        // =========================================================================
+        let isPlaying = false;
+        let isPaused = false;
+        let pointerLocked = false;
+        let flashlightOn = true;
+
+        const phys = {
+            x: 0, y: 0, z: 0,
+            vy: 0,
+            yaw: 0, pitch: 0,
+            onGround: false,
+            crouching: false,
+            stamina: 100,
+            abilityCd: 0,
+            boostUntil: 0,
+            stepTimer: 0,
+            breathTimer: 0,
+            hbTimer: 0,
+            bobPhase: 0
+        };
+
+        const touch = {
+            moveId: null,
+            originX: 0,
+            originY: 0,
+            mx: 0,
+            my: 0,
+            lookId: null,
+            lx: 0,
+            ly: 0
+        };
+
+        const joyBase = document.getElementById('joy-base');
+        const joyStick = document.getElementById('joy-stick');
+        const moveZone = document.getElementById('touch-move-zone');
+        const lookZone = document.getElementById('touch-look-zone');
+
+        moveZone.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            if (touch.moveId !== null) return;
+            const t = e.changedTouches[0];
+            touch.moveId = t.identifier;
+            const rect = joyBase.getBoundingClientRect();
+            touch.originX = rect.left + rect.width / 2;
+            touch.originY = rect.top + rect.height / 2;
+            updateJoy(t.clientX, t.clientY);
+        }, { passive: false });
+
+        moveZone.addEventListener('touchmove', (e) => {
+            e.preventDefault();
+            for (let i = 0; i < e.changedTouches.length; i++) {
+                const t = e.changedTouches[i];
+                if (t.identifier === touch.moveId) {
+                    updateJoy(t.clientX, t.clientY);
+                    break;
+                }
+            }
+        }, { passive: false });
+
+        function endJoy(e) {
+            for (let i = 0; i < e.changedTouches.length; i++) {
+                if (e.changedTouches[i].identifier === touch.moveId) {
+                    touch.moveId = null;
+                    touch.mx = 0;
+                    touch.my = 0;
+                    joyStick.style.transform = 'translate(0px, 0px)';
+                    break;
+                }
+            }
+        }
+        moveZone.addEventListener('touchend', endJoy);
+        moveZone.addEventListener('touchcancel', endJoy);
+
+        function updateJoy(cx, cy) {
+            const maxR = 46;
+            let dx = cx - touch.originX;
+            let dy = cy - touch.originY;
+            const d = Math.hypot(dx, dy);
+            if (d > maxR) {
+                dx = (dx / d) * maxR;
+                dy = (dy / d) * maxR;
+            }
+            joyStick.style.transform = `translate(${dx}px, ${dy}px)`;
+            touch.mx = dx / maxR;
+            touch.my = dy / maxR;
+        }
+
+        lookZone.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            if (touch.lookId !== null) return;
+            const t = e.changedTouches[0];
+            touch.lookId = t.identifier;
+            touch.lx = t.clientX;
+            touch.ly = t.clientY;
+        }, { passive: false });
+
+        lookZone.addEventListener('touchmove', (e) => {
+            e.preventDefault();
+            if (!isPlaying || isPaused) return;
+            for (let i = 0; i < e.changedTouches.length; i++) {
+                const t = e.changedTouches[i];
+                if (t.identifier === touch.lookId) {
+                    const dx = t.clientX - touch.lx;
+                    const dy = t.clientY - touch.ly;
+                    touch.lx = t.clientX;
+                    touch.ly = t.clientY;
+
+                    const sens = 0.0052 * userPrefs.sensitivity;
+                    phys.yaw -= dx * sens;
+                    phys.pitch -= dy * sens;
+                    const lim = Math.PI / 2 - 0.08;
+                    phys.pitch = Math.max(-lim, Math.min(lim, phys.pitch));
+                    break;
+                }
+            }
+        }, { passive: false });
+
+        function endLook(e) {
+            for (let i = 0; i < e.changedTouches.length; i++) {
+                if (e.changedTouches[i].identifier === touch.lookId) {
+                    touch.lookId = null;
+                    break;
+                }
+            }
+        }
+        lookZone.addEventListener('touchend', endLook);
+        lookZone.addEventListener('touchcancel', endLook);
+
+        document.getElementById('tbtn-jump').addEventListener('touchstart', (e) => { e.preventDefault(); doJump(); }, { passive: false });
+        document.getElementById('tbtn-crouch').addEventListener('touchstart', (e) => { e.preventDefault(); toggleCrouch(); }, { passive: false });
+        document.getElementById('tbtn-ability').addEventListener('touchstart', (e) => { e.preventDefault(); useAbility(); }, { passive: false });
+        document.getElementById('tbtn-catch').addEventListener('touchstart', (e) => { e.preventDefault(); attemptCatch(); }, { passive: false });
+        document.getElementById('tbtn-flashlight').addEventListener('touchstart', (e) => { e.preventDefault(); toggleFlashlight(); }, { passive: false });
+
+        function toggleFlashlight() {
+            flashlightOn = !flashlightOn;
+            fpLight.visible = flashlightOn;
+            sfx.flashlightClick();
+            document.getElementById('tbtn-flashlight').classList.toggle('active', flashlightOn);
+            document.getElementById('desk-flash-state').textContent = flashlightOn ? 'ВКЛ' : 'ВЫКЛ';
+        }
+
+        function toggleCrouch() {
+            phys.crouching = !phys.crouching;
+            document.getElementById('tbtn-crouch').classList.toggle('active', phys.crouching);
+            document.getElementById('desk-crouch-state').textContent = phys.crouching ? 'ПРИСЕД' : 'СТОЯ';
+        }
+
+        function doJump() {
+            const me = playersMap[currentUser?.uid];
+            if (!me || me.caught) return;
+            if (phys.onGround && !phys.crouching) {
+                phys.vy = 7.4;
+                phys.onGround = false;
+                sfx.jump();
+            }
+        }
+
+        const keys = {};
+        window.addEventListener('keydown', (e) => {
+            keys[e.code] = true;
+            if (!isPlaying) return;
+            if (e.code === 'KeyC' || e.code === 'ControlLeft') toggleCrouch();
+            if (e.code === 'KeyQ') useAbility();
+            if (e.code === 'KeyF') toggleFlashlight();
+            if (e.code === 'KeyE') attemptCatch();
+        });
+        window.addEventListener('keyup', (e) => { keys[e.code] = false; });
+
+        window.addEventListener('mousedown', (e) => {
+            if (!isPlaying || !pointerLocked) return;
+            if (e.button === 0) attemptCatch();
+        });
+
+        document.addEventListener('mousemove', (e) => {
+            if (!isPlaying || !pointerLocked) return;
+            const sens = 0.0022 * userPrefs.sensitivity;
+            phys.yaw -= e.movementX * sens;
+            phys.pitch -= e.movementY * sens;
+            const lim = Math.PI / 2 - 0.08;
+            phys.pitch = Math.max(-lim, Math.min(lim, phys.pitch));
+        });
+
+        function lockPointer() {
+            if (isMobileControlsEnabled()) return;
+            if (canvas.requestPointerLock) {
+                try { canvas.requestPointerLock(); } catch (_) {}
+            }
+        }
+        function exitPointerLock() {
+            if (document.pointerLockElement && document.exitPointerLock) {
+                try { document.exitPointerLock(); } catch (_) {}
+            }
+        }
+
+        document.addEventListener('pointerlockchange', () => {
+            pointerLocked = document.pointerLockElement === canvas;
+            if (isPlaying && !isMobileControlsEnabled()) {
+                setPause(!pointerLocked);
+            }
+        });
+
+        function setPause(paused) {
+            isPaused = paused;
+            const el = document.getElementById('pause-overlay');
+            el.classList.toggle('hidden', !paused);
+            el.classList.toggle('flex', paused);
+        }
+
+        document.getElementById('btn-hud-pause').onclick = () => { exitPointerLock(); setPause(true); };
+        document.getElementById('btn-resume').onclick = () => { setPause(false); lockPointer(); };
+        document.getElementById('btn-quit-game').onclick = () => { setPause(false); leaveRoom(); };
+
+        // =========================================================================
+        // 11. ФИЗИКА СТОЛКНОВЕНИЙ, СПОСОБНОСТИ И ЗАХВАТ
+        // =========================================================================
+        function collidesWithMap(nx, ny, nz, height) {
+            const r = 0.42;
+            for (let i = 0; i < mapColliders.length; i++) {
+                const b = mapColliders[i];
+                if (nx + r > b.minX && nx - r < b.maxX &&
+                    nz + r > b.minZ && nz - r < b.maxZ &&
+                    ny + height > b.minY && ny < b.maxY) {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        function createSmokeCloud(x, y, z) {
+            sfx.smoke();
+            const g = new THREE.Group();
+            const geo = new THREE.SphereGeometry(1.45, 8, 8);
+            const mat = new THREE.MeshLambertMaterial({ color: 0x94a3b8, transparent: true, opacity: 0.74 });
+            for (let i = 0; i < 6; i++) {
+                const m = new THREE.Mesh(geo, mat);
+                m.position.set(x + (Math.random() - 0.5) * 3.4, y + 0.8 + Math.random() * 1.5, z + (Math.random() - 0.5) * 3.4);
+                g.add(m);
+            }
+            scene.add(g);
+            smokeClouds.push({ group: g, expiresAt: performance.now() + 8000 });
+        }
+
+        async function useAbility() {
+            const me = playersMap[currentUser?.uid];
+            if (!me || me.caught || phys.abilityCd > 0) return;
+
+            if (me.role === 'hider') {
+                phys.abilityCd = 20;
+                phys.boostUntil = performance.now() + 3000;
+                phys.stamina = 100;
+                createSmokeCloud(phys.x, phys.y, phys.z);
+                showToast('💨 Дымовая завеса + рывок!', 'info');
+            } else if (me.role === 'seeker') {
+                if (roomState.phase === 'hiding') {
+                    showToast('Купол ещё закрыт! Дождитесь окончания форы.', 'error');
+                    return;
+                }
+                phys.abilityCd = 15;
+                sfx.radar();
+                showToast('📡 Импульс-радар! Прячущиеся подсвечены на 4.5 сек.', 'info');
+                const until = Date.now() + 4500;
+                for (const p of Object.values(playersMap)) {
+                    if (p.role === 'hider' && !p.caught) {
+                        p.radarUntil = until;
+                        if (!isLocalOnly) {
+                            updateDoc(playerRef(roomState.code, p.id), { radarUntil: until }).catch(() => {});
+                        }
+                    }
+                }
+            }
+        }
+
+        async function attemptCatch() {
+            const me = playersMap[currentUser?.uid];
+            if (!me || me.role !== 'seeker' || me.caught) return;
+            if (roomState.phase === 'hiding') return;
+
+            let closest = null;
+            let bestD = 3.5;
+
+            for (const p of Object.values(playersMap)) {
+                if (p.id === currentUser.uid || p.role !== 'hider' || p.caught) continue;
+                const d = Math.hypot(p.x - phys.x, p.y - phys.y, p.z - phys.z);
+                if (d < bestD) {
+                    bestD = d;
+                    closest = p;
+                }
+            }
+
+            if (closest) {
+                await catchPlayer(me, closest);
+            }
+        }
+
+        async function catchPlayer(seeker, hider) {
+            if (hider.caught) return;
+            sfx.caught();
+
+            const infect = roomState.infectMode;
+            const patch = {
+                caught: !infect,
+                role: infect ? 'seeker' : 'hider'
+            };
+            Object.assign(hider, patch);
+            seeker.caughtCount = (seeker.caughtCount || 0) + 1;
+
+            if (hider.id === currentUser.uid && infect) {
+                applyRoleHUD('seeker');
+                showToast('☣️ Вас заразили! Теперь вы ищете остальных!', 'error');
+            }
+
+            const msg = infect
+                ? `☣️ ${seeker.name} заразил ${hider.name}!`
+                : `🔦 ${seeker.name} поймал ${hider.name}!`;
+
+            const nextEvents = [...(roomState.events || []).slice(-3), { id: Date.now(), text: msg }];
+            roomState.events = nextEvents;
+            renderKillfeed(nextEvents);
+
+            if (!isLocalOnly) {
+                await updateDoc(playerRef(roomState.code, hider.id), patch).catch(() => {});
+                await updateDoc(playerRef(roomState.code, seeker.id), { caughtCount: seeker.caughtCount }).catch(() => {});
+                await updateDoc(roomRef(roomState.code), { events: nextEvents }).catch(() => {});
+            }
+
+            checkWinCondition();
+        }
+
+        // =========================================================================
+        // 12. УМНЫЕ AI-БОТЫ
+        // =========================================================================
+        const botState = {};
+
+        function stepBotsAI(dt, isHidingPhase) {
+            if (!isHost()) return;
+
+            const all = Object.values(playersMap);
+            const seekers = all.filter(p => p.role === 'seeker');
+            const hiders = all.filter(p => p.role === 'hider' && !p.caught);
+
+            for (const bot of all) {
+                if (!bot.isBot || bot.caught) continue;
+
+                if (!botState[bot.id]) {
+                    botState[bot.id] = {
+                        tx: (Math.random() - 0.5) * 44,
+                        tz: (Math.random() - 0.5) * 44,
+                        timer: 1 + Math.random() * 2.5
+                    };
+                }
+                const st = botState[bot.id];
+                st.timer -= dt;
+
+                if (bot.role === 'seeker' && isHidingPhase) continue;
+
+                let spd = 5.4 * (roomState.speedMult || 1.0);
+                bot.crouch = false;
+
+                if (bot.role === 'hider') {
+                    let closestSeeker = null;
+                    let minD = 999;
+                    for (const s of seekers) {
+                        const d = Math.hypot(s.x - bot.x, s.z - bot.z);
+                        if (d < minD) { minD = d; closestSeeker = s; }
+                    }
+
+                    if (closestSeeker && minD < 11) {
+                        const ang = Math.atan2(bot.x - closestSeeker.x, bot.z - closestSeeker.z);
+                        st.tx = Math.max(-24, Math.min(24, bot.x + Math.sin(ang) * 14));
+                        st.tz = Math.max(-24, Math.min(24, bot.z + Math.cos(ang) * 14));
+                        spd *= 1.24;
+                    } else if (!isHidingPhase && minD > 16 && st.timer <= 0) {
+                        bot.crouch = true;
+                        spd = 0;
+                        if (Math.random() < 0.01) st.timer = 2.5;
+                    } else if (st.timer <= 0) {
+                        st.tx = (Math.random() - 0.5) * 46;
+                        st.tz = (Math.random() - 0.5) * 46;
+                        st.timer = 2.5 + Math.random() * 3.5;
+                    }
+                } else if (bot.role === 'seeker') {
+                    let target = null;
+                    let minD = 25;
+                    for (const h of hiders) {
+                        const d = Math.hypot(h.x - bot.x, h.z - bot.z);
+                        if (d < minD) { minD = d; target = h; }
+                    }
+
+                    if (target) {
+                        st.tx = target.x;
+                        st.tz = target.z;
+                        spd *= 1.16;
+                        if (minD < 2.3) {
+                            catchPlayer(bot, target);
+                        }
+                    } else if (st.timer <= 0 || Math.hypot(st.tx - bot.x, st.tz - bot.z) < 2) {
+                        st.tx = (Math.random() - 0.5) * 46;
+                        st.tz = (Math.random() - 0.5) * 46;
+                        st.timer = 2 + Math.random() * 3;
+                    }
+                }
+
+                if (spd > 0) {
+                    const dx = st.tx - bot.x;
+                    const dz = st.tz - bot.z;
+                    const d = Math.hypot(dx, dz);
+                    if (d > 0.35) {
+                        const vx = (dx / d) * spd * dt;
+                        const vz = (dz / d) * spd * dt;
+                        bot.yaw = Math.atan2(-dx, -dz);
+
+                        if (!collidesWithMap(bot.x + vx, 0, bot.z, 1.6)) bot.x += vx;
+                        else st.tx = (Math.random() - 0.5) * 44;
+
+                        if (!collidesWithMap(bot.x, 0, bot.z + vz, 1.6)) bot.z += vz;
+                        else st.tz = (Math.random() - 0.5) * 44;
+                    }
+                }
+            }
+        }
+
+        // =========================================================================
+        // 13. УПРАВЛЕНИЕ ФАЗАМИ РАУНДА И НЕБЛОКИРУЮЩАЯ РУЛЕТКА РОЛИ
+        // =========================================================================
+        let matchTimer = 15;
+        let lastTickSec = -1;
+        let rouletteTimer = 0;
+
+        function applyRoleHUD(role) {
+            const seeker = role === 'seeker';
+            const badge = document.getElementById('hud-role-badge');
+            if (seeker) {
+                badge.className = 'px-2.5 py-1 rounded-lg text-[10px] sm:text-xs font-black uppercase tracking-wider bg-rose-500/25 text-rose-300 border border-rose-500/50';
+                badge.textContent = '🔦 ВЫ ВОДЯЩИЙ';
+                document.getElementById('desk-ability-name').textContent = 'Импульс-радар';
+                document.getElementById('tbtn-ability-title').textContent = '📡 Радар';
+                document.getElementById('tbtn-catch').classList.remove('hidden');
+            } else {
+                badge.className = 'px-2.5 py-1 rounded-lg text-[10px] sm:text-xs font-black uppercase tracking-wider bg-cyan-500/20 text-cyan-300 border border-cyan-500/40';
+                badge.textContent = '🏃 ВЫ ПРЯЧЕТЕСЬ';
+                document.getElementById('desk-ability-name').textContent = 'Дым + Рывок';
+                document.getElementById('tbtn-ability-title').textContent = '💨 Дым';
+                document.getElementById('tbtn-catch').classList.add('hidden');
+            }
+        }
+
+        function refreshControlMode() {
+            const mob = isMobileControlsEnabled();
+            document.getElementById('mobile-controls').classList.toggle('hidden', !mob);
+            document.getElementById('desktop-controls').classList.toggle('hidden', mob);
+        }
+
+        function startMatchEngine() {
+            showScreen('screen-hud');
+            buildMap(roomState.map || 'mansion');
+            clearAvatars();
+            setPause(false);
+
+            const me = playersMap[currentUser.uid];
+            phys.x = me ? me.x : 0;
+            phys.y = 0;
+            phys.z = me ? me.z : 0;
+            phys.vy = 0;
+            phys.yaw = me ? me.yaw : 0;
+            phys.pitch = 0;
+            phys.crouching = false;
+            phys.stamina = 100;
+            phys.abilityCd = 0;
+
+            Object.values(playersMap).forEach(p => {
+                if (p.id !== currentUser.uid) {
+                    avatars[p.id] = createAvatar(p);
+                }
+            });
+
+            applyRoleHUD(me ? me.role : 'hider');
+            refreshControlMode();
+
+            roomState.phase = 'hiding';
+            matchTimer = Number(roomState.phaseRemaining || roomState.hideTime || 15);
+            lastTickSec = Math.ceil(matchTimer);
+            rouletteTimer = 2.4; // Короткая анимация выбора роли в верхней плашке без перекрытия 3D-сцены
+            spawnForcefield.visible = true;
+
+            isPlaying = true;
+            if (!isMobileControlsEnabled()) lockPointer();
+        }
+
+        async function activateHuntingPhase(customHuntTime = null) {
+            if (!roomState || roomState.phase === 'hunting') return;
+            roomState.phase = 'hunting';
+            matchTimer = customHuntTime !== null ? customHuntTime : (roomState.huntTime || 120);
+            spawnForcefield.visible = false;
+            spawnDomeShatterFX();
+            sfx.domeShatter();
+
+            const me = playersMap[currentUser?.uid];
+            if (me && me.role === 'seeker') {
+                showToast('🔥 КУПОЛ РАЗРУШЕН! ВЫСЛЕДИТЕ ВСЕХ!', 'error');
+            } else {
+                showToast('⚠️ ОХОТА НАЧАЛАСЬ! Водящий вышел!', 'info');
+            }
+
+            if (!isLocalOnly && isHost()) {
+                updateDoc(roomRef(roomState.code), {
+                    phase: 'hunting',
+                    phaseRemaining: Math.ceil(matchTimer)
+                }).catch(() => {});
+            }
+        }
+
+        function renderKillfeed(events) {
+            const box = document.getElementById('hud-killfeed');
+            box.innerHTML = '';
+            events.forEach(ev => {
+                const div = document.createElement('div');
+                div.className = 'glass px-2.5 py-1 rounded-xl text-[11px] font-bold text-rose-200 border border-rose-500/40';
+                div.textContent = ev.text;
+                box.appendChild(div);
+            });
+        }
+
+        async function checkWinCondition() {
+            if (!roomState || roomState.status !== 'playing') return;
+            const aliveHiders = Object.values(playersMap).filter(p => p.role === 'hider' && !p.caught);
+            if (aliveHiders.length === 0) {
+                if (isHost() || isLocalOnly) {
+                    await endMatch('seekers', 'Все прячущиеся были обнаружены и пойманы!');
+                }
+            }
+        }
+
+        async function endMatch(winnerTeam, reason) {
+            if (!roomState || roomState.status === 'gameover') return;
+            roomState.status = 'gameover';
+            roomState.winner = winnerTeam;
+            roomState.winReason = reason;
+            spawnForcefield.visible = false;
+
+            openGameOverScreen();
+
+            if (!isLocalOnly && isHost()) {
+                updateDoc(roomRef(roomState.code), {
+                    status: 'gameover',
+                    winner: winnerTeam,
+                    winReason: reason
+                }).catch(() => {});
+            }
+        }
+
+        function openGameOverScreen() {
+            isPlaying = false;
+            exitPointerLock();
+            showScreen('screen-gameover');
+
+            const hiderWin = roomState.winner === 'hiders';
+            document.getElementById('end-icon').textContent = hiderWin ? '🏃🏆' : '🔦👑';
+            document.getElementById('end-title').textContent = hiderWin ? 'ПОБЕДА ПРЯЧУЩИХСЯ!' : 'ПОБЕДА ВОДЯЩИХ!';
+            document.getElementById('end-title').className = `text-2xl sm:text-3xl font-black mb-1 ${hiderWin ? 'text-cyan-400' : 'text-rose-500'}`;
+            document.getElementById('end-subtitle').textContent = roomState.winReason || '';
+
+            const all = Object.values(playersMap);
+            let mvpPlayer = all[0];
+            if (hiderWin) {
+                const survivors = all.filter(p => p.role === 'hider' && !p.caught);
+                if (survivors.length > 0) mvpPlayer = survivors[0];
+            } else {
+                const seekers = all.filter(p => p.role === 'seeker').sort((a, b) => (b.caughtCount || 0) - (a.caughtCount || 0));
+                if (seekers.length > 0) mvpPlayer = seekers[0];
+            }
+            document.getElementById('end-mvp-box').textContent = mvpPlayer
+                ? `⭐ MVP РАУНДА: ${mvpPlayer.name}`
+                : '';
+
+            const list = document.getElementById('end-stats-list');
+            list.innerHTML = '';
+            all.forEach(p => {
+                const row = document.createElement('div');
+                row.className = 'flex items-center justify-between py-2 px-3 rounded-xl bg-slate-900/80 border border-slate-800';
+                const statusBadge = p.role === 'seeker'
+                    ? `<span class="text-rose-400 font-bold text-xs">Водящий (Поймано: ${p.caughtCount || 0})</span>`
+                    : (p.caught
+                        ? '<span class="text-slate-500 font-bold text-xs">Пойман</span>'
+                        : '<span class="text-emerald-400 font-bold text-xs">Выжил!</span>');
+                row.innerHTML = `
+                    <div class="flex items-center gap-2">
+                        <span class="w-3 h-3 rounded-full" style="background:${p.color}"></span>
+                        <span class="text-xs sm:text-sm font-bold text-white">${p.name}</span>
+                    </div>
+                    ${statusBadge}
+                `;
+                list.appendChild(row);
+            });
+        }
+
+        document.getElementById('btn-to-lobby').onclick = async () => {
+            if (isHost()) {
+                if (isLocalOnly) {
+                    roomState.status = 'lobby';
+                    openLobbyScreen();
+                } else {
+                    await updateDoc(roomRef(roomState.code), { status: 'lobby' });
+                }
+            } else {
+                showToast('Ожидаем возврата хоста в лобби...', 'info');
+            }
+        };
+
+        // =========================================================================
+        // 14. ГЛАВНЫЙ ЦИКЛ ИГРЫ (60 FPS DELTA-TIME LOOP)
+        // =========================================================================
+        let prevTime = performance.now();
+        let netSyncAccum = 0;
+
+        function gameLoop(now) {
+            requestAnimationFrame(gameLoop);
+            const dt = Math.min((now - prevTime) / 1000, 0.05);
+            prevTime = now;
+
+            // Лёгкое движение пылинок в воздухе
+            if (dustPoints.visible) {
+                dustPoints.rotation.y += dt * 0.015;
+            }
+
+            // Анимация осколков силового купола при его разрушении
+            for (let i = domeShards.length - 1; i >= 0; i--) {
+                const s = domeShards[i];
+                s.life -= dt * 1.4;
+                s.mesh.position.x += s.vx * dt;
+                s.mesh.position.y += s.vy * dt;
+                s.mesh.position.z += s.vz * dt;
+                s.mesh.rotation.x += dt * 6;
+                s.mesh.rotation.y += dt * 6;
+                s.mesh.material.opacity = Math.max(0, s.life);
+                if (s.life <= 0) {
+                    scene.remove(s.mesh);
+                    domeShards.splice(i, 1);
+                }
+            }
+
+            if (isPlaying && roomState && playersMap[currentUser.uid]) {
+                const me = playersMap[currentUser.uid];
+                const isHiding = roomState.phase === 'hiding';
+
+                // 1. ТОЧНЫЙ ТАЙМЕР ФАЗЫ
+                matchTimer = Math.max(0, matchTimer - dt);
+                const ceilSec = Math.ceil(matchTimer);
+
+                if (isHiding && ceilSec <= 3 && ceilSec > 0 && ceilSec !== lastTickSec) {
+                    sfx.tick();
+                }
+                lastTickSec = ceilSec;
+
+                if (matchTimer <= 0) {
+                    if (isHiding) {
+                        activateHuntingPhase();
+                    } else if (roomState.phase === 'hunting') {
+                        if (isHost() || isLocalOnly) {
+                            endMatch('hiders', 'Время охоты вышло! Выжившие победили.');
+                        }
+                    }
+                }
+
+                // 2. ОБНОВЛЕНИЕ HUD И СТАТУС-БАННЕРА (С НЕБЛОКИРУЮЩЕЙ РУЛЕТКОЙ РОЛИ)
+                const mins = String(Math.floor(ceilSec / 60)).padStart(2, '0');
+                const secs = String(ceilSec % 60).padStart(2, '0');
+                document.getElementById('hud-timer').textContent = `${mins}:${secs}`;
+
+                const phaseTitle = document.getElementById('hud-phase-title');
+                const statusBanner = document.getElementById('hud-status-banner');
+
+                if (rouletteTimer > 0) {
+                    rouletteTimer -= dt;
+                    const flicker = Math.floor(rouletteTimer * 12) % 2 === 0;
+                    statusBanner.className = 'px-4 py-1 rounded-xl glass border border-amber-400/60 text-center text-[11px] sm:text-xs font-black text-amber-300 shadow-lg';
+                    statusBanner.textContent = flicker ? '🎲 ОПРЕДЕЛЕНИЕ РОЛИ: 🔦 ВОДЯЩИЙ...' : '🎲 ОПРЕДЕЛЕНИЕ РОЛИ: 🏃 ПРЯЧУЩИЙСЯ...';
+                } else if (isHiding) {
+                    phaseTitle.textContent = 'ФОРА';
+                    spawnForcefield.visible = true;
+                    spawnForcefield.rotation.y += dt * 0.9;
+
+                    if (me.role === 'seeker') {
+                        statusBanner.className = 'px-4 py-1 rounded-xl glass border border-rose-500/50 text-center text-[11px] sm:text-xs font-extrabold text-rose-300 shadow-lg';
+                        statusBanner.textContent = `🔦 ВЫ ВОДЯЩИЙ! Силовой купол откроется через: ${matchTimer.toFixed(1)}с`;
+                    } else {
+                        statusBanner.className = 'px-4 py-1 rounded-xl glass border border-emerald-500/50 text-center text-[11px] sm:text-xs font-extrabold text-emerald-300 shadow-lg';
+                        statusBanner.textContent = `🏃 ПРЯЧЬТЕСЬ! До выхода водящего: ${matchTimer.toFixed(1)}с`;
+                    }
+                } else {
+                    phaseTitle.textContent = 'ОХОТА';
+                    spawnForcefield.visible = false;
+
+                    if (me.role === 'seeker') {
+                        statusBanner.className = 'px-4 py-1 rounded-xl glass border border-rose-500/50 text-center text-[11px] sm:text-xs font-extrabold text-rose-300 shadow-lg';
+                        statusBanner.textContent = `🔥 ОХОТА ИДЁТ! Найдите всех прячущихся (${mins}:${secs})`;
+                    } else {
+                        statusBanner.className = 'px-4 py-1 rounded-xl glass border border-amber-400/50 text-center text-[11px] sm:text-xs font-extrabold text-amber-200 shadow-lg';
+                        statusBanner.textContent = `⚠️ ВОДЯЩИЙ НА ОХОТЕ! Выживите до конца (${mins}:${secs})`;
+                    }
+                }
+
+                const allPlayers = Object.values(playersMap);
+                const aliveHiders = allPlayers.filter(p => p.role === 'hider' && !p.caught);
+                const seekers = allPlayers.filter(p => p.role === 'seeker');
+                document.getElementById('hud-alive-hiders').textContent = aliveHiders.length;
+                document.getElementById('hud-alive-seekers').textContent = seekers.length;
+                document.getElementById('spectator-pill').classList.toggle('hidden', !me.caught);
+
+                if (phys.abilityCd > 0) {
+                    phys.abilityCd = Math.max(0, phys.abilityCd - dt);
+                    const cdStr = Math.ceil(phys.abilityCd) + 'с';
+                    document.getElementById('desk-ability-cd').textContent = cdStr;
+                    document.getElementById('tbtn-ability-cd').textContent = cdStr;
+                } else {
+                    document.getElementById('desk-ability-cd').textContent = 'ГОТОВО';
+                    document.getElementById('tbtn-ability-cd').textContent = 'ГОТОВО';
+                }
+
+                // 3. ФИЗИКА ДВИЖЕНИЯ И ПЛАВНЫЙ HEAD-BOBBING
+                let bobOffsetY = 0;
+                if (!isPaused) {
+                    const fwdX = -Math.sin(phys.yaw);
+                    const fwdZ = -Math.cos(phys.yaw);
+                    const rightX = Math.cos(phys.yaw);
+                    const rightZ = -Math.sin(phys.yaw);
+
+                    let inFwd = 0;
+                    let inRight = 0;
+                    if (keys['KeyW'] || keys['ArrowUp']) inFwd += 1;
+                    if (keys['KeyS'] || keys['ArrowDown']) inFwd -= 1;
+                    if (keys['KeyD'] || keys['ArrowRight']) inRight += 1;
+                    if (keys['KeyA'] || keys['ArrowLeft']) inRight -= 1;
+
+                    if (Math.abs(touch.mx) > 0.08 || Math.abs(touch.my) > 0.08) {
+                        inRight += touch.mx;
+                        inFwd -= touch.my;
+                    }
+
+                    let mvX = fwdX * inFwd + rightX * inRight;
+                    let mvZ = fwdZ * inFwd + rightZ * inRight;
+                    const len = Math.hypot(mvX, mvZ);
+                    const intensity = Math.min(1, len);
+                    if (len > 1) {
+                        mvX /= len;
+                        mvZ /= len;
+                    }
+
+                    if (me.caught) {
+                        const fly = 11 * dt;
+                        phys.x += mvX * fly;
+                        phys.z += mvZ * fly;
+                        if (keys['Space']) phys.y += fly;
+                        if (keys['ControlLeft'] || keys['KeyC']) phys.y = Math.max(0.5, phys.y - fly);
+                    } else {
+                        const joySprint = Math.hypot(touch.mx, touch.my) > 0.80;
+                        const sprinting = ((keys['ShiftLeft'] || keys['ShiftRight']) || joySprint) && intensity > 0.1 && !phys.crouching && phys.stamina > 2;
+                        const boosted = now < phys.boostUntil;
+
+                        if (sprinting) phys.stamina = Math.max(0, phys.stamina - 24 * dt);
+                        else phys.stamina = Math.min(100, phys.stamina + 18 * dt);
+
+                        // Обновление кольца стамины на джойстике и полоски на ПК
+                        document.getElementById('desk-stamina-bar').style.width = phys.stamina + '%';
+                        document.getElementById('desk-stamina-txt').textContent = Math.round(phys.stamina) + '%';
+                        const ring = document.getElementById('joy-stamina-ring');
+                        if (ring) {
+                            ring.style.strokeDashoffset = (289 * (1 - phys.stamina / 100)).toFixed(1);
+                            ring.style.stroke = phys.stamina < 25 ? '#f43f5e' : '#22d3ee';
+                        }
+
+                        // Тяжёлое дыхание при низкой выносливости
+                        if (phys.stamina < 25) {
+                            phys.breathTimer -= dt;
+                            if (phys.breathTimer <= 0) {
+                                sfx.breath();
+                                phys.breathTimer = 1.6;
+                            }
+                        }
+
+                        let spd = 5.6 * (roomState.speedMult || 1.0);
+                        if (me.role === 'seeker') spd *= 1.07;
+                        if (phys.crouching) spd *= 0.52;
+                        else if (sprinting) spd *= 1.45;
+                        if (boosted) spd *= 1.35;
+
+                        let nextX = phys.x + mvX * spd * dt;
+                        let nextZ = phys.z + mvZ * spd * dt;
+
+                        // Физический силовой купол радиусом 2.95м для Водящего на время форы
+                        if (me.role === 'seeker' && isHiding) {
+                            const distFromCenter = Math.hypot(nextX, nextZ);
+                            if (distFromCenter > 2.95) {
+                                nextX = (nextX / distFromCenter) * 2.95;
+                                nextZ = (nextZ / distFromCenter) * 2.95;
+                            }
+                        }
+
+                        const colH = phys.crouching ? 0.95 : 1.65;
+                        if (!collidesWithMap(nextX, phys.y + 0.05, phys.z, colH)) phys.x = nextX;
+                        if (!collidesWithMap(phys.x, phys.y + 0.05, nextZ, colH)) phys.z = nextZ;
+
+                        if (keys['Space'] && phys.onGround && !phys.crouching) doJump();
+                        phys.vy -= 19.5 * dt;
+                        const nextY = phys.y + phys.vy * dt;
+                        if (nextY <= 0) {
+                            phys.y = 0;
+                            phys.vy = 0;
+                            phys.onGround = true;
+                        } else if (!collidesWithMap(phys.x, nextY, phys.z, colH)) {
+                            phys.y = nextY;
+                            phys.onGround = false;
+                        } else {
+                            phys.vy = 0;
+                            phys.onGround = true;
+                        }
+
+                        if (intensity > 0.1 && phys.onGround) {
+                            const freq = sprinting ? 13 : (phys.crouching ? 6 : 9.5);
+                            phys.bobPhase += dt * freq;
+                            bobOffsetY = Math.sin(phys.bobPhase) * (sprinting ? 0.055 : 0.032);
+
+                            phys.stepTimer -= dt * (sprinting ? 1.5 : 1);
+                            if (phys.stepTimer <= 0) {
+                                sfx.footstep(phys.crouching, roomState.map || 'wood');
+                                phys.stepTimer = phys.crouching ? 0.65 : 0.44;
+                            }
+                        } else {
+                            phys.bobPhase = 0;
+                        }
+                    }
+                }
+
+                // 4. ЖЁСТКАЯ ФИКСАЦИЯ ОСЕЙ КАМЕРЫ (YXZ + Z=0 -> ГОРИЗОНТ ВСЕГДА РОВНЫЙ)
+                const eyeY = (phys.crouching ? 0.85 : 1.55) + bobOffsetY;
+                camera.position.set(phys.x, phys.y + eyeY, phys.z);
+                camera.rotation.order = 'YXZ';
+                camera.rotation.y = phys.yaw;
+                camera.rotation.x = phys.pitch;
+                camera.rotation.z = 0;
+
+                // Эффект сердцебиения при приближении водящего
+                const vig = document.getElementById('tension-vignette');
+                if (me.role === 'hider' && !me.caught && !isHiding) {
+                    let minSD = 999;
+                    seekers.forEach(s => {
+                        const d = Math.hypot(s.x - phys.x, s.z - phys.z);
+                        if (d < minSD) minSD = d;
+                    });
+                    if (minSD < 14) {
+                        const danger = 1 - (minSD / 14);
+                        phys.hbTimer -= dt * (1 + danger * 1.8);
+                        if (phys.hbTimer <= 0) {
+                            sfx.heartbeat(danger);
+                            phys.hbTimer = 0.85;
+                            vig.style.boxShadow = `inset 0 0 ${Math.round(55 + danger * 85)}px rgba(244, 63, 94, ${(0.3 + danger * 0.45).toFixed(2)})`;
+                            setTimeout(() => { vig.style.boxShadow = 'inset 0 0 55px rgba(0, 0, 0, 0.55)'; }, 220);
+                        }
+                    }
+                }
+
+                // Подсказка поимки для водящего
+                const catchPrompt = document.getElementById('catch-prompt');
+                const crosshair = document.getElementById('crosshair');
+                if (me.role === 'seeker' && !isHiding) {
+                    let inRange = false;
+                    aliveHiders.forEach(h => {
+                        if (Math.hypot(h.x - phys.x, h.z - phys.z) < 3.5) inRange = true;
+                    });
+                    catchPrompt.classList.toggle('hidden', !inRange);
+                    crosshair.style.transform = inRange ? 'scale(1.8)' : 'scale(1)';
+                    crosshair.style.backgroundColor = inRange ? '#f43f5e' : 'rgba(255,255,255,0.9)';
+                    document.getElementById('tbtn-catch').classList.toggle('animate-pulse', inRange);
+                } else {
+                    catchPrompt.classList.add('hidden');
+                    crosshair.style.transform = 'scale(1)';
+                    crosshair.style.backgroundColor = 'rgba(255,255,255,0.9)';
+                }
+
+                me.x = phys.x;
+                me.y = phys.y;
+                me.z = phys.z;
+                me.yaw = phys.yaw;
+                me.crouch = phys.crouching;
+
+                stepBotsAI(dt, isHiding);
+
+                allPlayers.forEach(p => {
+                    if (p.id === currentUser.uid) return;
+                    let av = avatars[p.id];
+                    if (!av) {
+                        av = createAvatar(p);
+                        avatars[p.id] = av;
+                    }
+                    av.group.visible = !p.caught;
+                    if (!p.caught) {
+                        const px = av.group.position.x;
+                        const pz = av.group.position.z;
+                        _lerpVec.set(p.x, p.y, p.z);
+                        av.group.position.lerp(_lerpVec, 0.3);
+                        av.group.rotation.y = p.yaw || 0;
+
+                        const targetScaleY = p.crouch ? 0.58 : 1.0;
+                        av.group.scale.y += (targetScaleY - av.group.scale.y) * 0.25;
+
+                        if (Math.hypot(av.group.position.x - px, av.group.position.z - pz) > 0.005) {
+                            av.walkPhase += dt * 12;
+                            av.body.position.y = 0.65 + Math.abs(Math.sin(av.walkPhase)) * 0.06;
+                        }
+
+                        const radarOn = p.radarUntil && Date.now() < p.radarUntil;
+                        av.radarRing.material.opacity = radarOn ? 0.9 : 0;
+                    }
+                });
+
+                for (let i = smokeClouds.length - 1; i >= 0; i--) {
+                    if (now > smokeClouds[i].expiresAt) {
+                        scene.remove(smokeClouds[i].group);
+                        smokeClouds.splice(i, 1);
+                    }
+                }
+
+                netSyncAccum += dt;
+                if (netSyncAccum >= 0.12) {
+                    netSyncAccum = 0;
+                    syncMultiplayerState();
+                    checkWinCondition();
+                }
+            } else {
+                // Плавный кинематографический облет 3D-карты в меню и лобби (горизонт ровный)
+                const t = now * 0.00022;
+                camera.position.set(Math.sin(t) * 22, 11, Math.cos(t) * 22);
+                camera.lookAt(0, 1.5, 0);
+                camera.rotation.z = 0;
+            }
+
+            renderer.render(scene, camera);
+        }
+
+        function syncMultiplayerState() {
+            if (isLocalOnly || !roomState || !currentUser) return;
+            const me = playersMap[currentUser.uid];
+            if (me) {
+                updateDoc(playerRef(roomState.code, currentUser.uid), {
+                    x: Number(me.x.toFixed(2)),
+                    y: Number(me.y.toFixed(2)),
+                    z: Number(me.z.toFixed(2)),
+                    yaw: Number(me.yaw.toFixed(2)),
+                    crouch: me.crouch
+                }).catch(() => {});
+            }
+            if (isHost()) {
+                updateDoc(roomRef(roomState.code), {
+                    phaseRemaining: Number(matchTimer.toFixed(1))
+                }).catch(() => {});
+
+                for (const p of Object.values(playersMap)) {
+                    if (p.isBot && !p.caught) {
+                        updateDoc(playerRef(roomState.code, p.id), {
+                            x: Number(p.x.toFixed(2)),
+                            y: Number(p.y.toFixed(2)),
+                            z: Number(p.z.toFixed(2)),
+                            yaw: Number(p.yaw.toFixed(2)),
+                            crouch: p.crouch
+                        }).catch(() => {});
+                    }
+                }
+            }
+        }
+
+        // =========================================================================
+        // 15. ОБРАБОТЧИКИ КНОПОК МЕНЮ И МОДАЛЬНОГО ОКНА НАСТРОЕК
+        // =========================================================================
+        document.getElementById('btn-quick-play').onclick = () => { sfx.init(); quickStart(); };
+        document.getElementById('btn-create-room').onclick = () => { sfx.init(); createRoom(3); };
+        document.getElementById('btn-join-room').onclick = () => {
+            sfx.init();
+            joinRoom(document.getElementById('input-room-code').value);
+        };
+
+        const modalSettings = document.getElementById('modal-settings');
+        const openSettings = () => { modalSettings.classList.remove('hidden'); modalSettings.classList.add('flex'); };
+        const closeSettings = () => {
+            modalSettings.classList.add('hidden');
+            modalSettings.classList.remove('flex');
+            if (isPlaying) refreshControlMode();
+        };
+
+        document.getElementById('btn-settings-menu').onclick = openSettings;
+        document.getElementById('btn-settings-lobby').onclick = openSettings;
+        document.getElementById('btn-settings-pause').onclick = openSettings;
+        document.getElementById('btn-close-settings').onclick = closeSettings;
+        document.getElementById('btn-save-settings').onclick = closeSettings;
+
+        document.getElementById('opt-touch-mode').onchange = (e) => {
+            userPrefs.touchMode = e.target.value;
+            if (isPlaying) refreshControlMode();
+        };
+        document.getElementById('opt-sens').oninput = (e) => {
+            userPrefs.sensitivity = parseFloat(e.target.value);
+            document.getElementById('val-sens').textContent = userPrefs.sensitivity.toFixed(1);
+        };
+        document.getElementById('opt-fov').oninput = (e) => {
+            userPrefs.fov = parseInt(e.target.value);
+            document.getElementById('val-fov').textContent = userPrefs.fov + '°';
+            camera.fov = userPrefs.fov;
+            camera.updateProjectionMatrix();
+        };
+        document.getElementById('opt-vol').oninput = (e) => {
+            userPrefs.volume = parseFloat(e.target.value);
+            sfx.volume = userPrefs.volume;
+            document.getElementById('val-vol').textContent = Math.round(userPrefs.volume * 100) + '%';
+        };
+        document.getElementById('opt-quality').onchange = (e) => {
+            userPrefs.quality = e.target.value;
+            applyRenderQuality();
+            if (roomState && roomState.map) buildMap(roomState.map);
+        };
+
+        window.onload = () => {
+            buildMap('mansion');
+            requestAnimationFrame(gameLoop);
+        };
+    </script>
+</body>
+</html>
