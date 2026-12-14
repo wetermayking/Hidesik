@@ -306,6 +306,33 @@
       white-space: nowrap;
     }
 
+    #locker-oxygen-box {
+      position: absolute;
+      top: 42%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: rgba(9, 13, 22, 0.92);
+      border: 1px solid #38bdf8;
+      padding: 10px 18px;
+      border-radius: 14px;
+      text-align: center;
+      width: 240px;
+    }
+    .oxy-bar-bg {
+      width: 100%;
+      height: 8px;
+      background: #1e293b;
+      border-radius: 99px;
+      overflow: hidden;
+      margin-top: 6px;
+    }
+    #oxy-bar-fill {
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, #ef4444, #38bdf8);
+      transition: width 0.1s linear;
+    }
+
     #dome-banner {
       position: absolute;
       top: 64px;
@@ -665,6 +692,12 @@
       ⚡ ВЫ ВОДЯЩИЙ! Купол откроется через <span id="dome-sec">25</span> сек
     </div>
 
+    <div id="locker-oxygen-box" class="hidden">
+      <div style="font-size:12px; font-weight:800; color:#e0f2fe;">🚪 ВЫ В ШКАФУ — ВОЗДУХ: <span id="oxy-sec">12</span>с</div>
+      <div class="oxy-bar-bg"><div id="oxy-bar-fill"></div></div>
+      <div style="font-size:10px; color:#94a3b8; margin-top:4px;">[E / ✋] Выйти до того, как задохнёшься!</div>
+    </div>
+
     <div id="interact-prompt" class="hidden">[E / ✋] Открыть дверь</div>
     <div id="toast-box"></div>
     <div id="crosshair"></div>
@@ -687,7 +720,7 @@
         ⚡ ПОЙМАТЬ
       </button>
       <button class="act-btn act-interact" ontouchstart="triggerInteract(event)" onmousedown="triggerInteract(event)">
-        <span>✋</span>ДВЕРЬ/ЛИФТ
+        <span>✋</span>ДЕЙСТВИЕ
       </button>
       <button class="act-btn" id="btn-use-item" ontouchstart="useHeldItem(event)" onmousedown="useHeldItem(event)">
         <span id="ico-item">🎒</span><b id="lbl-item">ПУСТО</b>
@@ -721,7 +754,7 @@
 
   <script>
     // =========================================================
-    // 1. ЗВУКОВОЙ ДВИЖОК И ЛАУНЖ-МУЗЫКА (Web Audio API)
+    // 1. ЗВУКОВОЙ ДВИЖОК (Web Audio API)
     // =========================================================
     const AudioSys = {
       ctx: null,
@@ -779,6 +812,17 @@
       },
       step() { this.playTone(85 + Math.random() * 20, 'triangle', 0.07, 0.05); },
       door() { this.playTone(150, 'sine', 0.2, 0.16); setTimeout(() => this.playTone(195, 'sine', 0.16, 0.12), 75); },
+      lockerSlam() { this.playTone(110, 'square', 0.28, 0.24); setTimeout(() => this.playTone(75, 'sawtooth', 0.25, 0.2), 90); },
+      slipComedy() {
+        this.playTone(620, 'sine', 0.12, 0.24);
+        setTimeout(() => this.playTone(420, 'sine', 0.12, 0.24), 90);
+        setTimeout(() => this.playTone(210, 'triangle', 0.25, 0.28), 180);
+      },
+      discoBeat() {
+        this.playTone(523.25, 'square', 0.12, 0.14);
+        setTimeout(() => this.playTone(659.25, 'square', 0.12, 0.14), 140);
+        setTimeout(() => this.playTone(783.99, 'square', 0.14, 0.14), 280);
+      },
       elevator() {
         this.playTone(110, 'sawtooth', 0.7, 0.12);
         setTimeout(() => this.playTone(580, 'sine', 0.25, 0.14), 600);
@@ -832,7 +876,7 @@
     // =========================================================
     // 2. P2P МУЛЬТИПЛЕЕР (PeerJS)
     // =========================================================
-    const PEER_PREFIX = 'shadowseek3d-real-v8-';
+    const PEER_PREFIX = 'shadowseek3d-real-v9-';
     let peer = null;
     let isHost = false;
     let roomCode = '';
@@ -980,6 +1024,10 @@
       }
       else if (msg.type === 'door_toggle') {
         toggleDoorState(msg.doorId, msg.isOpen, false);
+        if (isHost) broadcast(msg);
+      }
+      else if (msg.type === 'locker_state') {
+        setLockerDoorVisual(msg.lockerId, msg.occupiedBy, false);
         if (isHost) broadcast(msg);
       }
       else if (msg.type === 'elevator_trigger') {
@@ -1166,7 +1214,9 @@
 
     let colliders = [];
     let doors = [];
+    let hidingLockers = [];
     let elevators = [];
+    let staircases = [];
     let navWaypoints = [];
     let pickups = [];
     let activeGadgets = [];
@@ -1194,7 +1244,6 @@
       return { mesh, col };
     }
 
-    // Узел навигации для умного обхода стен и дверных проёмов ботами
     function addNavNode(x, y, z, type = 'walk', linkData = null) {
       navWaypoints.push({ id: navWaypoints.length, x, y, z, type, linkData });
     }
@@ -1230,7 +1279,6 @@
       const dx = wallAxis === 'x' ? cx + doorCenter : cx;
       const dz = wallAxis === 'z' ? cz + doorCenter : cz;
 
-      // Добавляем навигационные точки по обе стороны дверного проёма, чтобы AI проходил сквозь двери!
       if (wallAxis === 'x') {
         addNavNode(dx, floorY, dz - 2.6, 'door');
         addNavNode(dx, floorY, dz + 2.6, 'door');
@@ -1282,7 +1330,70 @@
     }
 
     // =========================================================
-    // ЛИФТ В БЕТОННОЙ ШАХТЕ (С ЧЁТКИМИ ВЫРЕЗАМИ В ПЕРЕКРЫТИЯХ)
+    // ИНТЕРАКТИВНЫЙ ШКАФ-УКРЫТИЕ С ДВЕРЦЕЙ И ОГРАНИЧЕНИЕМ ПО ВОЗДУХУ
+    // =========================================================
+    function addInteractiveHidingLocker(x, floorY, z, rotY = 0) {
+      const id = 'locker_' + hidingLockers.length;
+      const lockerMat = new THREE.MeshStandardMaterial({ color: 0x1e3a5f, roughness: 0.65, metalness: 0.25 });
+      const doorMat = new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.5, metalness: 0.35 });
+      const ventMat = new THREE.MeshStandardMaterial({ color: 0x090d16, roughness: 0.9 });
+
+      const w = 1.75, d = 1.75, h = 2.6;
+      const cos = Math.cos(rotY), sin = Math.sin(rotY);
+      const toWorld = (lx, lz) => [x + lx * cos + lz * sin, z - lx * sin + lz * cos];
+
+      const [bx, bz] = toWorld(0, -d / 2);
+      addBox(bx, floorY + h / 2, bz, Math.abs(cos) * w + Math.abs(sin) * 0.16, h, Math.abs(sin) * w + Math.abs(cos) * 0.16, lockerMat);
+      const [lx, lz] = toWorld(-w / 2, 0);
+      addBox(lx, floorY + h / 2, lz, Math.abs(cos) * 0.16 + Math.abs(sin) * d, h, Math.abs(sin) * 0.16 + Math.abs(cos) * d, lockerMat);
+      const [rx, rz] = toWorld(w / 2, 0);
+      addBox(rx, floorY + h / 2, rz, Math.abs(cos) * 0.16 + Math.abs(sin) * d, h, Math.abs(sin) * 0.16 + Math.abs(cos) * d, lockerMat);
+      addBox(x, floorY + h, z, w, 0.16, d, lockerMat);
+
+      // Дверца шкафа на петле
+      const [hingeX, hingeZ] = toWorld(-w / 2 + 0.12, d / 2);
+      const doorPivot = new THREE.Group();
+      doorPivot.position.set(hingeX, floorY, hingeZ);
+      doorPivot.rotation.y = rotY;
+
+      const doorW = w - 0.24;
+      const doorPanel = new THREE.Mesh(new THREE.BoxGeometry(doorW, h - 0.16, 0.12), doorMat);
+      doorPanel.position.set(doorW / 2, h / 2, 0);
+      doorPivot.add(doorPanel);
+
+      // Вентиляционные прорези на дверце (чтобы изнутри было видно коридор!)
+      for (let vy = 1.65; vy <= 2.15; vy += 0.16) {
+        const slot = new THREE.Mesh(new THREE.BoxGeometry(doorW * 0.55, 0.05, 0.14), ventMat);
+        slot.position.set(doorW / 2, vy, 0);
+        doorPivot.add(slot);
+      }
+
+      mapGroup.add(doorPivot);
+
+      const [exitX, exitZ] = toWorld(0, d / 2 + 1.35);
+
+      hidingLockers.push({
+        id, x, y: floorY, z, rotY, exitX, exitZ,
+        doorPivot, baseRotY: rotY,
+        targetDoorAngle: 1.45, currentDoorAngle: 1.45, // по умолчанию приоткрыт
+        occupiedBy: null,
+        noiseTimer: 0
+      });
+    }
+
+    function setLockerDoorVisual(lockerId, occupiedBy, sync = true) {
+      const lk = hidingLockers.find(item => item.id === lockerId);
+      if (!lk) return;
+      lk.occupiedBy = occupiedBy;
+      lk.targetDoorAngle = occupiedBy ? 0 : 1.45;
+      if (sync) {
+        if (isHost) broadcast({ type: 'locker_state', lockerId, occupiedBy });
+        else sendToHost({ type: 'locker_state', lockerId, occupiedBy });
+      }
+    }
+
+    // =========================================================
+    // ЛИФТ В БЕТОННОЙ ШАХТЕ
     // =========================================================
     function addRealisticShaftElevator(x, z, levels, facing = 'east') {
       const id = 'elev_' + elevators.length;
@@ -1426,7 +1537,7 @@
     }
 
     // =========================================================
-    // ЛЕСТНИЦЫ С ОТКРЫТЫМ ПРОЁМОМ ВВЕРХУ (НИКАКИХ ПОТОЛКОВ НАД СТУПЕНЬКАМИ!)
+    // ЛЕСТНИЦЫ С РЕГИСТРАЦИЕЙ ЗОНЫ ПРОЛЁТА (ЧТОБЫ ВОДЯЩИЙ НЕ ТЕРЯЛ ЦЕЛЬ НА СТУПЕНЬКАХ!)
     // =========================================================
     function addOpenStaircase(x, z, width, length, yBottom, yTop, axis = 'z', dir = 1, stepMat) {
       const steps = 16;
@@ -1447,6 +1558,11 @@
         const tx = x, tz = z + (length / 2 + 1.8) * dir;
         addNavNode(bx, yBottom, bz, 'stair_link', { toX: tx, toY: yTop, toZ: tz });
         addNavNode(tx, yTop, tz, 'stair_link', { toX: bx, toY: yBottom, toZ: bz });
+        staircases.push({
+          minX: x - width / 2 - 0.5, maxX: x + width / 2 + 0.5,
+          minZ: z - length / 2 - 2.2, maxZ: z + length / 2 + 2.2,
+          yBottom, yTop
+        });
       } else {
         addBox(x, (yBottom + yTop) / 2, z - width / 2 - 0.12, length, yTop - yBottom + 1.2, 0.2, railMat, true, false);
         addBox(x, (yBottom + yTop) / 2, z + width / 2 + 0.12, length, yTop - yBottom + 1.2, 0.2, railMat, true, false);
@@ -1454,11 +1570,16 @@
         const tx = x + (length / 2 + 1.8) * dir, tz = z;
         addNavNode(bx, yBottom, bz, 'stair_link', { toX: tx, toY: yTop, toZ: tz });
         addNavNode(tx, yTop, tz, 'stair_link', { toX: bx, toY: yBottom, toZ: bz });
+        staircases.push({
+          minX: x - length / 2 - 2.2, maxX: x + length / 2 + 2.2,
+          minZ: z - width / 2 - 0.5, maxZ: z + width / 2 + 0.5,
+          yBottom, yTop
+        });
       }
     }
 
     // =========================================================
-    // ДЕКОРАЦИИ, МЕБЕЛЬ, МАШИНЫ, СТАНКИ И ПРЕДМЕТЫ
+    // ДЕКОРАЦИИ, МЕБЕЛЬ И НОВЫЕ ПРЕДМЕТЫ (БАНАН, ДИСКО-ШАР, ДЫМ, ПРИМАНКА)
     // =========================================================
     function addSchoolDeskSet(x, floorY, z, rotY = 0) {
       const woodMat = new THREE.MeshStandardMaterial({ color: 0x855832, roughness: 0.65 });
@@ -1492,19 +1613,11 @@
       }
     }
 
-    function addHidingLocker(x, floorY, z, rotY = 0) {
-      const lockerMat = new THREE.MeshStandardMaterial({ color: 0x1e3a5f, roughness: 0.65, metalness: 0.25 });
-      const w = 1.65, d = 1.65, h = 2.55;
-      const cos = Math.cos(rotY), sin = Math.sin(rotY);
-      const toWorld = (lx, lz) => [x + lx * cos + lz * sin, z - lx * sin + lz * cos];
-
-      const [bx, bz] = toWorld(0, -d / 2);
-      addBox(bx, floorY + h / 2, bz, Math.abs(cos) * w + Math.abs(sin) * 0.16, h, Math.abs(sin) * w + Math.abs(cos) * 0.16, lockerMat);
-      const [lx, lz] = toWorld(-w / 2, 0);
-      addBox(lx, floorY + h / 2, lz, Math.abs(cos) * 0.16 + Math.abs(sin) * d, h, Math.abs(sin) * 0.16 + Math.abs(cos) * d, lockerMat);
-      const [rx, rz] = toWorld(w / 2, 0);
-      addBox(rx, floorY + h / 2, rz, Math.abs(cos) * 0.16 + Math.abs(sin) * d, h, Math.abs(sin) * 0.16 + Math.abs(cos) * d, lockerMat);
-      addBox(x, floorY + h, z, w, 0.16, d, lockerMat);
+    function addVendingMachine(x, floorY, z, colorHex = 0xdc2626) {
+      const body = new THREE.MeshStandardMaterial({ color: colorHex, roughness: 0.4, metalness: 0.3 });
+      const front = new THREE.MeshStandardMaterial({ color: 0xbae6fd, emissive: 0x0284c7, emissiveIntensity: 0.4 });
+      addBox(x, floorY + 1.25, z, 1.4, 2.5, 1.1, body);
+      addBox(x, floorY + 1.4, z + 0.56, 1.0, 1.5, 0.06, front, false);
     }
 
     function addBench(x, floorY, z, axis = 'z') {
@@ -1571,7 +1684,16 @@
       const group = new THREE.Group();
       group.position.set(x, y + 0.85, z);
 
-      if (type === 'smoke') {
+      if (type === 'banana') {
+        const bMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, emissive: 0xca8a04, emissiveIntensity: 0.5, roughness: 0.3 });
+        const b1 = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.2, 0.22), bMat);
+        b1.rotation.z = 0.35;
+        group.add(b1);
+      } else if (type === 'disco') {
+        const dMat = new THREE.MeshStandardMaterial({ color: 0xf472b6, emissive: 0xdb2777, emissiveIntensity: 0.8, metalness: 0.9, roughness: 0.1 });
+        const ball = new THREE.Mesh(new THREE.OctahedronGeometry(0.36, 1), dMat);
+        group.add(ball);
+      } else if (type === 'smoke') {
         const body = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.65, 10), new THREE.MeshStandardMaterial({ color: 0x475569, metalness: 0.7, roughness: 0.3 }));
         const stripe = new THREE.Mesh(new THREE.CylinderGeometry(0.23, 0.23, 0.18, 10), new THREE.MeshStandardMaterial({ color: 0x22c55e, emissive: 0x16a34a, emissiveIntensity: 0.6 }));
         group.add(body, stripe);
@@ -1580,7 +1702,7 @@
         const led = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.12, 0.35), new THREE.MeshStandardMaterial({ color: 0xf43f5e, emissive: 0xe11d48, emissiveIntensity: 0.8 }));
         group.add(box, led);
       } else if (type === 'speed') {
-        const can = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 0.55, 10), new THREE.MeshStandardMaterial({ color: 0xfacc15, emissive: 0xeab308, emissiveIntensity: 0.55 }));
+        const can = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 0.55, 10), new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 0.55 }));
         group.add(can);
       } else {
         const cloak = new THREE.Mesh(new THREE.OctahedronGeometry(0.38, 0), new THREE.MeshStandardMaterial({ color: 0xc084fc, emissive: 0x9333ea, emissiveIntensity: 0.65 }));
@@ -1592,13 +1714,15 @@
     }
 
     // =========================================================
-    // ПОСТРОЕНИЕ 3-Х КАРТ С ТОЧНОЙ СТЫКОВКОЙ ПЕРЕКРЫТИЙ И БЕЗ ЛАГОВ
+    // ПОСТРОЕНИЕ 3-Х КАРТ НА 100%
     // =========================================================
     function buildMegaMap(mapType) {
       while (mapGroup.children.length > 0) mapGroup.remove(mapGroup.children[0]);
       colliders = [];
       doors = [];
+      hidingLockers = [];
       elevators = [];
+      staircases = [];
       navWaypoints = [];
       pickups = [];
       activeGadgets = [];
@@ -1609,8 +1733,7 @@
       const BASEMENT_Y = -5.5;
       const SECOND_Y = 5.5;
 
-      // Единое качественное освещение без перегруза видеокарты лишними PointLight
-      const hemi = new THREE.HemisphereLight(0xbfe0ff, 0x1e293b, 0.82);
+      const hemi = new THREE.HemisphereLight(0xbfe0ff, 0x1e293b, 0.84);
       mapGroup.add(hemi);
 
       const sun = new THREE.DirectionalLight(0xf8fafc, 0.72);
@@ -1640,9 +1763,6 @@
       };
 
       if (mapType === 'school') {
-        // ============================================================
-        // КАРТА 1: ШКОЛА (П-ОБРАЗНЫЙ КАМПУС: СПОРТЗАЛ, КЛАССЫ, ДВОР, КОТЕЛЬНАЯ)
-        // ============================================================
         scene.background = new THREE.Color(0x0b0f17);
         scene.fog = new THREE.FogExp2(0x0b0f17, 0.0095);
 
@@ -1661,47 +1781,41 @@
         const darkBrick = createWallMaterial('#3f3f46', '#18181b', 8);
         const chalkboardMat = createChalkboardTexture();
 
-        // Внешний периметр
         addBox(0, 3, -60, 120, 17, 1.4, darkBrick);
         addBox(0, 3, 60, 120, 17, 1.4, darkBrick);
         addBox(-60, 3, 0, 1.4, 17, 118.6, darkBrick);
         addBox(60, 3, 0, 1.4, 17, 118.6, darkBrick);
 
-        // 1-й этаж: точные стыки без Z-fighting и с вырезами под шахты лифтов (X=±29, Z=-20) и лестницу в подвал (X=-16, Z=-34)
-        addBox(0, -0.25, -49, 120, 0.5, 22, corridorFloor, true, true); // Z: -60..-38
-        addBox(0, -0.25, -28, 120, 0.5, 10, corridorFloor, true, true); // Z: -33..-23
-        addBox(0, -0.25, -35.5, 24, 0.5, 5, corridorFloor, true, true); // X: -12..12, Z: -38..-33
-        addBox(-42, -0.25, -35.5, 36, 0.5, 5, corridorFloor, true, true); // X: -60..-24, Z: -38..-33
-        addBox(42, -0.25, -35.5, 36, 0.5, 5, corridorFloor, true, true); // X: 24..60, Z: -38..-33
-        // Полоса Z: -23..-17 с вырезами под лифты X=-29 (X:-31.8..-26.2) и X=29 (X:26.2..31.8)
+        // 1-й этаж
+        addBox(0, -0.25, -49, 120, 0.5, 22, corridorFloor, true, true);
+        addBox(0, -0.25, -28, 120, 0.5, 10, corridorFloor, true, true);
+        addBox(0, -0.25, -35.5, 24, 0.5, 5, corridorFloor, true, true);
+        addBox(-42, -0.25, -35.5, 36, 0.5, 5, corridorFloor, true, true);
+        addBox(42, -0.25, -35.5, 36, 0.5, 5, corridorFloor, true, true);
         addBox(0, -0.25, -20, 52.4, 0.5, 6, corridorFloor, true, true);
         addBox(-45.9, -0.25, -20, 28.2, 0.5, 6, corridorFloor, true, true);
         addBox(45.9, -0.25, -20, 28.2, 0.5, 6, corridorFloor, true, true);
-        // Южная часть 1-го этажа (Z: -17..60)
         addBox(-43, -0.25, 21.5, 34, 0.5, 77, woodParquet, true, true);
         addBox(43, -0.25, 21.5, 34, 0.5, 77, gymFloor, true, true);
         addBox(0, -0.25, 21.5, 52, 0.5, 77, courtyardGrass, true, true);
 
-        // 2-й этаж: точные вырезы под лифты (X=±29, Z=-20) и лестницы на 2-й этаж (X=±36, Z=0, W=5.2, L=18 -> Z:-9..9)!
-        addBox(0, SECOND_Y - 0.25, -41.5, 120, 0.5, 37, corridorFloor, true, true); // Z: -60..-23
+        // 2-й этаж с вырезами под лестницы и лифты
+        addBox(0, SECOND_Y - 0.25, -41.5, 120, 0.5, 37, corridorFloor, true, true);
         addBox(0, SECOND_Y - 0.25, -20, 52.4, 0.5, 6, corridorFloor, true, true);
         addBox(-45.9, SECOND_Y - 0.25, -20, 28.2, 0.5, 6, corridorFloor, true, true);
         addBox(45.9, SECOND_Y - 0.25, -20, 28.2, 0.5, 6, corridorFloor, true, true);
-        // Крылья 2-го этажа с проёмами под лестницы X=±36 (X:±33.4..±38.6, Z:-9..9)
-        addBox(-27.7, SECOND_Y - 0.25, 21.5, 11.4, 0.5, 77, corridorFloor, true, true); // X: -33.4..-22
-        addBox(-49.3, SECOND_Y - 0.25, 21.5, 21.4, 0.5, 77, woodParquet, true, true);   // X: -60..-38.6
-        addBox(-36, SECOND_Y - 0.25, -13, 5.2, 0.5, 8, woodParquet, true, true);         // Z: -17..-9
-        addBox(-36, SECOND_Y - 0.25, 34.5, 5.2, 0.5, 51, woodParquet, true, true);       // Z: 9..60
+        addBox(-27.7, SECOND_Y - 0.25, 21.5, 11.4, 0.5, 77, corridorFloor, true, true);
+        addBox(-49.3, SECOND_Y - 0.25, 21.5, 21.4, 0.5, 77, woodParquet, true, true);
+        addBox(-36, SECOND_Y - 0.25, -13, 5.2, 0.5, 8, woodParquet, true, true);
+        addBox(-36, SECOND_Y - 0.25, 34.5, 5.2, 0.5, 51, woodParquet, true, true);
 
-        addBox(27.7, SECOND_Y - 0.25, 21.5, 11.4, 0.5, 77, corridorFloor, true, true);   // X: 22..33.4
-        addBox(49.3, SECOND_Y - 0.25, 21.5, 21.4, 0.5, 77, woodParquet, true, true);     // X: 38.6..60
+        addBox(27.7, SECOND_Y - 0.25, 21.5, 11.4, 0.5, 77, corridorFloor, true, true);
+        addBox(49.3, SECOND_Y - 0.25, 21.5, 21.4, 0.5, 77, woodParquet, true, true);
         addBox(36, SECOND_Y - 0.25, -13, 5.2, 0.5, 8, woodParquet, true, true);
         addBox(36, SECOND_Y - 0.25, 34.5, 5.2, 0.5, 51, woodParquet, true, true);
 
-        // Подвал (-1 этаж)
         addBox(0, BASEMENT_Y - 0.25, 0, 120, 0.5, 120, basementConcrete, true, true);
 
-        // Лифты и лестницы
         addRealisticShaftElevator(-29, -20, [BASEMENT_Y, 0, SECOND_Y], 'east');
         addRealisticShaftElevator(29, -20, [BASEMENT_Y, 0, SECOND_Y], 'west');
 
@@ -1709,14 +1823,12 @@
         addOpenStaircase(36, 0, 4.8, 18, 0, SECOND_Y, 'z', 1, woodParquet);
         addOpenStaircase(-18, -35.5, 4.6, 12, BASEMENT_Y, 0, 'x', 1, basementConcrete);
 
-        // Навигационные узлы коридоров и двора для AI
         addNavNode(0, 0, -28); addNavNode(-22, 0, -28); addNavNode(22, 0, -28);
         addNavNode(-26, 0, 0); addNavNode(26, 0, 0); addNavNode(0, 0, 10);
         addNavNode(0, SECOND_Y, -28); addNavNode(-28, SECOND_Y, -28); addNavNode(28, SECOND_Y, -28);
         addNavNode(-28, SECOND_Y, 15); addNavNode(28, SECOND_Y, 15);
         addNavNode(0, BASEMENT_Y, -28); addNavNode(-22, BASEMENT_Y, -20); addNavNode(22, BASEMENT_Y, -20);
 
-        // Стены во двор и классы
         addWallWithFittedDoor(0, 0, -17, 44, 5.5, 0.8, 'x', 0, 3.6, 3.8, schoolWall, 0x78350f);
         addWallWithFittedDoor(-22, 0, 21.5, 77, 5.5, 0.8, 'z', -15, 3.0, 3.6, schoolWall, 0x0284c7);
         addWallWithFittedDoor(22, 0, 21.5, 77, 5.5, 0.8, 'z', -15, 3.6, 3.8, schoolWall, 0xb45309);
@@ -1735,16 +1847,22 @@
           addSchoolDeskSet(48, 0, pz, 0);
         });
 
-        // Спортзал
+        // Спортзал + интерактивные шкафы в раздевалке
         addBox(41, 4.4, -16.3, 8.0, 1.1, 0.2, createSignMaterial('СПОРТИВНЫЙ ЗАЛ', '#9a3412', '#fef08a'), false);
         addBox(41, 3.6, 58.2, 2.6, 1.8, 0.2, new THREE.MeshStandardMaterial({ color: 0xf8fafc }), false);
         addBox(41, 3.0, 57.2, 1.1, 0.1, 1.1, new THREE.MeshStandardMaterial({ color: 0xf97316 }), false);
         addBox(52, 0.25, 35, 6.0, 0.5, 10.0, new THREE.MeshStandardMaterial({ color: 0x1d4ed8 }));
         addBench(25, 0, 28, 'z');
         addBench(25, 0, 42, 'z');
-        addHidingLocker(56, 0, 18, -Math.PI / 2);
+        addInteractiveHidingLocker(56, 0, 18, -Math.PI / 2);
+        addInteractiveHidingLocker(-56, 0, 25, Math.PI / 2);
 
-        // Локеры, двор, библиотека и котельная
+        // Столовая в западном крыле 1-го этажа
+        addBox(-41, 4.4, -16.3, 8.0, 1.1, 0.2, createSignMaterial('ШКОЛЬНАЯ СТОЛОВАЯ', '#065f46', '#fef08a'), false);
+        addVendingMachine(-25, 0, 15, 0xdc2626);
+        addVendingMachine(-25, 0, 18, 0x0284c7);
+        [25, 35, 45].forEach(cz => addSchoolDeskSet(-42, 0, cz, 0));
+
         addSchoolLockerRow(-20, 0, -45, 12, 'z', 1);
         addSchoolLockerRow(20, 0, -45, 12, 'z', -1);
         [[-8, 5], [8, 5], [-8, 32], [8, 32]].forEach(([tx, tz]) => {
@@ -1757,30 +1875,28 @@
           addBookshelf(bx, SECOND_Y, -52, 'z');
           addBookshelf(bx, SECOND_Y, -42, 'z');
         });
-        addHidingLocker(-54, SECOND_Y, 48, 0);
-        addHidingLocker(54, SECOND_Y, 48, Math.PI);
+        addInteractiveHidingLocker(-54, SECOND_Y, 48, 0);
+        addInteractiveHidingLocker(54, SECOND_Y, 48, Math.PI);
 
         addWallWithFittedDoor(0, BASEMENT_Y, -24, 60, 5.3, 0.9, 'x', 0, 3.2, 3.8, darkBrick, 0x7f1d1d);
         const pipeMat = new THREE.MeshStandardMaterial({ color: 0x713f12, roughness: 0.45, metalness: 0.7 });
         [[-18, -42], [18, -42]].forEach(([bx, bz]) => addBox(bx, BASEMENT_Y + 1.8, bz, 5.5, 3.6, 3.5, pipeMat));
+        addInteractiveHidingLocker(0, BASEMENT_Y, -54, 0);
 
         addCeilingLamp(0, 5.1, -28); addCeilingLamp(-42, 5.1, -45); addCeilingLamp(42, 5.1, -45);
         addCeilingLamp(42, 5.1, 32); addCeilingLamp(-42, 5.1, 32);
 
-        addPickup(-52, 0, -52, 'smoke');
-        addPickup(52, 0, 50, 'decoy');
+        addPickup(-52, 0, -52, 'banana');
+        addPickup(52, 0, 50, 'disco');
         addPickup(0, SECOND_Y, -48, 'invis');
         addPickup(0, 0, 20, 'speed');
         addPickup(0, BASEMENT_Y, -42, 'smoke');
+        addPickup(-35, 0, 20, 'decoy');
 
       } else if (mapType === 'mall') {
-        // ============================================================
-        // КАРТА 2: ТОРГОВЫЙ ЦЕНТР (ЦЕНТРАЛЬНЫЙ АТРИУМ + 6 БУТИКОВ + КИНОЗАЛ + ФУДКОРТ)
-        // ============================================================
         scene.background = new THREE.Color(0x090d16);
         scene.fog = new THREE.FogExp2(0x090d16, 0.0095);
 
-        // Исправленный спавн водящего на открытой площади перед фонтаном (Z = 14)
         mapSpawns = {
           seeker: [0, 0, 14],
           hiders: [[-48, 0, -45], [48, 0, -45], [-48, 0, 45], [48, 0, 45], [-48, 0, 12], [48, 0, 12], [0, SECOND_Y, -48], [0, BASEMENT_Y, 40]]
@@ -1800,41 +1916,34 @@
         addBox(-60, 3, 0, 1.4, 17, 118.6, mallWall);
         addBox(60, 3, 0, 1.4, 17, 118.6, mallWall);
 
-        // 1-й этаж: точные стыки с вырезами под шахты лифтов (X=±10, Z=0) и лестницу в паркинг (X=0, Z=-34)
-        addBox(0, -0.25, -47, 120, 0.5, 26, marbleFloor, true, true); // Z: -60..-34
-        addBox(0, -0.25, -18.5, 120, 0.5, 31, marbleFloor, true, true); // Z: -34..-3
-        addBox(0, -0.25, 31.5, 120, 0.5, 57, marbleFloor, true, true);  // Z: 3..60
-        // Центральная полоса Z: -3..3 с вырезами под лифты X=±10 (X:±7.2..±12.8)
+        // 1-й этаж
+        addBox(0, -0.25, -47, 120, 0.5, 26, marbleFloor, true, true);
+        addBox(0, -0.25, -18.5, 120, 0.5, 31, marbleFloor, true, true);
+        addBox(0, -0.25, 31.5, 120, 0.5, 57, marbleFloor, true, true);
         addBox(0, -0.25, 0, 14.4, 0.5, 6, marbleFloor, true, true);
         addBox(-36.4, -0.25, 0, 47.2, 0.5, 6, shopTile, true, true);
         addBox(36.4, -0.25, 0, 47.2, 0.5, 6, shopTile, true, true);
 
-        // 2-й этаж: кольцевая галерея с точными вырезами под открытый атриум (X:-16..16, Z:-20..20) и эскалаторы (X=-22, Z=-26 и X=22, Z=26)!
-        addBox(0, SECOND_Y - 0.25, -44.5, 120, 0.5, 31, marbleFloor, true, true); // Z: -60..-29
-        addBox(0, SECOND_Y - 0.25, 44.5, 120, 0.5, 31, marbleFloor, true, true);  // Z: 29..60
-        // Полоса Z: -29..-20 с вырезом под левый эскалатор X=-22 (X:-30..-14, Z:-28.5..-23.5)
-        addBox(23, SECOND_Y - 0.25, -24.5, 74, 0.5, 9, marbleFloor, true, true);  // X: -14..60
-        addBox(-45, SECOND_Y - 0.25, -24.5, 30, 0.5, 9, marbleFloor, true, true); // X: -60..-30
+        // 2-й этаж
+        addBox(0, SECOND_Y - 0.25, -44.5, 120, 0.5, 31, marbleFloor, true, true);
+        addBox(0, SECOND_Y - 0.25, 44.5, 120, 0.5, 31, marbleFloor, true, true);
+        addBox(23, SECOND_Y - 0.25, -24.5, 74, 0.5, 9, marbleFloor, true, true);
+        addBox(-45, SECOND_Y - 0.25, -24.5, 30, 0.5, 9, marbleFloor, true, true);
         addBox(-22, SECOND_Y - 0.25, -21.75, 16, 0.5, 3.5, marbleFloor, true, true);
-        // Полоса Z: 20..29 с вырезом под правый эскалатор X=22 (X:14..30, Z:23.5..28.5)
-        addBox(-23, SECOND_Y - 0.25, 24.5, 74, 0.5, 9, marbleFloor, true, true);  // X: -60..14
-        addBox(45, SECOND_Y - 0.25, 24.5, 30, 0.5, 9, marbleFloor, true, true);   // X: 30..60
+        addBox(-23, SECOND_Y - 0.25, 24.5, 74, 0.5, 9, marbleFloor, true, true);
+        addBox(45, SECOND_Y - 0.25, 24.5, 30, 0.5, 9, marbleFloor, true, true);
         addBox(22, SECOND_Y - 0.25, 21.75, 16, 0.5, 3.5, marbleFloor, true, true);
-        // Боковые галереи 2-го этажа (Z: -20..20)
         addBox(-38, SECOND_Y - 0.25, 0, 44, 0.5, 40, marbleFloor, true, true);
         addBox(38, SECOND_Y - 0.25, 0, 44, 0.5, 40, marbleFloor, true, true);
 
-        // Перила вокруг открытого атриума
         const glassRail = new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.2, metalness: 0.6 });
         addBox(0, SECOND_Y + 0.65, -20.1, 32, 1.3, 0.22, glassRail);
         addBox(0, SECOND_Y + 0.65, 20.1, 32, 1.3, 0.22, glassRail);
         addBox(-16.1, SECOND_Y + 0.65, 0, 0.22, 1.3, 40, glassRail);
         addBox(16.1, SECOND_Y + 0.65, 0, 0.22, 1.3, 40, glassRail);
 
-        // Подвал (-1 этаж)
         addBox(0, BASEMENT_Y - 0.25, 0, 120, 0.5, 120, parkingFloor, true, true);
 
-        // Лифты и эскалаторы
         addRealisticShaftElevator(-10, 0, [BASEMENT_Y, 0, SECOND_Y], 'west');
         addRealisticShaftElevator(10, 0, [BASEMENT_Y, 0, SECOND_Y], 'east');
 
@@ -1842,26 +1951,24 @@
         addOpenStaircase(22, 26, 4.6, 16, 0, SECOND_Y, 'x', 1, marbleFloor);
         addOpenStaircase(0, -34, 4.8, 16, BASEMENT_Y, 0, 'z', 1, parkingFloor);
 
-        // Навигационные узлы ТЦ для умного AI
         addNavNode(0, 0, 14); addNavNode(0, 0, -14); addNavNode(-18, 0, -14); addNavNode(18, 0, -14);
         addNavNode(-18, 0, 14); addNavNode(18, 0, 14); addNavNode(-18, 0, 34); addNavNode(18, 0, 34);
         addNavNode(-18, 0, -34); addNavNode(18, 0, -34);
         addNavNode(-22, SECOND_Y, 0); addNavNode(22, SECOND_Y, 0); addNavNode(0, SECOND_Y, -34); addNavNode(0, SECOND_Y, 34);
         addNavNode(0, BASEMENT_Y, 0); addNavNode(-25, BASEMENT_Y, 0); addNavNode(25, BASEMENT_Y, 0);
 
-        // 6 МАГАЗИНОВ ПО ПЕРИМЕТРУ 1-ГО ЭТАЖА
         addBox(-42, 2.75, -24, 36, 5.5, 0.8, boutiqueWall);
         addWallWithFittedDoor(-24, 0, -42, 36, 5.5, 0.8, 'z', 8, 3.4, 3.8, boutiqueWall, 0x0284c7);
         addBox(-23.4, 4.4, -34, 0.2, 1.0, 6.0, createSignMaterial('МОДНАЯ ОДЕЖДА', '#0369a1', '#f8fafc'), false);
         [-48, -40, -32].forEach(rx => addBox(rx, 0.9, -45, 0.45, 1.8, 5.5, rackMat));
-        addHidingLocker(-55, 0, -54, 0);
-        addHidingLocker(-51, 0, -54, 0);
+        addInteractiveHidingLocker(-55, 0, -54, 0);
+        addInteractiveHidingLocker(-51, 0, -54, 0);
 
         addBox(42, 2.75, -24, 36, 5.5, 0.8, boutiqueWall);
         addWallWithFittedDoor(24, 0, -42, 36, 5.5, 0.8, 'z', 8, 3.4, 3.8, boutiqueWall, 0x6d28d9);
         addBox(23.4, 4.4, -34, 0.2, 1.0, 6.0, createSignMaterial('ЭЛЕКТРОНИКА', '#5b21b6', '#f8fafc'), false);
         [32, 42, 52].forEach(sx => addBox(sx, 0.65, -45, 2.6, 1.3, 1.4, counterMat));
-        addHidingLocker(55, 0, -54, 0);
+        addInteractiveHidingLocker(55, 0, -54, 0);
 
         addWallWithFittedDoor(-24, 0, 0, 48, 5.5, 0.8, 'z', 0, 3.4, 3.8, boutiqueWall, 0xbe123c);
         addBox(-23.4, 4.4, 0, 0.2, 1.0, 6.0, createSignMaterial('КИНОТЕАТР 3D', '#9f1239', '#fef08a'), false);
@@ -1882,39 +1989,37 @@
         addBox(23.4, 4.4, 34, 0.2, 1.0, 6.0, createSignMaterial('КНИГИ И ИГРЫ', '#1e40af', '#f8fafc'), false);
         [34, 42, 50].forEach(bx => addBookshelf(bx, 0, 44, 'z'));
 
-        // Фонтан в центре (X=0, Z=0), далеко от точки спавна водящего (Z=14)
         addBox(0, 0.4, 0, 4.8, 0.8, 4.8, counterMat);
         addBox(0, 1.3, 0, 1.8, 1.8, 1.8, new THREE.MeshStandardMaterial({ color: 0x0ea5e9, emissive: 0x0369a1, emissiveIntensity: 0.6 }));
+        addVendingMachine(-20, 0, -20, 0xdc2626);
+        addVendingMachine(20, 0, 20, 0x0284c7);
 
-        // 2-й этаж ТЦ: Фудкорт
         addBox(0, SECOND_Y + 0.65, -55, 42, 1.3, 2.2, counterMat);
         addBox(0, SECOND_Y + 3.8, -56, 14, 1.2, 0.3, createSignMaterial('ФУДКОРТ / БУРГЕРЫ', '#b45309', '#fef08a'), false);
         [-22, -11, 0, 11, 22].forEach(fx => {
           addSchoolDeskSet(fx, SECOND_Y, -44, 0);
           addSchoolDeskSet(fx, SECOND_Y, 44, Math.PI);
         });
-        addHidingLocker(-52, SECOND_Y, -52, 0);
-        addHidingLocker(52, SECOND_Y, 52, Math.PI);
+        addInteractiveHidingLocker(-52, SECOND_Y, -52, 0);
+        addInteractiveHidingLocker(52, SECOND_Y, 52, Math.PI);
 
-        // Паркинг (-1 этаж)
         [[-44, -40], [-44, 40], [44, -40], [44, 40], [-24, 40], [24, 40]].forEach(([cx, cz], idx) => {
           const cols = [0x1d4ed8, 0xb91c1c, 0xe2e8f0, 0xd97706];
           addParkedCar(cx, BASEMENT_Y, cz, cols[idx % cols.length]);
         });
+        addInteractiveHidingLocker(0, BASEMENT_Y, 54, Math.PI);
 
         addCeilingLamp(0, 5.1, 14); addCeilingLamp(-42, 5.1, -42); addCeilingLamp(42, 5.1, -42);
         addCeilingLamp(-42, 5.1, 42); addCeilingLamp(42, 5.1, 42);
 
-        addPickup(-52, 0, -40, 'smoke');
-        addPickup(52, 0, 40, 'decoy');
+        addPickup(-52, 0, -40, 'banana');
+        addPickup(52, 0, 40, 'disco');
         addPickup(0, SECOND_Y, -48, 'invis');
         addPickup(0, SECOND_Y, 48, 'speed');
         addPickup(-44, BASEMENT_Y, 0, 'smoke');
+        addPickup(0, 0, 22, 'decoy');
 
       } else {
-        // ============================================================
-        // КАРТА 3: ПРОМЗОНА И СЕКРЕТНЫЙ БУНКЕР (ПОЛНЫЙ ОБЪЁМ 120x120, СТАНКИ, ОФИСЫ, БУНКЕР)
-        // ============================================================
         scene.background = new THREE.Color(0x06080d);
         scene.fog = new THREE.FogExp2(0x06080d, 0.01);
 
@@ -1937,21 +2042,17 @@
         addBox(-60, 3, 0, 1.4, 17, 118.6, steelWall);
         addBox(60, 3, 0, 1.4, 17, 118.6, steelWall);
 
-        // 1-й этаж: точные стыки с вырезами под 2 грузовых лифта (X=±54, Z=0) и лестницу в бункер (X=0, Z=46)
-        addBox(0, -0.25, -31.5, 120, 0.5, 57, asphalt, true, true); // Z: -60..-3
-        addBox(0, -0.25, 24.5, 120, 0.5, 43, asphalt, true, true);  // Z: 3..46
-        addBox(0, -0.25, 53, 120, 0.5, 14, asphalt, true, true);    // Z: 46..60
-        addBox(0, -0.25, 0, 102.4, 0.5, 6, asphalt, true, true);    // Z: -3..3, X: -51.2..51.2
+        addBox(0, -0.25, -31.5, 120, 0.5, 57, asphalt, true, true);
+        addBox(0, -0.25, 24.5, 120, 0.5, 43, asphalt, true, true);
+        addBox(0, -0.25, 53, 120, 0.5, 14, asphalt, true, true);
+        addBox(0, -0.25, 0, 102.4, 0.5, 6, asphalt, true, true);
 
-        // 2-й этаж: стальные галереи по бокам с вырезами под лестницы (X=-30, Z=-45 и X=30, Z=45) и 2 мостика над цехом (Z=-24 и Z=24)
-        addBox(-47, SECOND_Y - 0.25, 0, 26, 0.5, 120, steelFloor, true, true); // X: -60..-34
-        addBox(47, SECOND_Y - 0.25, 0, 26, 0.5, 120, steelFloor, true, true);  // X: 34..60
-        // Полосы X:-34..-26 и X:26..34 с вырезами под лестницы Z=-45 (Z:-53..-37) и Z=45 (Z:37..53)
+        addBox(-47, SECOND_Y - 0.25, 0, 26, 0.5, 120, steelFloor, true, true);
+        addBox(47, SECOND_Y - 0.25, 0, 26, 0.5, 120, steelFloor, true, true);
         addBox(-30, SECOND_Y - 0.25, -56.5, 8, 0.5, 7, steelFloor, true, true);
         addBox(-30, SECOND_Y - 0.25, 11.5, 8, 0.5, 97, steelFloor, true, true);
         addBox(30, SECOND_Y - 0.25, 56.5, 8, 0.5, 7, steelFloor, true, true);
         addBox(30, SECOND_Y - 0.25, -11.5, 8, 0.5, 97, steelFloor, true, true);
-        // Воздушные мостики над цехом
         addBox(0, SECOND_Y - 0.25, -24, 52, 0.5, 7, steelFloor, true, true);
         addBox(0, SECOND_Y - 0.25, 24, 52, 0.5, 7, steelFloor, true, true);
 
@@ -1961,10 +2062,8 @@
         addBox(0, SECOND_Y + 0.65, 20.6, 52, 1.3, 0.2, yellowRail);
         addBox(0, SECOND_Y + 0.65, 27.4, 52, 1.3, 0.2, yellowRail);
 
-        // Подвал (-1 этаж): Секретный бункер
         addBox(0, BASEMENT_Y - 0.25, 0, 120, 0.5, 120, asphalt, true, true);
 
-        // Лифты и лестницы
         addRealisticShaftElevator(-54, 0, [BASEMENT_Y, 0, SECOND_Y], 'east');
         addRealisticShaftElevator(54, 0, [BASEMENT_Y, 0, SECOND_Y], 'west');
 
@@ -1972,33 +2071,28 @@
         addOpenStaircase(30, 45, 4.6, 16, 0, SECOND_Y, 'z', -1, steelWall);
         addOpenStaircase(0, 46, 4.8, 16, BASEMENT_Y, 0, 'x', 1, asphalt);
 
-        // Навигационные узлы Промзоны и Бункера для умного AI
         addNavNode(0, 0, -42); addNavNode(0, 0, 0); addNavNode(0, 0, 35);
         addNavNode(-25, 0, -25); addNavNode(25, 0, -25); addNavNode(-25, 0, 25); addNavNode(25, 0, 25);
         addNavNode(-45, 0, 0); addNavNode(45, 0, 0);
         addNavNode(-42, SECOND_Y, 0); addNavNode(42, SECOND_Y, 0); addNavNode(0, SECOND_Y, -24); addNavNode(0, SECOND_Y, 24);
         addNavNode(0, BASEMENT_Y, 0); addNavNode(-35, BASEMENT_Y, -35); addNavNode(35, BASEMENT_Y, 35);
 
-        // Плотное наполнение Промзоны: Административный корпус, Раздевалка, Станки, Контейнеры и Стеллажи!
-        // Северо-западный блок: Диспетчерская и офис инженеров
         addBox(-42, 2.75, -24, 36, 5.5, 0.8, steelWall);
         addWallWithFittedDoor(-24, 0, -42, 36, 5.5, 0.8, 'z', 8, 3.2, 3.8, steelWall, 0x0369a1);
         addBox(-23.4, 4.4, -34, 0.2, 1.0, 6.0, createSignMaterial('ДИСПЕТЧЕРСКАЯ', '#0369a1', '#f8fafc'), false);
         addSchoolDeskSet(-46, 0, -48, 0);
         addSchoolDeskSet(-36, 0, -48, 0);
         addBookshelf(-54, 0, -36, 'z');
-        addHidingLocker(-55, 0, -54, 0);
+        addInteractiveHidingLocker(-55, 0, -54, 0);
 
-        // Юго-восточный блок: Раздевалка рабочих со шкафчиками
         addBox(42, 2.75, 24, 36, 5.5, 0.8, steelWall);
         addWallWithFittedDoor(24, 0, 42, 36, 5.5, 0.8, 'z', -8, 3.2, 3.8, steelWall, 0x78350f);
         addBox(23.4, 4.4, 34, 0.2, 1.0, 6.0, createSignMaterial('РАЗДЕВАЛКА ЦЕХА', '#78350f', '#fef08a'), false);
         addSchoolLockerRow(34, 0, 42, 10, 'z', 1);
         addSchoolLockerRow(46, 0, 42, 10, 'z', -1);
         addBench(40, 0, 42, 'z');
-        addHidingLocker(55, 0, 54, Math.PI);
+        addInteractiveHidingLocker(55, 0, 54, Math.PI);
 
-        // Главный цех: тяжелые станки, прессы, контейнеры и складские стеллажи
         addIndustrialMachine(-12, 0, -14, 0x0369a1);
         addIndustrialMachine(12, 0, -14, 0xb45309);
         addIndustrialMachine(-12, 0, 14, 0x047857);
@@ -2014,32 +2108,30 @@
           addBox(rx, 2.2, 34, 2.4, 4.4, 6.5, rackSteel);
         });
 
-        // 2-й этаж: Пульты управления на мостиках и галереях
         addSchoolDeskSet(-48, SECOND_Y, -24, 0);
         addSchoolDeskSet(48, SECOND_Y, 24, Math.PI);
-        addHidingLocker(-54, SECOND_Y, 48, 0);
-        addHidingLocker(54, SECOND_Y, -48, Math.PI);
+        addInteractiveHidingLocker(-54, SECOND_Y, 48, 0);
+        addInteractiveHidingLocker(54, SECOND_Y, -48, Math.PI);
 
-        // Подземный бункер (-1 этаж): Лабиринт отсеков, генераторы и серверная
         addWallWithFittedDoor(0, BASEMENT_Y, -22, 84, 5.3, 0.9, 'x', -18, 3.2, 3.8, bunkerWall, 0x7f1d1d);
         addWallWithFittedDoor(0, BASEMENT_Y, 22, 84, 5.3, 0.9, 'x', 18, 3.2, 3.8, bunkerWall, 0x1e3a8a);
         addWallWithFittedDoor(-22, BASEMENT_Y, 0, 44, 5.3, 0.9, 'z', 0, 3.2, 3.8, bunkerWall, 0x78350f);
         addWallWithFittedDoor(22, BASEMENT_Y, 0, 44, 5.3, 0.9, 'z', 0, 3.2, 3.8, bunkerWall, 0x78350f);
         addIndustrialMachine(-38, BASEMENT_Y, -38, 0x7f1d1d);
         addIndustrialMachine(38, BASEMENT_Y, 38, 0x1e3a8a);
-        addHidingLocker(0, BASEMENT_Y, 0, 0);
+        addInteractiveHidingLocker(0, BASEMENT_Y, 0, 0);
 
         addCeilingLamp(0, 5.1, 0); addCeilingLamp(-42, 5.1, -42); addCeilingLamp(42, 5.1, 42);
         addCeilingLamp(0, BASEMENT_Y + 4.8, 0);
 
-        addPickup(-48, 0, -45, 'smoke');
-        addPickup(48, 0, 45, 'decoy');
+        addPickup(-48, 0, -45, 'banana');
+        addPickup(48, 0, 45, 'disco');
         addPickup(0, SECOND_Y, -24, 'invis');
         addPickup(0, BASEMENT_Y, -38, 'speed');
         addPickup(36, BASEMENT_Y, 36, 'smoke');
+        addPickup(0, 0, 0, 'decoy');
       }
 
-      // Силовой купол водящего
       const domeGeo = new THREE.SphereGeometry(4.4, 20, 14, 0, Math.PI * 2, 0, Math.PI / 2);
       const domeMat = new THREE.MeshBasicMaterial({ color: 0xe11d48, transparent: true, opacity: 0.22, side: THREE.DoubleSide });
       seekerDomeMesh = new THREE.Mesh(domeGeo, domeMat);
@@ -2050,7 +2142,7 @@
     }
 
     // =========================================================
-    // 4. ИНТЕРАКТИВ: ДВЕРИ, ЛИФТЫ И ГАДЖЕТЫ
+    // 4. ИНТЕРАКТИВ: ДВЕРИ, ШКАФЫ-УКРЫТИЯ, ЛИФТЫ И НОВЫЕ ПРЕДМЕТЫ
     // =========================================================
     function toggleDoorState(doorId, forceOpen = null, sync = true) {
       const d = doors.find(item => item.id === doorId);
@@ -2062,6 +2154,40 @@
       if (sync) {
         if (isHost) broadcast({ type: 'door_toggle', doorId: d.id, isOpen: d.isOpen });
         else sendToHost({ type: 'door_toggle', doorId: d.id, isOpen: d.isOpen });
+      }
+    }
+
+    function enterHidingLocker(lk) {
+      if (lk.occupiedBy) {
+        showToast('🚪 Этот шкаф уже занят!', '#f59e0b');
+        return;
+      }
+      localPlayer.inLockerId = lk.id;
+      localPlayer.lockerOxygen = 12.0;
+      localPlayer.pos.set(lk.x, lk.y, lk.z);
+      localPlayer.yaw = lk.rotY;
+      localPlayer.crouching = false;
+      AudioSys.door();
+      setLockerDoorVisual(lk.id, myId, true);
+      document.getElementById('locker-oxygen-box').classList.remove('hidden');
+      showToast('🚪 Вы спрятались в шкафу! Следите за воздухом!', '#38bdf8');
+    }
+
+    function exitHidingLocker(forcedOut = false) {
+      if (!localPlayer.inLockerId) return;
+      const lk = hidingLockers.find(item => item.id === localPlayer.inLockerId);
+      localPlayer.inLockerId = null;
+      document.getElementById('locker-oxygen-box').classList.add('hidden');
+      if (lk) {
+        localPlayer.pos.set(lk.exitX, lk.y, lk.exitZ);
+        setLockerDoorVisual(lk.id, null, true);
+        if (forcedOut) {
+          AudioSys.lockerSlam();
+          lk.noiseTimer = 6.0;
+          showToast('💥 ВЫ ЗАДОХНУЛИСЬ! Шкаф с грохотом распахнулся — Водящий услышал!', '#f43f5e');
+        } else {
+          AudioSys.door();
+        }
       }
     }
 
@@ -2106,6 +2232,8 @@
       const btnLbl = document.getElementById('lbl-item');
 
       const mapInfo = {
+        banana: { name: 'Банановая кожура [G]', icon: '🍌', short: 'БАНАН' },
+        disco: { name: 'Диско-шар прикол [G]', icon: '🪩', short: 'ДИСКО' },
         smoke: { name: 'Дымовая шашка [G]', icon: '💨', short: 'ДЫМ' },
         decoy: { name: 'Звуковая приманка [G]', icon: '📻', short: 'ПРИМАНКА' },
         speed: { name: 'Энергетик [G]', icon: '⚡', short: 'РЫВОК+' },
@@ -2129,6 +2257,7 @@
     function useHeldItem(e) {
       if (e) e.stopPropagation();
       if (!gameActive || localPlayer.caught || !localPlayer.heldItem) return;
+      if (localPlayer.inLockerId) exitHidingLocker(false);
 
       const item = localPlayer.heldItem;
       localPlayer.heldItem = null;
@@ -2143,13 +2272,32 @@
         AudioSys.pickup();
         localPlayer.invisTimer = 7.0;
         showToast('👻 Активирован Плащ-невидимка на 7 сек!', '#c084fc');
-      } else if (item === 'smoke' || item === 'decoy') {
+      } else {
         spawnWorldGadget(item, localPlayer.pos.x, localPlayer.pos.y, localPlayer.pos.z, true);
       }
     }
 
     function spawnWorldGadget(gadgetType, x, y, z, sync = true) {
-      if (gadgetType === 'smoke') {
+      if (gadgetType === 'banana') {
+        const peel = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.45, 0.55, 0.14, 8),
+          new THREE.MeshStandardMaterial({ color: 0xfacc15, emissive: 0xca8a04, emissiveIntensity: 0.4 })
+        );
+        peel.position.set(x, y + 0.08, z);
+        mapGroup.add(peel);
+        activeGadgets.push({ type: 'banana', mesh: peel, x, y, z, timer: 30.0 });
+        if (sync) showToast('🍌 Вы бросили банановую кожуру! Пусть Водящий наступит!', '#facc15');
+      } else if (gadgetType === 'disco') {
+        AudioSys.discoBeat();
+        const ball = new THREE.Mesh(
+          new THREE.OctahedronGeometry(0.55, 1),
+          new THREE.MeshStandardMaterial({ color: 0xf472b6, emissive: 0xdb2777, emissiveIntensity: 0.95 })
+        );
+        ball.position.set(x, y + 1.8, z);
+        mapGroup.add(ball);
+        activeGadgets.push({ type: 'disco', mesh: ball, x, y, z, timer: 6.0, beatCd: 0.5 });
+        if (sync) showToast('🪩 ДИСКО-ШАР! Все боты рядом бросают дела и танцуют!', '#f472b6');
+      } else if (gadgetType === 'smoke') {
         AudioSys.smoke();
         const smokeGroup = new THREE.Group();
         smokeGroup.position.set(x, y + 1.4, z);
@@ -2186,6 +2334,21 @@
       if (e) e.stopPropagation();
       if (!gameActive || localPlayer.caught) return;
 
+      if (localPlayer.inLockerId) {
+        exitHidingLocker(false);
+        return;
+      }
+
+      // Проверка шкафов-укрытий (только для прячущихся)
+      if (localPlayer.role === 'hider') {
+        for (let lk of hidingLockers) {
+          if (Math.abs(lk.y - localPlayer.pos.y) < 2.5 && Math.hypot(lk.x - localPlayer.pos.x, lk.z - localPlayer.pos.z) < 3.4) {
+            enterHidingLocker(lk);
+            return;
+          }
+        }
+      }
+
       for (let d of doors) {
         if (Math.abs(d.y - localPlayer.pos.y) < 3.2 && Math.hypot(d.x - localPlayer.pos.x, d.z - localPlayer.pos.z) < 4.5) {
           toggleDoorState(d.id);
@@ -2207,7 +2370,7 @@
     }
 
     // =========================================================
-    // 5. ДЕТАЛИЗИРОВАННЫЕ 3D-ПЕРСОНАЖИ И ОБХОД ПРЕПЯТСТВИЙ AI (LINE-OF-SIGHT + GRAPH)
+    // 5. ДЕТАЛИЗИРОВАННЫЕ 3D-ПЕРСОНАЖИ С РЕПЛИКАМИ И ЖИВЫМ AI
     // =========================================================
     let gameActive = false;
     let gamePhase = 'idle';
@@ -2218,6 +2381,8 @@
       name: '',
       role: 'hider',
       caught: false,
+      inLockerId: null,
+      lockerOxygen: 12.0,
       pos: new THREE.Vector3(0, 0, 14),
       velY: 0,
       yaw: 0,
@@ -2239,6 +2404,37 @@
     scene.add(camera);
 
     let remoteEntities = {};
+
+    function drawNameTagCanvas(ctx, name, role, quip = '') {
+      const isSeeker = role === 'seeker';
+      ctx.clearRect(0, 0, 320, 96);
+
+      if (quip) {
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.94)';
+        ctx.beginPath();
+        ctx.roundRect(10, 4, 300, 38, 12);
+        ctx.fill();
+        ctx.font = 'bold 18px sans-serif';
+        ctx.fillStyle = '#0f172a';
+        ctx.textAlign = 'center';
+        ctx.fillText(quip, 160, 29);
+      }
+
+      ctx.fillStyle = 'rgba(9, 13, 22, 0.85)';
+      ctx.fillRect(48, 48, 224, 38);
+      ctx.font = 'bold 22px sans-serif';
+      ctx.fillStyle = isSeeker ? '#fda4af' : '#e0f2fe';
+      ctx.textAlign = 'center';
+      ctx.fillText(name, 160, 74);
+    }
+
+    function setBotQuip(ent, text, duration = 3.5) {
+      if (!ent.mesh || !ent.mesh.userData.tagCtx) return;
+      ent.quip = text;
+      ent.quipTimer = duration;
+      drawNameTagCanvas(ent.mesh.userData.tagCtx, ent.name, ent.role, text);
+      ent.mesh.userData.tagTex.needsUpdate = true;
+    }
 
     function createCharacterMesh(name, role) {
       const group = new THREE.Group();
@@ -2314,21 +2510,17 @@
       group.add(eyeL, eyeR);
 
       const c = document.createElement('canvas');
-      c.width = 256; c.height = 64;
+      c.width = 320; c.height = 96;
       const ctx = c.getContext('2d');
-      ctx.fillStyle = 'rgba(9, 13, 22, 0.82)';
-      ctx.fillRect(16, 12, 224, 40);
-      ctx.font = 'bold 24px sans-serif';
-      ctx.fillStyle = isSeeker ? '#fda4af' : '#e0f2fe';
-      ctx.textAlign = 'center';
-      ctx.fillText(name, 128, 40);
-      const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c) }));
-      sprite.position.y = 2.32;
-      sprite.scale.set(1.8, 0.45, 1);
+      drawNameTagCanvas(ctx, name, role, '');
+      const tagTex = new THREE.CanvasTexture(c);
+      const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: tagTex, transparent: true }));
+      sprite.position.y = 2.45;
+      sprite.scale.set(2.3, 0.7, 1);
       group.add(sprite);
 
       group.userData = {
-        leftLeg, rightLeg, leftArm, rightArm, sprite,
+        leftLeg, rightLeg, leftArm, rightArm, sprite, tagCtx: ctx, tagTex,
         fadeMats: [matJacket, matPants, matSkin, matHair, matShoe],
         walkPhase: Math.random() * 6
       };
@@ -2336,9 +2528,22 @@
       return group;
     }
 
-    function animateCharacterLimbs(ent, isMoving, dt) {
+    function animateCharacterLimbs(ent, isMoving, dt, isDancing = false) {
       if (!ent.mesh || !ent.mesh.userData.leftLeg) return;
       const ud = ent.mesh.userData;
+      if (isDancing) {
+        ud.walkPhase += dt * 16;
+        const s = Math.sin(ud.walkPhase);
+        ud.leftArm.rotation.z = 1.8 + s * 0.5;
+        ud.rightArm.rotation.z = -1.8 - s * 0.5;
+        ud.leftLeg.rotation.x = s * 0.4;
+        ud.rightLeg.rotation.x = -s * 0.4;
+        ent.mesh.rotation.y += dt * 5;
+        return;
+      }
+      ud.leftArm.rotation.z = 0;
+      ud.rightArm.rotation.z = 0;
+
       if (isMoving) {
         ud.walkPhase += dt * 11;
         const swing = Math.sin(ud.walkPhase) * 0.55;
@@ -2366,7 +2571,7 @@
         ent = {
           id, name: data.name || 'Игрок', role: data.role || 'hider', caught: !!data.caught,
           x: data.x || 0, y: data.y || 0, z: data.z || 0, yaw: data.yaw || 0,
-          crouching: !!data.crouching, invis: !!data.invis,
+          crouching: !!data.crouching, invis: !!data.invis, inLocker: !!data.inLocker,
           mesh: createCharacterMesh(data.name || 'Игрок', data.role || 'hider')
         };
         remoteEntities[id] = ent;
@@ -2374,16 +2579,16 @@
       const moved = Math.hypot(data.x - ent.x, data.z - ent.z) > 0.015;
       ent.x = data.x; ent.y = data.y; ent.z = data.z;
       ent.yaw = data.yaw; ent.crouching = data.crouching;
-      ent.caught = data.caught; ent.invis = !!data.invis;
+      ent.caught = data.caught; ent.invis = !!data.invis; ent.inLocker = !!data.inLocker;
 
-      ent.mesh.visible = !ent.caught;
+      ent.mesh.visible = !ent.caught && !ent.inLocker;
       ent.mesh.position.set(ent.x, ent.y, ent.z);
       ent.mesh.rotation.y = ent.yaw;
       ent.mesh.scale.y = ent.crouching ? 0.62 : 1.0;
 
       const op = ent.invis ? 0.14 : 1.0;
       ent.mesh.userData.fadeMats.forEach(m => { m.opacity = op; });
-      ent.mesh.userData.sprite.visible = !ent.invis;
+      ent.mesh.userData.sprite.visible = !ent.invis && !ent.inLocker;
       animateCharacterLimbs(ent, moved, 0.05);
     }
 
@@ -2422,6 +2627,7 @@
       document.getElementById('round-end-modal').classList.add('hidden');
       document.getElementById('caught-splash').classList.add('hidden');
       document.getElementById('ghost-aura').classList.add('hidden');
+      document.getElementById('locker-oxygen-box').classList.add('hidden');
       document.getElementById('hud').classList.remove('hidden');
       document.getElementById('touch-controls').classList.remove('hidden');
       document.getElementById('hud-left-box').classList.remove('hidden');
@@ -2432,6 +2638,8 @@
       localPlayer.name = getPlayerName();
       localPlayer.role = (myId === payload.seekerId) ? 'seeker' : 'hider';
       localPlayer.caught = false;
+      localPlayer.inLockerId = null;
+      localPlayer.lockerOxygen = 12.0;
       localPlayer.crouching = false;
       localPlayer.stamina = 100;
       localPlayer.abilityCd = 0;
@@ -2457,9 +2665,10 @@
           const ent = {
             id: p.id, name: p.name, role: isSeeker ? 'seeker' : 'hider', caught: false,
             x: sp[0], y: sp[1], z: sp[2], yaw: Math.random() * Math.PI * 2,
-            crouching: false, invis: false, isBot: !!p.isBot,
+            crouching: false, invis: false, inLocker: false, isBot: !!p.isBot,
             botDir: Math.random() * Math.PI * 2, botTimer: 1 + Math.random() * 2,
-            botElevCd: 3, botGoalFloorY: null, botStuckTimer: 0, lastX: sp[0], lastZ: sp[2],
+            botElevCd: 3, botGoalFloorY: null, stunTimer: 0, danceTimer: 0,
+            quip: '', quipTimer: 0, nextQuipCd: 3 + Math.random() * 6,
             mesh: createCharacterMesh(p.name, isSeeker ? 'seeker' : 'hider')
           };
           ent.mesh.position.set(ent.x, ent.y, ent.z);
@@ -2482,7 +2691,7 @@
         roleBadge.className = 'role-pill role-hider';
         catchBtn.classList.add('hidden');
         abilityLbl.textContent = 'РЫВОК';
-        showToast('Ты ПРЯЧЕШЬСЯ! Умный бот-водящий обходит стены через двери, лестницы и лифты!', '#10b981');
+        showToast('Прячься в шкафах [E], собирай бананы 🍌 и диско-шары 🪩!', '#10b981');
       }
 
       gamePhase = 'hiding';
@@ -2494,6 +2703,7 @@
     }
 
     function enterGhostMode() {
+      if (localPlayer.inLockerId) exitHidingLocker(false);
       localPlayer.caught = true;
       AudioSys.caughtHorror();
 
@@ -2504,6 +2714,7 @@
       document.getElementById('hud-left-box').classList.add('hidden');
       document.getElementById('stamina-container').classList.add('hidden');
       document.getElementById('interact-prompt').classList.add('hidden');
+      document.getElementById('locker-oxygen-box').classList.add('hidden');
       document.getElementById('ghost-aura').classList.remove('hidden');
 
       const roleBadge = document.getElementById('hud-role-badge');
@@ -2609,10 +2820,23 @@
       if (e.code === 'KeyG') useHeldItem();
       if (e.code === 'KeyF') toggleFlashlight();
       if (e.code === 'KeyE') {
+        if (localPlayer.inLockerId) {
+          exitHidingLocker(false);
+          return;
+        }
         let interacted = false;
-        for (let d of doors) {
-          if (Math.abs(d.y - localPlayer.pos.y) < 3.2 && Math.hypot(d.x - localPlayer.pos.x, d.z - localPlayer.pos.z) < 4.5) {
-            toggleDoorState(d.id); interacted = true; break;
+        if (localPlayer.role === 'hider') {
+          for (let lk of hidingLockers) {
+            if (Math.abs(lk.y - localPlayer.pos.y) < 2.5 && Math.hypot(lk.x - localPlayer.pos.x, lk.z - localPlayer.pos.z) < 3.4) {
+              enterHidingLocker(lk); interacted = true; break;
+            }
+          }
+        }
+        if (!interacted) {
+          for (let d of doors) {
+            if (Math.abs(d.y - localPlayer.pos.y) < 3.2 && Math.hypot(d.x - localPlayer.pos.x, d.z - localPlayer.pos.z) < 4.5) {
+              toggleDoorState(d.id); interacted = true; break;
+            }
           }
         }
         if (!interacted) {
@@ -2731,7 +2955,7 @@
 
     function triggerJump(e) {
       if (e) e.stopPropagation();
-      if (!gameActive) return;
+      if (!gameActive || localPlayer.inLockerId) return;
       if (localPlayer.caught) {
         localPlayer.pos.y = Math.min(14, localPlayer.pos.y + 1.8);
         return;
@@ -2744,7 +2968,7 @@
 
     function toggleCrouch(e) {
       if (e) e.stopPropagation();
-      if (!gameActive) return;
+      if (!gameActive || localPlayer.inLockerId) return;
       if (localPlayer.caught) {
         localPlayer.pos.y = Math.max(-5.5, localPlayer.pos.y - 1.8);
         return;
@@ -2761,6 +2985,7 @@
     function triggerAbility(e) {
       if (e) e.stopPropagation();
       if (!gameActive || localPlayer.caught || localPlayer.abilityCd > 0) return;
+      if (localPlayer.inLockerId) exitHidingLocker(false);
       localPlayer.abilityCd = 12;
       if (localPlayer.role === 'hider') {
         localPlayer.speedBoost = 4.0;
@@ -2769,7 +2994,7 @@
       } else {
         let nearest = null, minDist = 999;
         Object.values(remoteEntities).forEach(ent => {
-          if (ent.role === 'hider' && !ent.caught) {
+          if (ent.role === 'hider' && !ent.caught && !ent.inLocker) {
             const d = Math.hypot(ent.x - localPlayer.pos.x, ent.z - localPlayer.pos.z);
             if (d < minDist) { minDist = d; nearest = ent; }
           }
@@ -2787,13 +3012,13 @@
       if (!gameActive || localPlayer.role !== 'seeker' || gamePhase !== 'hunting') return;
 
       let target = null;
-      let bestDist = 3.4;
+      let bestDist = 3.5;
 
       Object.values(remoteEntities).forEach(ent => {
-        if (ent.role === 'hider' && !ent.caught) {
+        if (ent.role === 'hider' && !ent.caught && !ent.inLocker) {
           const dy = Math.abs(ent.y - localPlayer.pos.y);
           const d = Math.hypot(ent.x - localPlayer.pos.x, ent.z - localPlayer.pos.z);
-          if (dy < 2.2 && d < bestDist) {
+          if (dy < 2.6 && d < bestDist) {
             bestDist = d;
             target = ent;
           }
@@ -2829,7 +3054,7 @@
     }
 
     // =========================================================
-    // 7. ФИЗИКА, ПРОВЕРКА ПРЯМОЙ ВИДИМОСТИ (RAYCAST) И УМНЫЙ AI С ОБХОДОМ СТЕН
+    // 7. ФИЗИКА, ЛЕСТНИЦЫ БЕЗ СРЫВА ПОГОНИ И ЖИВОЙ AI С ПРИКОЛАМИ
     // =========================================================
     function checkHorizontalCollision(nx, nz, feetY, height) {
       const r = 0.42;
@@ -2866,7 +3091,16 @@
       return 0;
     }
 
-    // Проверка: есть ли стена/шкаф на прямой линии между точками (x1, z1) и (x2, z2) на этаже floorY
+    // Проверка: находится ли точка (x, y, z) на лестничном марше
+    function getStaircaseAt(x, y, z) {
+      for (let st of staircases) {
+        if (x >= st.minX && x <= st.maxX && z >= st.minZ && z <= st.maxZ && y >= st.yBottom - 0.5 && y <= st.yTop + 0.5) {
+          return st;
+        }
+      }
+      return null;
+    }
+
     function isLineBlocked2D(x1, z1, x2, z2, floorY) {
       const dist = Math.hypot(x2 - x1, z2 - z1);
       const steps = Math.ceil(dist / 0.55);
@@ -2879,17 +3113,41 @@
       return false;
     }
 
-    // Поиск пути по графу навигационных узлов (двери, коридоры, лестницы, лифты)
+    // Умный навигатор: преследует прямо по лестницам без потери цели!
     function findPathToGoal(botX, botY, botZ, goalX, goalY, goalZ) {
+      const botStair = getStaircaseAt(botX, botY, botZ);
+      const goalStair = getStaircaseAt(goalX, goalY, goalZ);
+
+      // 1. Если бот и цель на одной лестнице — бежим прямо на цель!
+      if (botStair && goalStair && botStair === goalStair) {
+        return { tx: goalX, tz: goalZ, mode: 'direct' };
+      }
+
+      // 2. Если цель стоит на лестнице, а бот на одном из этажей этой лестницы — бежим на цель!
+      if (goalStair) {
+        const botFl = getFloorSnapY(botY);
+        if (Math.abs(botFl - goalStair.yBottom) < 0.8 || Math.abs(botFl - goalStair.yTop) < 0.8) {
+          if (!isLineBlocked2D(botX, botZ, goalX, goalZ, botFl)) {
+            return { tx: goalX, tz: goalZ, mode: 'direct' };
+          }
+        }
+      }
+
+      // 3. Если бот уже идёт по лестнице, а цель на том этаже, куда лестница ведёт — продолжаем идти к цели!
+      if (botStair) {
+        const goalFl = getFloorSnapY(goalY);
+        if (Math.abs(goalFl - botStair.yBottom) < 0.8 || Math.abs(goalFl - botStair.yTop) < 0.8) {
+          return { tx: goalX, tz: goalZ, mode: 'direct' };
+        }
+      }
+
       const botFloor = getFloorSnapY(botY);
       const goalFloor = getFloorSnapY(goalY);
 
-      // Если на одном этаже и между ботом и целью нет стены — идём напрямую!
       if (Math.abs(botFloor - goalFloor) < 1.0 && !isLineBlocked2D(botX, botZ, goalX, goalZ, botFloor)) {
         return { tx: goalX, tz: goalZ, mode: 'direct' };
       }
 
-      // Иначе строим маршрут по графу navWaypoints с помощью BFS
       const N = navWaypoints.length;
       if (N === 0) return { tx: goalX, tz: goalZ, mode: 'direct' };
 
@@ -2900,19 +3158,18 @@
         const wp = navWaypoints[i];
         if (Math.abs(wp.y - botFloor) < 0.8) {
           const d = Math.hypot(wp.x - botX, wp.z - botZ);
-          if (d < 42 && !isLineBlocked2D(botX, botZ, wp.x, wp.z, botFloor)) {
+          if (d < 44 && !isLineBlocked2D(botX, botZ, wp.x, wp.z, botFloor)) {
             startNodes.push({ idx: i, dist: d });
           }
         }
         if (Math.abs(wp.y - goalFloor) < 0.8) {
           const d = Math.hypot(wp.x - goalX, wp.z - goalZ);
-          if (d < 42 && !isLineBlocked2D(wp.x, wp.z, goalX, goalZ, goalFloor)) {
+          if (d < 44 && !isLineBlocked2D(wp.x, wp.z, goalX, goalZ, goalFloor)) {
             endNodes.push({ idx: i, dist: d });
           }
         }
       }
 
-      // Если прямой видимости до узла нет — берём ближайший узел на этаже
       if (startNodes.length === 0) {
         let bestI = -1, bestD = 9999;
         for (let i = 0; i < N; i++) {
@@ -2957,20 +3214,17 @@
           const wpV = navWaypoints[v];
           let edgeCost = Infinity;
 
-          // Переход по одному этажу без стен
           if (Math.abs(wpU.y - wpV.y) < 0.8) {
             const d = Math.hypot(wpU.x - wpV.x, wpU.z - wpV.z);
             if (d < 36 && !isLineBlocked2D(wpU.x, wpU.z, wpV.x, wpV.z, wpU.y)) {
               edgeCost = d;
             }
           }
-          // Переход по лестнице
           else if (wpU.type === 'stair_link' && wpU.linkData &&
                    Math.hypot(wpU.linkData.toX - wpV.x, wpU.linkData.toZ - wpV.z) < 1.5 &&
                    Math.abs(wpU.linkData.toY - wpV.y) < 0.8) {
-            edgeCost = 14;
+            edgeCost = 10;
           }
-          // Переход на лифте между этажами
           else if (wpU.type === 'elev_call' && wpV.type === 'elev_call' &&
                    wpU.linkData && wpV.linkData && wpU.linkData.elevId === wpV.linkData.elevId) {
             edgeCost = 18;
@@ -2990,12 +3244,10 @@
           chain.unshift(navWaypoints[curr]);
           curr = prevArr[curr];
         }
-        // Если уже стоим на первом узле пути, берём следующий
         let nextWp = chain[0];
-        if (chain.length > 1 && Math.hypot(nextWp.x - botX, nextWp.z - botZ) < 1.6 && Math.abs(nextWp.y - botFloor) < 0.8) {
+        if (chain.length > 1 && Math.hypot(nextWp.x - botX, nextWp.z - botZ) < 1.8 && Math.abs(nextWp.y - botFloor) < 0.8) {
           nextWp = chain[1];
         }
-        // Если следующий узел — это другой этаж через лифт
         if (chain.length > 1 && chain[0].type === 'elev_call' && Math.abs(chain[1].y - chain[0].y) > 1.5) {
           const el = elevators.find(item => item.id === chain[0].linkData.elevId);
           return { tx: chain[0].x, tz: chain[0].z, mode: 'to_elev', elev: el, targetFloor: chain[1].y };
@@ -3006,6 +3258,9 @@
       return { tx: goalX, tz: goalZ, mode: 'direct' };
     }
 
+    const SEEKER_QUIPS = ['Где этот читер?!', 'Выходи, я конфетку дам!', 'Чувствую запах страха...', 'Ага, топот слышу!', 'Ку-ку, кто в шкафу?'];
+    const HIDER_QUIPS = ['Я тут ветошью прикинусь', 'Только не сюда, пожалуйста!', 'Ой, не бей, я свой!', 'Фух, мимо пробежал...', 'Где тут банан?!'];
+
     function updateBots(dt) {
       if (!isHost) return;
       const seeker = (localPlayer.role === 'seeker')
@@ -3013,10 +3268,62 @@
         : Object.values(remoteEntities).find(e => e.role === 'seeker');
 
       const activeDecoy = activeGadgets.find(g => g.type === 'decoy');
+      const activeDisco = activeGadgets.find(g => g.type === 'disco');
+      const noisyLocker = hidingLockers.find(lk => lk.noiseTimer > 0);
 
       const botList = [];
       Object.values(remoteEntities).forEach(ent => {
         if (!ent.isBot || ent.caught) return;
+
+        // Обновление таймера реплик над головой
+        if (ent.quipTimer > 0) {
+          ent.quipTimer -= dt;
+          if (ent.quipTimer <= 0) setBotQuip(ent, '', 0);
+        } else {
+          ent.nextQuipCd -= dt;
+          if (ent.nextQuipCd <= 0) {
+            ent.nextQuipCd = 7 + Math.random() * 10;
+            const pool = ent.role === 'seeker' ? SEEKER_QUIPS : HIDER_QUIPS;
+            setBotQuip(ent, pool[Math.floor(Math.random() * pool.length)], 3.5);
+          }
+        }
+
+        // Проверка диско-шара (танец!)
+        if (activeDisco && Math.abs(activeDisco.y - ent.y) < 3.5 && Math.hypot(activeDisco.x - ent.x, activeDisco.z - ent.z) < 12) {
+          if (ent.danceTimer <= 0) {
+            ent.danceTimer = 3.5;
+            setBotQuip(ent, '🪩 Опа, дискотека!', 3.5);
+          }
+        }
+        if (ent.danceTimer > 0) {
+          ent.danceTimer -= dt;
+          animateCharacterLimbs(ent, false, dt, true);
+          botList.push({ id: ent.id, name: ent.name, role: ent.role, caught: ent.caught, x: ent.x, y: ent.y, z: ent.z, yaw: ent.mesh.rotation.y, crouching: false });
+          return;
+        }
+
+        // Проверка банановой кожуры (падение и оглушение!)
+        if (ent.stunTimer > 0) {
+          ent.stunTimer -= dt;
+          ent.mesh.rotation.x = Math.PI / 2;
+          ent.mesh.position.y = ent.y + 0.35;
+          botList.push({ id: ent.id, name: ent.name, role: ent.role, caught: ent.caught, x: ent.x, y: ent.y, z: ent.z, yaw: ent.yaw, crouching: true });
+          return;
+        } else {
+          ent.mesh.rotation.x = 0;
+        }
+
+        for (let i = activeGadgets.length - 1; i >= 0; i--) {
+          const g = activeGadgets[i];
+          if (g.type === 'banana' && Math.abs(g.y - ent.y) < 1.5 && Math.hypot(g.x - ent.x, g.z - ent.z) < 1.2) {
+            ent.stunTimer = 3.2;
+            AudioSys.slipComedy();
+            setBotQuip(ent, '🍌 ОЙ, СКОЛЬЗКО!!', 3.2);
+            mapGroup.remove(g.mesh);
+            activeGadgets.splice(i, 1);
+            break;
+          }
+        }
 
         if (ent.role === 'seeker' && gamePhase === 'hiding') {
           ent.yaw += dt * 1.5;
@@ -3029,7 +3336,6 @@
         if (ent.botElevCd > 0) ent.botElevCd -= dt;
         let speed = ent.role === 'seeker' ? 6.9 : 5.5;
 
-        // Проверка: не находится ли бот внутри кабины лифта
         let inElev = null;
         for (let el of elevators) {
           if (Math.abs(ent.x - el.x) < el.w / 2 && Math.abs(ent.z - el.z) < el.d / 2 && Math.abs(ent.y - el.currentY) < 0.8) {
@@ -3073,18 +3379,21 @@
 
           if (activeDecoy && Math.abs(activeDecoy.y - ent.y) < 3.5 && Math.hypot(activeDecoy.x - ent.x, activeDecoy.z - ent.z) < 28) {
             goal = { x: activeDecoy.x, y: activeDecoy.y, z: activeDecoy.z, id: null };
+          } else if (noisyLocker) {
+            goal = { x: noisyLocker.exitX, y: noisyLocker.y, z: noisyLocker.exitZ, id: null };
           } else {
             let bestScore = 9999;
-            if (localPlayer.role === 'hider' && !localPlayer.caught && localPlayer.invisTimer <= 0) {
+            // Если игрок спрятан в закрытом шкафу — бот-водящий его НЕ видит!
+            if (localPlayer.role === 'hider' && !localPlayer.caught && !localPlayer.inLockerId && localPlayer.invisTimer <= 0) {
               const horiz = Math.hypot(localPlayer.pos.x - ent.x, localPlayer.pos.z - ent.z);
-              const vertPenalty = Math.abs(localPlayer.pos.y - ent.y) > 2.2 ? 18 : 0;
+              const vertPenalty = Math.abs(localPlayer.pos.y - ent.y) > 3.2 ? 16 : 0;
               bestScore = horiz + vertPenalty;
               goal = { id: myId, x: localPlayer.pos.x, y: localPlayer.pos.y, z: localPlayer.pos.z };
             }
             Object.values(remoteEntities).forEach(other => {
-              if (other.role === 'hider' && !other.caught && !other.invis) {
+              if (other.role === 'hider' && !other.caught && !other.inLocker && !other.invis) {
                 const horiz = Math.hypot(other.x - ent.x, other.z - ent.z);
-                const vertPenalty = Math.abs(other.y - ent.y) > 2.2 ? 18 : 0;
+                const vertPenalty = Math.abs(other.y - ent.y) > 3.2 ? 16 : 0;
                 if (horiz + vertPenalty < bestScore) {
                   bestScore = horiz + vertPenalty;
                   goal = { id: other.id, x: other.x, y: other.y, z: other.z };
@@ -3095,11 +3404,12 @@
 
           if (goal) {
             const d3 = Math.hypot(goal.x - ent.x, goal.z - ent.z);
-            if (goal.id && d3 < 2.35 && Math.abs(goal.y - ent.y) < 2.1 && gamePhase === 'hunting') {
+            // Увеличенный вертикальный допуск (2.6м), чтобы Водящий мог схватить тебя прямо на ступеньках лестницы!
+            if (goal.id && d3 < 2.4 && Math.abs(goal.y - ent.y) < 2.6 && gamePhase === 'hunting') {
+              setBotQuip(ent, '😈 Попался, голубчик!', 3.0);
               applyCatch(goal.id, ent.id);
             }
 
-            // Используем умный граф маршрутов с проверкой стен!
             const nav = findPathToGoal(ent.x, ent.y, ent.z, goal.x, goal.y, goal.z);
 
             if (nav.mode === 'to_elev' && nav.elev) {
@@ -3122,7 +3432,6 @@
           }
         }
 
-        // Мягкое скольжение вдоль стен (Wall Sliding), чтобы бот не залипал в косяках
         const vx = Math.sin(ent.botDir) * speed * dt;
         const vz = Math.cos(ent.botDir) * speed * dt;
 
@@ -3199,6 +3508,24 @@
         d.pivot.rotation.y = d.baseRotY + d.currentAngle;
       });
 
+      // Анимация дверок шкафов-укрытий и таймер шума
+      hidingLockers.forEach(lk => {
+        lk.currentDoorAngle += (lk.targetDoorAngle - lk.currentDoorAngle) * Math.min(1, dt * 12);
+        lk.doorPivot.rotation.y = lk.baseRotY + lk.currentDoorAngle;
+        if (lk.noiseTimer > 0) lk.noiseTimer -= dt;
+      });
+
+      // Кислород игрока внутри шкафа
+      if (localPlayer.inLockerId && !localPlayer.caught) {
+        localPlayer.lockerOxygen -= dt;
+        const pct = Math.max(0, (localPlayer.lockerOxygen / 12.0) * 100);
+        document.getElementById('oxy-sec').textContent = Math.max(0, Math.ceil(localPlayer.lockerOxygen));
+        document.getElementById('oxy-bar-fill').style.width = pct + '%';
+        if (localPlayer.lockerOxygen <= 0) {
+          exitHidingLocker(true);
+        }
+      }
+
       elevators.forEach(el => {
         const isMoving = Math.abs(el.targetY - el.currentY) > 0.02;
         if (isMoving) {
@@ -3241,6 +3568,13 @@
         g.timer -= dt;
         if (g.type === 'smoke') {
           g.mesh.rotation.y += dt * 0.6;
+        } else if (g.type === 'disco') {
+          g.mesh.rotation.y += dt * 4.5;
+          g.beatCd -= dt;
+          if (g.beatCd <= 0) {
+            g.beatCd = 0.65;
+            if (Math.hypot(g.x - localPlayer.pos.x, g.z - localPlayer.pos.z) < 22) AudioSys.discoBeat();
+          }
         } else if (g.type === 'decoy') {
           g.beepCd -= dt;
           if (g.beepCd <= 0) {
@@ -3266,7 +3600,7 @@
         p.mesh.rotation.y += dt * 2.2;
         p.mesh.position.y = p.y + 0.85 + Math.sin(now * 0.004) * 0.14;
 
-        if (!localPlayer.caught && !localPlayer.heldItem && Math.abs(localPlayer.pos.y - p.y) < 2 && Math.hypot(localPlayer.pos.x - p.x, localPlayer.pos.z - p.z) < 1.5) {
+        if (!localPlayer.caught && !localPlayer.inLockerId && !localPlayer.heldItem && Math.abs(localPlayer.pos.y - p.y) < 2 && Math.hypot(localPlayer.pos.x - p.x, localPlayer.pos.z - p.z) < 1.5) {
           AudioSys.pickup();
           hidePickupLocal(p.id);
           if (isHost) broadcast({ type: 'pickup_taken', pickupId: p.id });
@@ -3275,6 +3609,8 @@
           localPlayer.heldItem = p.type;
           updateHeldItemUI();
           const names = {
+            banana: '🍌 Подобрана БАНАНОВАЯ КОЖУРА! Брось под ноги Водящему [G]!',
+            disco: '🪩 Подобран ДИСКО-ШАР! Заставь всех ботов танцевать [G]!',
             smoke: '💨 Подобрана ДЫМОВАЯ ШАШКА! Жми [G / ПРЕДМЕТ]!',
             decoy: '📻 Подобрана ЗВУКОВАЯ ПРИМАНКА! Жми [G / ПРЕДМЕТ]!',
             speed: '⚡ Подобран ЭНЕРГЕТИК! Жми [G / ПРЕДМЕТ]!',
@@ -3285,12 +3621,22 @@
       });
 
       const promptEl = document.getElementById('interact-prompt');
-      if (!localPlayer.caught) {
+      if (!localPlayer.caught && !localPlayer.inLockerId) {
         let promptText = '';
-        for (let d of doors) {
-          if (Math.abs(d.y - localPlayer.pos.y) < 3.2 && Math.hypot(d.x - localPlayer.pos.x, d.z - localPlayer.pos.z) < 4.5) {
-            promptText = d.isOpen ? '[E / ✋] Закрыть дверь' : '[E / ✋] Открыть дверь';
-            break;
+        if (localPlayer.role === 'hider') {
+          for (let lk of hidingLockers) {
+            if (Math.abs(lk.y - localPlayer.pos.y) < 2.5 && Math.hypot(lk.x - localPlayer.pos.x, lk.z - localPlayer.pos.z) < 3.4) {
+              promptText = lk.occupiedBy ? '🚪 Шкаф занят' : '[E / ✋] Спрятаться в шкафу';
+              break;
+            }
+          }
+        }
+        if (!promptText) {
+          for (let d of doors) {
+            if (Math.abs(d.y - localPlayer.pos.y) < 3.2 && Math.hypot(d.x - localPlayer.pos.x, d.z - localPlayer.pos.z) < 4.5) {
+              promptText = d.isOpen ? '[E / ✋] Закрыть дверь' : '[E / ✋] Открыть дверь';
+              break;
+            }
           }
         }
         if (!promptText) {
@@ -3312,6 +3658,8 @@
         } else {
           promptEl.classList.add('hidden');
         }
+      } else {
+        promptEl.classList.add('hidden');
       }
 
       let mx = input.moveX;
@@ -3324,7 +3672,7 @@
       const len = Math.hypot(mx, mz);
       if (len > 1) { mx /= len; mz /= len; }
 
-      const isSprinting = (input.sprint || keys['ShiftLeft'] || keys['ShiftRight']) && len > 0.1 && localPlayer.stamina > 5 && !localPlayer.crouching;
+      const isSprinting = (input.sprint || keys['ShiftLeft'] || keys['ShiftRight']) && len > 0.1 && localPlayer.stamina > 5 && !localPlayer.crouching && !localPlayer.inLockerId;
       if (!localPlayer.caught) {
         if (isSprinting) localPlayer.stamina = Math.max(0, localPlayer.stamina - 25 * dt);
         else localPlayer.stamina = Math.min(100, localPlayer.stamina + 20 * dt);
@@ -3351,7 +3699,9 @@
       const playerHeight = localPlayer.crouching ? 0.95 : 1.65;
       const canMove = !(localPlayer.role === 'seeker' && gamePhase === 'hiding');
 
-      if (localPlayer.caught) {
+      if (localPlayer.inLockerId) {
+        // Внутри шкафа игрок смотрит через вентиляционные щели дверцы
+      } else if (localPlayer.caught) {
         localPlayer.pos.x = Math.max(-58, Math.min(58, localPlayer.pos.x + vx));
         localPlayer.pos.z = Math.max(-58, Math.min(58, localPlayer.pos.z + vz));
         if (keys['Space']) localPlayer.pos.y = Math.min(14, localPlayer.pos.y + 8 * dt);
@@ -3384,7 +3734,7 @@
       }
 
       let bobY = 0;
-      if (len > 0.15 && localPlayer.onGround && canMove && !localPlayer.caught) {
+      if (len > 0.15 && localPlayer.onGround && canMove && !localPlayer.caught && !localPlayer.inLockerId) {
         stepTimer -= dt * (isSprinting ? 1.5 : 1.0);
         if (stepTimer <= 0) {
           AudioSys.step();
@@ -3427,6 +3777,7 @@
           name: localPlayer.name,
           role: localPlayer.role,
           caught: localPlayer.caught,
+          inLocker: !!localPlayer.inLockerId,
           invis: localPlayer.invisTimer > 0,
           x: localPlayer.pos.x,
           y: localPlayer.pos.y,
