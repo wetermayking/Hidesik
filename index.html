@@ -631,7 +631,7 @@
     <div class="phone-icon"></div>
     <h2>Поверните телефон горизонтально</h2>
     <p style="color:#94a3b8; max-width:300px;">Для максимального обзора 3D-карт включите альбомный режим.</p>
-    <button class="btn btn-primary" onclick="enterFullscreenLandscape()">⛶ Включить полный экран</button>
+    <button type="button" class="btn btn-primary" onclick="enterFullscreenLandscape()">⛶ Включить полный экран</button>
   </div>
 
   <canvas id="game-canvas"></canvas>
@@ -649,7 +649,7 @@
     <div class="panel">
       <div class="title-row">
         <div class="game-logo">SHADOW SEEK 3D: STEALTH & REALISM</div>
-        <button class="btn btn-secondary btn-sm" onclick="enterFullscreenLandscape()">⛶ Полный экран</button>
+        <button type="button" class="btn btn-secondary btn-sm" onclick="enterFullscreenLandscape()">⛶ Полный экран</button>
       </div>
 
       <div class="grid-2">
@@ -658,12 +658,12 @@
           <input id="player-name" type="text" maxlength="16" placeholder="Твой никнейм" value="Игрок" />
           <div style="font-size:12px; color:#38bdf8;" id="net-status">Готов к игре по коду комнаты</div>
 
-          <button class="btn btn-primary" onclick="createRoom()">🚀 Создать комнату (Хост)</button>
+          <button type="button" class="btn btn-primary" onclick="createRoom()">🚀 Создать комнату (Хост)</button>
 
           <div style="border-top:1px solid rgba(255,255,255,0.08); margin:4px 0;"></div>
           <div class="row">
             <input id="join-code-input" type="text" maxlength="6" placeholder="КОД КОМНАТЫ" style="text-transform:uppercase; font-weight:800; letter-spacing:2px;" />
-            <button class="btn btn-success" onclick="joinRoom()">Войти</button>
+            <button type="button" class="btn btn-success" onclick="joinRoom()">Войти</button>
           </div>
           <div style="font-size:11.5px; color:#94a3b8; line-height:1.45; margin-top:4px;">
             📱 <b>Смартфон в игре [T]:</b> достаётся прямо в 3D-руке! Запиши голосовое сообщение в микрофон — оно с эффектом рации и эхом заиграет из телефона Водящего!
@@ -742,9 +742,9 @@
         <div class="room-code-box">
           <span>КОД:</span>
           <span class="room-code-val" id="lobby-code-display">----</span>
-          <button class="btn btn-secondary btn-sm" onclick="copyRoomCode()">📋 Скопировать</button>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="copyRoomCode()">📋 Скопировать</button>
         </div>
-        <button class="btn btn-danger btn-sm" onclick="leaveLobby()">Выйти</button>
+        <button type="button" class="btn btn-danger btn-sm" onclick="leaveLobby()">Выйти</button>
       </div>
 
       <div class="grid-2">
@@ -757,7 +757,7 @@
           <h3>🎮 Параметры раунда</h3>
           <div id="lobby-settings-summary" style="font-size:14px; line-height:1.7; color:#cbd5e1;"></div>
           <div style="flex:1;"></div>
-          <button id="btn-start-match" class="btn btn-success" style="width:100%; padding:14px; font-size:16px;" onclick="hostStartMatch()">🔥 НАЧАТЬ МАТЧ</button>
+          <button type="button" id="btn-start-match" class="btn btn-success" style="width:100%; padding:14px; font-size:16px;" onclick="hostStartMatch()">🔥 НАЧАТЬ МАТЧ</button>
           <div id="wait-host-msg" class="hidden" style="text-align:center; color:#38bdf8; font-weight:700; padding:10px;">Ожидаем, пока хост запустит игру...</div>
         </div>
       </div>
@@ -780,25 +780,25 @@
     </div>
 
     <div class="hud-top-right">
-      <button class="btn btn-secondary btn-sm" id="btn-phone-toggle" onclick="toggleSmartphone(event)">📱 Телефон [T]</button>
-      <button class="btn btn-secondary btn-sm" id="btn-bgm" onclick="toggleMusic()">🎵 Музыка</button>
-      <button class="btn btn-secondary btn-sm" onclick="enterFullscreenLandscape()">⛶</button>
-      <button class="btn btn-danger btn-sm" onclick="exitToMenu()">✕</button>
+      <button type="button" class="btn btn-secondary btn-sm" id="btn-phone-toggle" onclick="toggleSmartphone(event)">📱 Телефон [T]</button>
+      <button type="button" class="btn btn-secondary btn-sm" id="btn-bgm" onclick="toggleMusic()">🎵 Музыка</button>
+      <button type="button" class="btn btn-secondary btn-sm" onclick="enterFullscreenLandscape()">⛶</button>
+      <button type="button" class="btn btn-danger btn-sm" onclick="exitToMenu()">✕</button>
     </div>
 
     <!-- СМАРТФОН В РУКЕ -->
-    <div id="smartphone-ui" class="hidden">
+    <div id="smartphone-ui" class="hidden" onmousedown="event.stopPropagation()" ontouchstart="event.stopPropagation()">
       <div class="phone-header">
         <span>📶 ShadowOS 5G</span>
         <span id="phone-cd-lbl" style="color:#38bdf8;">Готов</span>
       </div>
-      <button class="phone-app-btn" id="btn-voice-rec" onclick="toggleVoiceRecording()">
+      <button type="button" class="phone-app-btn" id="btn-voice-rec" onclick="toggleVoiceRecording(event)">
         🎙 <span id="voice-rec-label">Записать голосовое Воде<br><small style="color:#94a3b8;font-weight:400;">Эффект рации + 3D эхо (КД 30с)</small></span>
       </button>
-      <button class="phone-app-btn" onclick="phoneFartSound()">
+      <button type="button" class="phone-app-btn" onclick="phoneFartSound(event)">
         💨 Дистанционный звук<br><small style="color:#94a3b8;font-weight:400;">Отвлечь Водящего в другой угол</small>
       </button>
-      <button class="btn btn-secondary btn-sm" style="width:100%; margin-top:2px;" onclick="toggleSmartphone()">Убрать телефон</button>
+      <button type="button" class="btn btn-secondary btn-sm" style="width:100%; margin-top:2px;" onclick="toggleSmartphone(event)">Убрать телефон</button>
     </div>
 
     <!-- ВХОДЯЩЕЕ ГОЛОСОВОЕ СООБЩЕНИЕ У ВОДЯЩЕГО -->
@@ -836,25 +836,25 @@
     </div>
     <div id="look-zone"></div>
     <div class="action-buttons" id="touch-btn-grid">
-      <button class="act-btn act-catch hidden" id="btn-touch-catch" ontouchstart="triggerCatch(event)" onmousedown="triggerCatch(event)">
+      <button type="button" class="act-btn act-catch hidden" id="btn-touch-catch" ontouchstart="triggerCatch(event)" onmousedown="triggerCatch(event)">
         ⚡ ПОЙМАТЬ
       </button>
-      <button class="act-btn act-interact" ontouchstart="triggerInteract(event)" onmousedown="triggerInteract(event)">
+      <button type="button" class="act-btn act-interact" ontouchstart="triggerInteract(event)" onmousedown="triggerInteract(event)">
         <span>✋</span>ДЕЙСТВИЕ
       </button>
-      <button class="act-btn" id="btn-use-item" ontouchstart="useHeldItem(event)" onmousedown="useHeldItem(event)">
+      <button type="button" class="act-btn" id="btn-use-item" ontouchstart="useHeldItem(event)" onmousedown="useHeldItem(event)">
         <span id="ico-item">🎒</span><b id="lbl-item">ПУСТО</b>
       </button>
-      <button class="act-btn" id="btn-phone-touch" ontouchstart="toggleSmartphone(event)" onmousedown="toggleSmartphone(event)">
+      <button type="button" class="act-btn" id="btn-phone-touch" ontouchstart="toggleSmartphone(event)" onmousedown="toggleSmartphone(event)">
         <span>📱</span>ТЕЛЕФОН
       </button>
-      <button class="act-btn" ontouchstart="toggleFlashlight(event)" onmousedown="toggleFlashlight(event)">
+      <button type="button" class="act-btn" ontouchstart="toggleFlashlight(event)" onmousedown="toggleFlashlight(event)">
         <span>🔦</span>СВЕТ
       </button>
-      <button class="act-btn" id="btn-crouch" ontouchstart="toggleCrouch(event)" onmousedown="toggleCrouch(event)">
+      <button type="button" class="act-btn" id="btn-crouch" ontouchstart="toggleCrouch(event)" onmousedown="toggleCrouch(event)">
         <span>🦆</span><b id="lbl-crouch">ПРИСЕД</b>
       </button>
-      <button class="act-btn" id="btn-jump" ontouchstart="triggerJump(event)" onmousedown="triggerJump(event)">
+      <button type="button" class="act-btn" id="btn-jump" ontouchstart="triggerJump(event)" onmousedown="triggerJump(event)">
         <span>⬆️</span><b id="lbl-jump">ПРЫЖОК</b>
       </button>
     </div>
@@ -866,8 +866,8 @@
       <h2 id="end-title" style="font-size:26px; margin-bottom:8px;">ПОБЕДА ПРЯЧУЩИХСЯ!</h2>
       <p id="end-subtitle" style="color:#cbd5e1; margin-bottom:18px;">Время охоты вышло, выжившие уцелели.</p>
       <div class="row" style="justify-content:center;">
-        <button class="btn btn-primary" onclick="returnToLobbyAfterRound()">В лобби</button>
-        <button class="btn btn-secondary" onclick="exitToMenu()">В меню</button>
+        <button type="button" class="btn btn-primary" onclick="returnToLobbyAfterRound()">В лобби</button>
+        <button type="button" class="btn btn-secondary" onclick="exitToMenu()">В меню</button>
       </div>
     </div>
   </div>
@@ -904,17 +904,14 @@
         osc.start();
         osc.stop(this.ctx.currentTime + duration);
       },
-      // Воспроизведение голосового сообщения с эффектом рации и 3D-эхом из позиции Водящего
       async playRadioVoiceAt(base64Audio, sourcePos, isSeekerSelf = false) {
         this.init();
         try {
           const dist = Math.hypot(sourcePos.x - localPlayer.pos.x, sourcePos.z - localPlayer.pos.z);
           const vertDiff = Math.abs(sourcePos.y - localPlayer.pos.y);
-          // Если ты сам Водящий — слышишь громко и чётко (1.0). Если ты рядом — слышишь с затуханием и эхом!
           let vol = isSeekerSelf ? 1.0 : Math.max(0, 1 - (dist + vertDiff * 2.5) / 28);
           if (vol <= 0.03) return;
 
-          // Звук нажатия тангенты рации перед началом речи
           this.playTone(1350, 'square', 0.06, 0.12 * vol);
           setTimeout(() => this.playTone(1750, 'square', 0.07, 0.12 * vol), 65);
 
@@ -925,7 +922,6 @@
           const src = this.ctx.createBufferSource();
           src.buffer = audioBuf;
 
-          // Полосовой фильтр рации (обрезает низкие и ультравысокие частоты)
           const hp = this.ctx.createBiquadFilter();
           hp.type = 'highpass';
           hp.frequency.value = 420;
@@ -934,7 +930,6 @@
           lp.type = 'lowpass';
           lp.frequency.value = 2600;
 
-          // Лёгкий перегруз динамика телефона
           const shaper = this.ctx.createWaveShaper();
           const curve = new Float32Array(256);
           for (let i = 0; i < 256; i++) {
@@ -943,7 +938,6 @@
           }
           shaper.curve = curve;
 
-          // Небольшое эхо помещения (Delay + Feedback)
           const delay = this.ctx.createDelay();
           delay.delayTime.value = isSeekerSelf ? 0.09 : 0.16;
           const echoGain = this.ctx.createGain();
@@ -957,7 +951,6 @@
           lp.connect(shaper);
           shaper.connect(masterGain);
 
-          // Ветка эха
           shaper.connect(delay);
           delay.connect(echoGain);
           echoGain.connect(masterGain);
@@ -969,7 +962,6 @@
             this.playTone(1100, 'square', 0.07, 0.1 * vol);
           };
         } catch (err) {
-          // Фоллбек-рингтон, если формат кодека не декодировался
           this.ringtone();
         }
       },
@@ -1745,7 +1737,7 @@
         x, z, w, d, facing, frontX, callX,
         floorDoors, cLeftLeaf, cRightLeaf, cLeafW, doorOpenAmount: 1,
         isBusy: false,
-        arrivalCooldown: 0 // Задержка 1.5 сек после открытия дверей!
+        arrivalCooldown: 0
       });
     }
 
@@ -1791,7 +1783,6 @@
     // =========================================================
     // СОСТАВНЫЕ ДЕТАЛИЗИРОВАННЫЕ 3D-МОДЕЛИ (ПОД НИМИ МОЖНО ПРЯТАТЬСЯ!)
     // =========================================================
-    // Стол с монитором, клавиатурой и стульями (коллайдер только на столешнице сверху — игрок в приседе свободно залезает ПОД стол!)
     function addDetailedComputerDesk(x, floorY, z, rotY = 0) {
       const woodMat = new THREE.MeshStandardMaterial({ color: 0x7c4d2b, roughness: 0.62 });
       const metalMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.45, metalness: 0.65 });
@@ -1799,22 +1790,18 @@
       const screenGlow = new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 0.5 });
       const chairMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.7 });
 
-      // Столешница поднята на 1.05м (в приседе 0.95м игрок пролезает прямо под неё!)
       addBox(x, floorY + 1.08, z, 2.5, 0.1, 1.25, woodMat, true, false);
-      // Тонкие ножки по краям
       addBox(x - 1.15, floorY + 0.52, z - 0.52, 0.08, 1.04, 0.08, metalMat, false);
       addBox(x + 1.15, floorY + 0.52, z - 0.52, 0.08, 1.04, 0.08, metalMat, false);
       addBox(x - 1.15, floorY + 0.52, z + 0.52, 0.08, 1.04, 0.08, metalMat, false);
       addBox(x + 1.15, floorY + 0.52, z + 0.52, 0.08, 1.04, 0.08, metalMat, false);
 
-      // Монитор, подставка, клавиатура и системный блок на столе
       addBox(x, floorY + 1.2, z - 0.25, 0.16, 0.16, 0.16, metalMat, false);
       addBox(x, floorY + 1.48, z - 0.25, 0.75, 0.44, 0.06, monitorMat, false);
       addBox(x, floorY + 1.48, z - 0.21, 0.68, 0.38, 0.02, screenGlow, false);
       addBox(x, floorY + 1.15, z + 0.15, 0.48, 0.03, 0.18, monitorMat, false);
       addBox(x + 0.85, floorY + 1.36, z - 0.1, 0.26, 0.46, 0.52, metalMat, false);
 
-      // Два стула спереди/сзади
       const cz = z + (rotY === 0 ? 0.92 : -0.92);
       [-0.6, 0.6].forEach(ox => {
         addBox(x + ox, floorY + 0.52, cz, 0.52, 0.07, 0.52, chairMat, false);
@@ -1828,7 +1815,6 @@
     function addDetailedSofa(x, floorY, z, axis = 'x', colorHex = 0x9f1239) {
       const fabric = new THREE.MeshStandardMaterial({ color: colorHex, roughness: 0.78 });
       const cushion = new THREE.MeshStandardMaterial({ color: 0xfef3c7, roughness: 0.85 });
-      const legMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.7, roughness: 0.3 });
 
       if (axis === 'x') {
         addBox(x, floorY + 0.38, z, 3.2, 0.36, 1.15, fabric);
@@ -2098,7 +2084,6 @@
         addWallWithFittedDoor(-22, 0, 21.5, 77, 5.5, 0.8, 'z', -15, 3.0, 3.6, schoolWall, 0x0284c7);
         addWallWithFittedDoor(22, 0, 21.5, 77, 5.5, 0.8, 'z', -15, 3.6, 3.8, schoolWall, 0xb45309);
 
-        // Классы с компьютерными столами (под ними можно прятаться в приседе!)
         addWallWithFittedDoor(-41, 0, -34, 38, 5.5, 0.8, 'x', 8, 2.8, 3.6, classWall, 0x78350f);
         addWallWithFittedDoor(41, 0, -34, 38, 5.5, 0.8, 'x', -8, 2.8, 3.6, classWall, 0x78350f);
 
@@ -2115,14 +2100,12 @@
           addDetailedComputerDesk(48, 0, pz, 0);
         });
 
-        // Кабинет директора в центре 1-го этажа (между классами)
         addWallWithFittedDoor(0, 0, -34, 24, 5.5, 0.8, 'x', 0, 2.8, 3.6, classWall, 0x451a03);
         addDetailedComputerDesk(0, 0, -52, 0);
         addDetailedSofa(-7, 0, -45, 'z', 0x78350f);
         addBookshelf(8, 0, -46, 'z');
         addInteractiveHidingLocker(9, 0, -56, 0);
 
-        // Спортзал + раздевалка + интерактивные шкафы
         addBox(41, 4.4, -16.3, 8.0, 1.1, 0.2, createSignMaterial('СПОРТИВНЫЙ ЗАЛ', '#9a3412', '#fef08a'), false);
         addBox(41, 3.6, 58.2, 2.6, 1.8, 0.2, new THREE.MeshStandardMaterial({ color: 0xf8fafc }), false);
         addBox(41, 3.0, 57.2, 1.1, 0.1, 1.1, new THREE.MeshStandardMaterial({ color: 0xf97316 }), false);
@@ -2132,7 +2115,6 @@
         addInteractiveHidingLocker(56, 0, 18, -Math.PI / 2);
         addInteractiveHidingLocker(-56, 0, 25, Math.PI / 2);
 
-        // Столовая в западном крыле 1-го этажа
         addBox(-41, 4.4, -16.3, 8.0, 1.1, 0.2, createSignMaterial('ШКОЛЬНАЯ СТОЛОВАЯ', '#065f46', '#fef08a'), false);
         addVendingMachine(-25, 0, 15, 0xdc2626);
         addVendingMachine(-25, 0, 18, 0x0284c7);
@@ -2145,7 +2127,6 @@
           addBench(tx + 3, 0, tz, 'z');
         });
 
-        // 2-й этаж: Библиотека и компьютерный класс
         addWallWithFittedDoor(0, SECOND_Y, -32, 50, 5.5, 0.8, 'x', 0, 3.0, 3.6, schoolWall, 0x1e3a8a);
         [-16, -8, 0, 8, 16].forEach(bx => {
           addBookshelf(bx, SECOND_Y, -52, 'z');
@@ -2155,7 +2136,6 @@
         addInteractiveHidingLocker(-54, SECOND_Y, 48, 0);
         addInteractiveHidingLocker(54, SECOND_Y, 48, Math.PI);
 
-        // Подвал и бойлерная
         addWallWithFittedDoor(0, BASEMENT_Y, -24, 60, 5.3, 0.9, 'x', 0, 3.2, 3.8, darkBrick, 0x7f1d1d);
         const pipeMat = new THREE.MeshStandardMaterial({ color: 0x713f12, roughness: 0.45, metalness: 0.7 });
         [[-18, -42], [18, -42], [-25, 25], [25, 25]].forEach(([bx, bz]) => {
@@ -2434,12 +2414,15 @@
       localPlayer.phoneOpen = !localPlayer.phoneOpen;
       const ui = document.getElementById('smartphone-ui');
       ui.classList.toggle('hidden', !localPlayer.phoneOpen);
-      if (localPlayer.phoneOpen && document.pointerLockElement) {
-        document.exitPointerLock();
+      if (localPlayer.phoneOpen) {
+        if (document.pointerLockElement) document.exitPointerLock();
+      } else if (!('ontouchstart' in window)) {
+        canvas.requestPointerLock?.();
       }
     }
 
-    async function toggleVoiceRecording() {
+    async function toggleVoiceRecording(e) {
+      if (e) e.stopPropagation();
       if (localPlayer.phoneCd > 0 && !isRecordingVoice) {
         showToast(`⏳ Перезарядка голосового: ${Math.ceil(localPlayer.phoneCd)} сек`, '#f59e0b');
         return;
@@ -2451,6 +2434,9 @@
       if (!isRecordingVoice) {
         try {
           AudioSys.init();
+          if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+            throw new Error('No mediaDevices');
+          }
           const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
           audioChunks = [];
           mediaRecorder = new MediaRecorder(stream);
@@ -2477,7 +2463,7 @@
             if (isRecordingVoice) toggleVoiceRecording();
           }, 5000);
         } catch (err) {
-          showToast('🎙 Микрофон недоступен — отправлен гудок на телефон Водящего!', '#38bdf8');
+          showToast('🎙 Микрофон недоступен (нужен HTTPS) — отправлен сигнал рации!', '#38bdf8');
           sendVoiceMessageToSeeker(null);
         }
       } else {
@@ -2494,6 +2480,9 @@
       localPlayer.phoneCd = 30.0;
       localPlayer.phoneOpen = false;
       document.getElementById('smartphone-ui').classList.add('hidden');
+      if (!('ontouchstart' in window)) {
+        canvas.requestPointerLock?.();
+      }
       showToast('📻 Голосовое с эффектом рации отправлено на телефон Водящего!', '#38bdf8');
 
       const packet = { type: 'voice_to_seeker', fromName: localPlayer.name, audioData: base64Audio };
@@ -2519,7 +2508,6 @@
 
       if (!seekerPos) return;
 
-      // Показываем баннер и проигрываем голос из 3D-позиции Водящего!
       const dist = Math.hypot(seekerPos.x - localPlayer.pos.x, seekerPos.z - localPlayer.pos.z);
       if (isSeekerSelf || (dist < 26 && Math.abs(seekerPos.y - localPlayer.pos.y) < 4)) {
         const banner = document.getElementById('incoming-voice-banner');
@@ -2534,7 +2522,6 @@
         AudioSys.ringtone();
       }
 
-      // Если Водящий — бот, он пугается/злится от голоса из кармана и тормозит на 2.5 сек!
       if (isHost) {
         const botSeeker = Object.values(remoteEntities).find(e => e.isBot && e.role === 'seeker');
         if (botSeeker) {
@@ -2544,7 +2531,8 @@
       }
     }
 
-    function phoneFartSound() {
+    function phoneFartSound(e) {
+      if (e) e.stopPropagation();
       if (localPlayer.phoneCd > 0) {
         showToast(`⏳ Телефон перезаряжается (${Math.ceil(localPlayer.phoneCd)}с)`, '#f59e0b');
         return;
@@ -2552,6 +2540,9 @@
       localPlayer.phoneCd = 15.0;
       localPlayer.phoneOpen = false;
       document.getElementById('smartphone-ui').classList.add('hidden');
+      if (!('ontouchstart' in window)) {
+        canvas.requestPointerLock?.();
+      }
 
       const angle = Math.random() * Math.PI * 2;
       const dist = 10 + Math.random() * 8;
@@ -2563,7 +2554,7 @@
     }
 
     // =========================================================
-    // 5. ИНТЕРАКТИВ: ДВЕРИ, ШКАФЫ, ЛИФТЫ (С ЗАДЕРЖКОЙ 1.5с) И ПРЕДМЕТЫ
+    // 5. ИНТЕРАКТИВ: ДВЕРИ, ШКАФЫ, ЛИФТЫ И ПРЕДМЕТЫ
     // =========================================================
     function toggleDoorState(doorId, forceOpen = null, sync = true) {
       const d = doors.find(item => item.id === doorId);
@@ -2826,7 +2817,6 @@
     camera.add(flashlight.target);
     flashlight.target.position.set(0, 0, -5);
 
-    // 3D-модель смартфона от первого лица (в правой руке игрока, когда телефон открыт)
     const fpPhoneGroup = new THREE.Group();
     const fpPhoneBody = new THREE.Mesh(
       new THREE.BoxGeometry(0.11, 0.21, 0.014),
@@ -2935,7 +2925,6 @@
       const rHand = new THREE.Mesh(new THREE.BoxGeometry(0.17, 0.16, 0.18), matSkin);
       rHand.position.y = -0.64;
 
-      // 3D-смартфон в руке персонажа (виден другим игрокам!)
       const handPhone = new THREE.Group();
       const hpBody = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.22, 0.03), new THREE.MeshStandardMaterial({ color: 0x0f172a }));
       const hpScreen = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.19, 0.01), new THREE.MeshBasicMaterial({ color: 0x38bdf8 }));
@@ -3329,9 +3318,9 @@
     window.addEventListener('keyup', (e) => { keys[e.code] = false; });
 
     canvas.addEventListener('mousedown', (e) => {
-      if (!gameActive) return;
+      if (!gameActive || localPlayer.phoneOpen) return;
       if (e.button === 0 && localPlayer.role === 'seeker') triggerCatch();
-      if (document.pointerLockElement !== canvas && !('ontouchstart' in window) && !localPlayer.phoneOpen) {
+      if (document.pointerLockElement !== canvas && !('ontouchstart' in window)) {
         canvas.requestPointerLock?.();
       }
     });
@@ -3559,7 +3548,6 @@
       return false;
     }
 
-    // Проверка: видит ли Водящий цель (учитывает стены, мебель, присед под столом, угол обзора и тёмные зоны)
     function canSeekerSpotTarget(seekerEnt, targetObj) {
       if (targetObj.caught || targetObj.inLocker || targetObj.invis) return false;
       const dy = Math.abs(targetObj.y - seekerEnt.y);
@@ -3569,7 +3557,6 @@
       const dz = targetObj.z - seekerEnt.z;
       const dist = Math.hypot(dx, dz);
 
-      // Если игрок сидит в приседе под столом или в тёмной нише — радиус обнаружения резко падает до 3.2м!
       const inShadow = darkShadowZones.some(z => Math.abs(z.y - targetObj.y) < 1.5 && Math.hypot(z.x - targetObj.x, z.z - targetObj.z) < z.r);
       let maxSight = 22.0;
       if (targetObj.crouching) maxSight = inShadow ? 3.2 : 6.5;
@@ -3577,7 +3564,6 @@
 
       if (dist > maxSight) return false;
 
-      // Проверка конуса зрения (115 градусов спереди)
       if (dist > 2.2) {
         const angleToTarget = Math.atan2(dx, dz);
         let diff = angleToTarget - seekerEnt.yaw;
@@ -3586,7 +3572,6 @@
         if (Math.abs(diff) > 1.05) return false;
       }
 
-      // Проверка препятствий на уровне глаз/тела цели
       const checkHeight = targetObj.crouching ? 0.85 : 1.5;
       const steps = Math.ceil(dist / 0.5);
       for (let s = 1; s < steps; s++) {
@@ -3852,7 +3837,6 @@
         }
 
         if (ent.role === 'hider') {
-          // Боты-прячущиеся иногда приседают в укрытиях и замирают!
           if (seeker && Math.hypot(ent.x - seeker.x, ent.z - seeker.z) < 15 && Math.abs(ent.y - seeker.y) < 3.5) {
             ent.botDir = Math.atan2(ent.x - seeker.x, ent.z - seeker.z);
             speed = 6.5;
@@ -3876,7 +3860,6 @@
         } else if (ent.role === 'seeker') {
           let goal = null;
 
-          // 1. Проверяем только тех игроков, кого бот РЕАЛЬНО ВИДИТ в прямой видимости!
           let visibleTarget = null;
           let bestVisDist = 999;
 
@@ -3904,7 +3887,6 @@
               setBotQuip(ent, '👀 АГА! ПОПАЛСЯ НА ГЛАЗА!', 2.5);
             }
             goal = { id: visibleTarget.id, x: visibleTarget.x, y: visibleTarget.y, z: visibleTarget.z };
-            // Запоминаем последнюю известную позицию цели на 4 секунды после потери из виду
             ent.investigateGoal = { id: visibleTarget.id, x: visibleTarget.x, y: visibleTarget.y, z: visibleTarget.z };
             ent.investigateTimer = 4.0;
             speed = 7.1;
@@ -3913,7 +3895,6 @@
           } else if (noisyLocker) {
             goal = { x: noisyLocker.exitX, y: noisyLocker.y, z: noisyLocker.exitZ, id: null };
           } else if (ent.investigateTimer > 0 && ent.investigateGoal) {
-            // Идёт проверять место, где последний раз видел игрока
             ent.investigateTimer -= dt;
             goal = { id: null, x: ent.investigateGoal.x, y: ent.investigateGoal.y, z: ent.investigateGoal.z };
             if (Math.hypot(goal.x - ent.x, goal.z - ent.z) < 1.8) {
@@ -3922,7 +3903,6 @@
               setBotQuip(ent, '🤔 Странно, только что тут был...', 2.8);
             }
           } else {
-            // Свободный поиск по случайным точкам карты (Водящий НЕ знает, где игроки!)
             if (!ent.patrolGoal || Math.hypot(ent.patrolGoal.x - ent.x, ent.patrolGoal.z - ent.z) < 2.5 && Math.abs(ent.patrolGoal.y - ent.y) < 1.5 || ent.botTimer <= 0) {
               if (navWaypoints.length > 0) {
                 const rndWp = navWaypoints[Math.floor(Math.random() * navWaypoints.length)];
@@ -4042,7 +4022,6 @@
       }
       updatePhaseHUD();
 
-      // Таймер перезарядки смартфона
       if (localPlayer.phoneCd > 0) {
         localPlayer.phoneCd = Math.max(0, localPlayer.phoneCd - dt);
         document.getElementById('phone-cd-lbl').textContent = `КД: ${Math.ceil(localPlayer.phoneCd)}с`;
@@ -4072,7 +4051,6 @@
         }
       }
 
-      // Лифты с задержкой 1.5 сек после открытия дверей на этаже
       elevators.forEach(el => {
         if (el.arrivalCooldown > 0) el.arrivalCooldown = Math.max(0, el.arrivalCooldown - dt);
         const isMoving = Math.abs(el.targetY - el.currentY) > 0.02;
@@ -4095,7 +4073,6 @@
           }
         } else {
           if (el.isBusy) {
-            // Только что приехали — запускаем 1.5 сек форы на выход!
             el.isBusy = false;
             el.arrivalCooldown = 1.5;
           }
@@ -4252,79 +4229,84 @@
 
         if (localPlayer.role === 'seeker' && gamePhase === 'hiding') {
           const sx = mapSpawns.seeker[0], sz = mapSpawns.seeker[2];
-          const dDome = Math.hypot(localPlayer.pos.x - sx, localPlayer.pos.z - sz);
-          if (dDome > 3.7) {
-            const ang = Math.atan2(localPlayer.pos.z - sz, localPlayer.pos.x - sx);
-            localPlayer.pos.x = sx + Math.cos(ang) * 3.7;
-            localPlayer.pos.z = sz + Math.sin(ang) * 3.7;
+          const dx = localPlayer.pos.x - sx, dz = localPlayer.pos.z - sz;
+          const dist = Math.hypot(dx, dz);
+          if (dist > 3.7) {
+            localPlayer.pos.x = sx + (dx / dist) * 3.7;
+            localPlayer.pos.z = sz + (dz / dist) * 3.7;
           }
         }
 
         localPlayer.velY -= 19.5 * dt;
         localPlayer.pos.y += localPlayer.velY * dt;
-
-        const supportY = getSupportFloorY(localPlayer.pos.x, localPlayer.pos.y, localPlayer.pos.z);
-        if (localPlayer.pos.y <= supportY) {
-          localPlayer.pos.y = supportY;
+        const floorY = getSupportFloorY(localPlayer.pos.x, localPlayer.pos.y, localPlayer.pos.z);
+        if (localPlayer.pos.y <= floorY) {
+          localPlayer.pos.y = floorY;
           localPlayer.velY = 0;
           localPlayer.onGround = true;
         } else {
           localPlayer.onGround = false;
         }
 
-        if (isMoving && localPlayer.onGround) {
-          stepTimer -= dt * (baseSpeed / 5);
-          if (stepTimer <= 0) {
-            stepTimer = 0.44;
-            AudioSys.step();
-          }
-        }
-
-        const targetEye = localPlayer.crouching ? 0.92 : 1.65;
-        const bob = (isMoving && localPlayer.onGround) ? Math.sin(now * 0.012) * 0.045 : 0;
+        const targetEye = localPlayer.crouching ? 0.92 : 1.66;
+        const bob = (isMoving && localPlayer.onGround) ? Math.sin(now * 0.013) * 0.045 : 0;
         camera.position.set(localPlayer.pos.x, localPlayer.pos.y + targetEye + bob, localPlayer.pos.z);
         camera.rotation.y = localPlayer.yaw;
         camera.rotation.x = localPlayer.pitch;
-      }
 
-      // Индикатор скрытности и подсказка взаимодействия
-      const promptEl = document.getElementById('interact-prompt');
-      const stealthInd = document.getElementById('stealth-indicator');
-
-      if (!localPlayer.caught) {
-        if (localPlayer.role === 'hider') {
-          const seekerEnt = Object.values(remoteEntities).find(e => e.role === 'seeker');
-          const meObj = {
-            x: localPlayer.pos.x, y: localPlayer.pos.y, z: localPlayer.pos.z,
-            caught: false, inLocker: !!localPlayer.inLockerId,
-            invis: localPlayer.invisTimer > 0, crouching: localPlayer.crouching
-          };
-          const inShadow = darkShadowZones.some(z => Math.abs(z.y - localPlayer.pos.y) < 1.5 && Math.hypot(z.x - localPlayer.pos.x, z.z - localPlayer.pos.z) < z.r);
-          const spotted = seekerEnt ? canSeekerSpotTarget(seekerEnt, meObj) : false;
-
-          if (spotted && gamePhase === 'hunting') {
-            stealthInd.className = 'stealth-spotted';
-            stealthInd.textContent = '🚨 ВАС ЗАМЕТИЛ ВОДЯЩИЙ!';
-          } else if (localPlayer.inLockerId || (localPlayer.crouching && inShadow) || localPlayer.invisTimer > 0) {
-            stealthInd.className = 'stealth-hidden';
-            stealthInd.textContent = '👁 СКРЫТ В ТЕНИ (НЕВИДИМ)';
-          } else if (localPlayer.crouching) {
-            stealthInd.className = 'stealth-hidden';
-            stealthInd.textContent = '🦆 В ПРИСЕДЕ (СЛАБО ЗАМЕТЕН)';
-          } else {
-            stealthInd.className = 'stealth-caution';
-            stealthInd.textContent = '⚠️ НА ОТКРЫТОМ МЕСТЕ';
+        if (isMoving && localPlayer.onGround && !localPlayer.crouching) {
+          stepTimer -= dt * (wantSprint ? 1.5 : 1.0);
+          if (stepTimer <= 0) {
+            AudioSys.step();
+            stepTimer = 0.44;
           }
         }
+      }
 
-        let promptText = '';
+      if (localPlayer.role === 'hider' && !localPlayer.caught) {
+        const stealthInd = document.getElementById('stealth-indicator');
+        const inShadow = darkShadowZones.some(z => Math.abs(z.y - localPlayer.pos.y) < 1.5 && Math.hypot(z.x - localPlayer.pos.x, z.z - localPlayer.pos.z) < z.r);
+        let seekerSeesMe = false;
+
+        Object.values(remoteEntities).forEach(ent => {
+          if (ent.role === 'seeker' && !ent.caught) {
+            const meObj = {
+              x: localPlayer.pos.x, y: localPlayer.pos.y, z: localPlayer.pos.z,
+              caught: false, inLocker: !!localPlayer.inLockerId,
+              invis: localPlayer.invisTimer > 0, crouching: localPlayer.crouching
+            };
+            if (canSeekerSpotTarget(ent, meObj)) seekerSeesMe = true;
+          }
+        });
+
+        if (localPlayer.inLockerId) {
+          stealthInd.textContent = '🚪 В ШКАФУ (НЕВИДИМ)';
+          stealthInd.className = 'stealth-hidden';
+        } else if (seekerSeesMe) {
+          stealthInd.textContent = '🚨 ВАС ЗАМЕТИЛИ! БЕГИТЕ!';
+          stealthInd.className = 'stealth-spotted';
+        } else if (localPlayer.crouching && inShadow) {
+          stealthInd.textContent = '👁 ПОЛНОСТЬЮ СКРЫТ В ТЕНИ';
+          stealthInd.className = 'stealth-hidden';
+        } else if (localPlayer.crouching || inShadow) {
+          stealthInd.textContent = '🌗 ЧАСТИЧНО СКРЫТ';
+          stealthInd.className = 'stealth-caution';
+        } else {
+          stealthInd.textContent = '👀 НА ВИДУ (ПРИСЯДЬ [C])';
+          stealthInd.className = 'stealth-caution';
+        }
+      }
+
+      const promptEl = document.getElementById('interact-prompt');
+      let promptText = '';
+      if (!localPlayer.caught) {
         if (localPlayer.inLockerId) {
           promptText = '[E / ✋] Выйти из шкафа';
         } else {
           if (localPlayer.role === 'hider') {
             for (let lk of hidingLockers) {
               if (Math.abs(lk.y - localPlayer.pos.y) < 2.5 && Math.hypot(lk.x - localPlayer.pos.x, lk.z - localPlayer.pos.z) < 3.4) {
-                promptText = lk.occupiedBy ? '🚪 Шкаф занят' : '[E / ✋] Спрятаться в шкафу (12с воздуха)';
+                promptText = lk.occupiedBy ? '🚪 Шкаф занят' : '[E / ✋] Спрятаться в шкаф';
                 break;
               }
             }
@@ -4342,59 +4324,66 @@
               const insideCabin = Math.hypot(el.x - localPlayer.pos.x, el.z - localPlayer.pos.z) < 3.5;
               const nearCallBtn = Math.hypot(el.frontX - localPlayer.pos.x, el.z - localPlayer.pos.z) < 3.4;
               if (insideCabin) {
-                promptText = el.isBusy ? '⏳ Кабина лифта движется...' : (el.arrivalCooldown > 0 ? `⏳ Блокировка дверей (${el.arrivalCooldown.toFixed(1)}с)...` : '[E / ✋] Нажать кнопку этажа в лифте');
+                promptText = el.isBusy
+                  ? '⏳ Лифт едет... подождите'
+                  : (el.arrivalCooldown > 0 ? `⏳ Блокировка ${el.arrivalCooldown.toFixed(1)}с...` : '[E / ✋] Поехать на другой этаж');
                 break;
               } else if (nearCallBtn) {
-                promptText = el.isBusy ? '⏳ Лифт в пути...' : (el.arrivalCooldown > 0 ? `⏳ Ожидание ${el.arrivalCooldown.toFixed(1)}с...` : '[E / ✋] Вызвать лифт на этот этаж');
+                promptText = el.isBusy ? '⏳ Лифт в пути...' : '[E / ✋] Вызвать лифт на этаж';
                 break;
               }
             }
           }
         }
-        if (promptText) {
-          promptEl.textContent = promptText;
-          promptEl.classList.remove('hidden');
-        } else {
-          promptEl.classList.add('hidden');
-        }
+      }
+      if (promptText) {
+        promptEl.textContent = promptText;
+        promptEl.classList.remove('hidden');
+      } else {
+        promptEl.classList.add('hidden');
+      }
 
-        const vig = document.getElementById('heartbeat-vignette');
-        if (localPlayer.role === 'hider' && gamePhase === 'hunting') {
-          let seekerPos = null;
-          Object.values(remoteEntities).forEach(e => { if (e.role === 'seeker') seekerPos = e; });
-          if (seekerPos && Math.abs(seekerPos.y - localPlayer.pos.y) < 3.5) {
-            const dist = Math.hypot(seekerPos.x - localPlayer.pos.x, seekerPos.z - localPlayer.pos.z);
-            if (dist < 17) {
-              const intensity = Math.max(0, 1 - dist / 17);
-              vig.style.boxShadow = `inset 0 0 ${70 + intensity * 70}px rgba(225, 29, 72, ${intensity * 0.65})`;
-              heartTimer -= dt * (1 + intensity * 2.2);
-              if (heartTimer <= 0) {
-                heartTimer = 0.85;
-                AudioSys.heartbeat();
-              }
-            } else {
-              vig.style.boxShadow = 'inset 0 0 90px rgba(225, 29, 72, 0)';
-            }
-          } else {
-            vig.style.boxShadow = 'inset 0 0 90px rgba(225, 29, 72, 0)';
+      const vig = document.getElementById('heartbeat-vignette');
+      if (localPlayer.role === 'hider' && !localPlayer.caught && gamePhase === 'hunting') {
+        let minSeekerDist = 999;
+        Object.values(remoteEntities).forEach(ent => {
+          if (ent.role === 'seeker') {
+            const dy = Math.abs(ent.y - localPlayer.pos.y);
+            const d = Math.hypot(ent.x - localPlayer.pos.x, ent.z - localPlayer.pos.z);
+            if (dy < 3.5 && d < minSeekerDist) minSeekerDist = d;
+          }
+        });
+        if (minSeekerDist < 17) {
+          const intensity = Math.max(0, (17 - minSeekerDist) / 17);
+          vig.style.boxShadow = `inset 0 0 ${70 + intensity * 60}px rgba(225, 29, 72, ${intensity * 0.65})`;
+          heartTimer -= dt * (1 + intensity * 2.2);
+          if (heartTimer <= 0) {
+            AudioSys.heartbeat();
+            heartTimer = 0.85;
           }
         } else {
           vig.style.boxShadow = 'inset 0 0 90px rgba(225, 29, 72, 0)';
         }
       } else {
-        document.getElementById('heartbeat-vignette').style.boxShadow = 'inset 0 0 90px rgba(225, 29, 72, 0)';
+        vig.style.boxShadow = 'inset 0 0 90px rgba(225, 29, 72, 0)';
       }
 
-      if (isHost) updateBots(dt);
+      updateBots(dt);
 
       netSyncTimer += dt;
       if (netSyncTimer >= 0.05) {
         netSyncTimer = 0;
         const myState = {
-          name: localPlayer.name, role: localPlayer.role, caught: localPlayer.caught,
-          x: localPlayer.pos.x, y: localPlayer.pos.y, z: localPlayer.pos.z,
-          yaw: localPlayer.yaw, crouching: localPlayer.crouching,
-          invis: localPlayer.invisTimer > 0, inLocker: !!localPlayer.inLockerId,
+          name: localPlayer.name,
+          role: localPlayer.role,
+          caught: localPlayer.caught,
+          x: localPlayer.pos.x,
+          y: localPlayer.pos.y,
+          z: localPlayer.pos.z,
+          yaw: localPlayer.yaw,
+          crouching: localPlayer.crouching,
+          invis: localPlayer.invisTimer > 0,
+          inLocker: !!localPlayer.inLockerId,
           phoneOpen: localPlayer.phoneOpen
         };
         if (isHost) broadcast({ type: 'remote_state', id: myId, state: myState });
@@ -4404,9 +4393,6 @@
       renderer.render(scene, camera);
     }
 
-    buildMegaMap('school');
-    camera.position.set(0, 14, 34);
-    camera.lookAt(0, 0, -18);
     requestAnimationFrame(gameLoop);
   </script>
 </body>
