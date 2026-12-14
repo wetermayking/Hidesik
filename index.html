@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>SHADOW SEEK 3D — Онлайн Прятки</title>
+  <title>SHADOW SEEK 3D: MEGA MAPS — Онлайн Прятки</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
   <style>
@@ -20,8 +20,8 @@
       width: 100%;
       height: 100%;
       overflow: hidden;
-      background: #090b10;
-      color: #f1f5f9;
+      background: #07090e;
+      color: #f8fafc;
       touch-action: none;
     }
     #game-canvas {
@@ -39,7 +39,7 @@
       position: fixed;
       inset: 0;
       z-index: 9999;
-      background: rgba(9, 11, 16, 0.96);
+      background: rgba(7, 9, 14, 0.97);
       flex-direction: column;
       align-items: center;
       justify-content: center;
@@ -68,7 +68,7 @@
       position: fixed;
       inset: 0;
       z-index: 100;
-      background: radial-gradient(circle at top, rgba(30, 41, 59, 0.88), rgba(9, 11, 16, 0.96));
+      background: radial-gradient(circle at top, rgba(30, 41, 59, 0.9), rgba(7, 9, 14, 0.97));
       backdrop-filter: blur(8px);
       display: flex;
       align-items: center;
@@ -80,12 +80,12 @@
 
     .panel {
       width: 100%;
-      max-width: 780px;
-      background: rgba(15, 23, 42, 0.9);
-      border: 1px solid rgba(56, 189, 248, 0.28);
+      max-width: 820px;
+      background: rgba(15, 23, 42, 0.92);
+      border: 1px solid rgba(56, 189, 248, 0.3);
       border-radius: 18px;
       padding: 18px 22px;
-      box-shadow: 0 20px 50px rgba(0,0,0,0.7);
+      box-shadow: 0 20px 50px rgba(0,0,0,0.75);
     }
     .title-row {
       display: flex;
@@ -99,7 +99,7 @@
       font-size: 24px;
       font-weight: 900;
       letter-spacing: 1.5px;
-      background: linear-gradient(90deg, #38bdf8, #818cf8, #f43f5e);
+      background: linear-gradient(90deg, #38bdf8, #a855f7, #f43f5e);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
     }
@@ -121,7 +121,7 @@
       gap: 10px;
     }
     .card h3 {
-      font-size: 14px;
+      font-size: 13px;
       text-transform: uppercase;
       letter-spacing: 0.8px;
       color: #94a3b8;
@@ -131,7 +131,7 @@
       padding: 10px 12px;
       border-radius: 10px;
       border: 1px solid rgba(148, 163, 184, 0.3);
-      background: rgba(15, 23, 42, 0.9);
+      background: rgba(15, 23, 42, 0.95);
       color: #fff;
       font-size: 15px;
       outline: none;
@@ -145,7 +145,7 @@
       font-size: 15px;
       font-weight: 700;
       cursor: pointer;
-      transition: transform 0.1s, opacity 0.2s;
+      transition: transform 0.1s;
       color: #fff;
       display: inline-flex;
       align-items: center;
@@ -168,7 +168,7 @@
       gap: 10px;
     }
     .setting-line select, .setting-line input[type="range"] {
-      width: 150px;
+      width: 165px;
       padding: 6px 8px;
     }
 
@@ -181,7 +181,6 @@
       display: flex;
       align-items: center;
       gap: 10px;
-      font-size: 16px;
     }
     .room-code-val {
       font-size: 22px;
@@ -200,7 +199,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      background: rgba(15, 23, 42, 0.75);
+      background: rgba(15, 23, 42, 0.78);
       padding: 8px 12px;
       border-radius: 9px;
       font-size: 14px;
@@ -213,7 +212,6 @@
       text-transform: uppercase;
     }
     .badge-host { background: #4f46e5; }
-    .badge-bot { background: #475569; }
     .badge-you { background: #0284c7; }
 
     /* Игровой HUD */
@@ -231,8 +229,8 @@
       display: flex;
       align-items: center;
       gap: 12px;
-      background: rgba(15, 23, 42, 0.78);
-      border: 1px solid rgba(255,255,255,0.12);
+      background: rgba(15, 23, 42, 0.82);
+      border: 1px solid rgba(255,255,255,0.14);
       padding: 7px 16px;
       border-radius: 999px;
       backdrop-filter: blur(6px);
@@ -247,6 +245,7 @@
     }
     .role-seeker { background: #e11d48; color: #fff; }
     .role-hider { background: #10b981; color: #052e16; }
+    .role-ghost { background: #a855f7; color: #fff; }
 
     .timer-text {
       font-size: 20px;
@@ -257,7 +256,7 @@
     .phase-label {
       font-size: 12px;
       color: #cbd5e1;
-      font-weight: 600;
+      font-weight: 700;
     }
 
     .hud-top-right {
@@ -272,33 +271,49 @@
       position: absolute;
       top: 10px;
       left: 12px;
-      background: rgba(15, 23, 42, 0.72);
+      background: rgba(15, 23, 42, 0.78);
       padding: 6px 12px;
       border-radius: 10px;
       font-size: 13px;
       font-weight: 700;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
     }
 
-    /* Прицел */
+    /* Прицел и подсказка взаимодействия */
     #crosshair {
       position: absolute;
       top: 50%;
       left: 50%;
-      width: 6px;
-      height: 6px;
-      background: rgba(255,255,255,0.85);
+      width: 7px;
+      height: 7px;
+      background: rgba(255,255,255,0.9);
       border-radius: 50%;
       transform: translate(-50%, -50%);
-      box-shadow: 0 0 6px rgba(0,0,0,0.8);
+      box-shadow: 0 0 6px rgba(0,0,0,0.9);
     }
-
-    /* Баннер подсказки для водящего в куполе */
-    #dome-banner {
+    #interact-prompt {
       position: absolute;
-      top: 62px;
+      top: 56%;
       left: 50%;
       transform: translateX(-50%);
-      background: rgba(225, 29, 72, 0.88);
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid #38bdf8;
+      color: #e0f2fe;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 800;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.6);
+    }
+
+    #dome-banner {
+      position: absolute;
+      top: 64px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(225, 29, 72, 0.9);
       border: 1px solid #fda4af;
       padding: 8px 18px;
       border-radius: 12px;
@@ -308,24 +323,66 @@
       box-shadow: 0 8px 25px rgba(225, 29, 72, 0.45);
     }
 
-    /* Полоска стамины */
     .stamina-wrap {
       position: absolute;
       bottom: 14px;
       left: 50%;
       transform: translateX(-50%);
-      width: 180px;
+      width: 190px;
       height: 7px;
-      background: rgba(15, 23, 42, 0.8);
+      background: rgba(15, 23, 42, 0.85);
       border-radius: 99px;
       overflow: hidden;
-      border: 1px solid rgba(255,255,255,0.15);
+      border: 1px solid rgba(255,255,255,0.18);
     }
     #stamina-bar {
       width: 100%;
       height: 100%;
       background: linear-gradient(90deg, #38bdf8, #34d399);
       transition: width 0.08s linear;
+    }
+
+    /* Полноэкранная заставка при поимке */
+    #caught-splash {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      background: radial-gradient(circle, rgba(225, 29, 72, 0.82), rgba(15, 5, 10, 0.95));
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      pointer-events: none;
+      animation: splashFade 2.6s ease-out forwards;
+    }
+    @keyframes splashFade {
+      0% { opacity: 0; transform: scale(1.15); }
+      15% { opacity: 1; transform: scale(1); }
+      75% { opacity: 1; }
+      100% { opacity: 0; visibility: hidden; }
+    }
+    #caught-splash h1 {
+      font-size: clamp(36px, 7vw, 68px);
+      font-weight: 900;
+      color: #fff;
+      text-shadow: 0 6px 30px rgba(0,0,0,0.8);
+      letter-spacing: 3px;
+    }
+    #caught-splash p {
+      font-size: 18px;
+      color: #fecdd3;
+      margin-top: 8px;
+      font-weight: 700;
+    }
+
+    /* Лёгкая призрачная аура по краям экрана в режиме призрака */
+    #ghost-aura {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 14;
+      box-shadow: inset 0 0 85px rgba(168, 85, 247, 0.35);
     }
 
     /* Мобильное управление */
@@ -372,21 +429,21 @@
     }
     .action-buttons {
       position: absolute;
-      right: 18px;
-      bottom: 18px;
+      right: 16px;
+      bottom: 16px;
       display: grid;
-      grid-template-columns: repeat(2, 64px);
-      gap: 12px;
+      grid-template-columns: repeat(3, 58px);
+      gap: 10px;
       pointer-events: auto;
     }
     .act-btn {
-      width: 64px;
-      height: 64px;
+      width: 58px;
+      height: 58px;
       border-radius: 50%;
       border: 2px solid rgba(255,255,255,0.28);
-      background: rgba(15, 23, 42, 0.72);
+      background: rgba(15, 23, 42, 0.76);
       color: #fff;
-      font-size: 11px;
+      font-size: 10px;
       font-weight: 800;
       display: flex;
       flex-direction: column;
@@ -399,18 +456,21 @@
       transform: scale(0.92);
       background: rgba(56, 189, 248, 0.45);
     }
-    .act-btn span { font-size: 18px; margin-bottom: 2px; }
+    .act-btn span { font-size: 17px; margin-bottom: 1px; }
+    .act-interact {
+      background: rgba(2, 132, 199, 0.85);
+      border-color: #7dd3fc;
+    }
     .act-catch {
-      grid-column: span 2;
-      width: 140px;
-      height: 56px;
-      border-radius: 28px;
-      background: rgba(225, 29, 72, 0.85);
+      grid-column: span 3;
+      width: 194px;
+      height: 52px;
+      border-radius: 26px;
+      background: rgba(225, 29, 72, 0.88);
       border-color: #fda4af;
       font-size: 14px;
     }
 
-    /* Эффект сердцебиения */
     #heartbeat-vignette {
       position: fixed;
       inset: 0;
@@ -420,10 +480,9 @@
       transition: box-shadow 0.15s;
     }
 
-    /* Уведомления (килл-фид / события) */
     #toast-box {
       position: absolute;
-      top: 52px;
+      top: 66px;
       left: 12px;
       display: flex;
       flex-direction: column;
@@ -431,7 +490,7 @@
       pointer-events: none;
     }
     .toast-msg {
-      background: rgba(15, 23, 42, 0.85);
+      background: rgba(15, 23, 42, 0.88);
       border-left: 3px solid #38bdf8;
       padding: 5px 10px;
       border-radius: 6px;
@@ -439,10 +498,7 @@
       font-weight: 600;
     }
 
-    /* Модалка итогов раунда */
-    #round-end-modal {
-      z-index: 120;
-    }
+    #round-end-modal { z-index: 120; }
   </style>
 </head>
 <body>
@@ -451,30 +507,33 @@
   <div id="portrait-warning">
     <div class="phone-icon"></div>
     <h2>Поверните телефон горизонтально</h2>
-    <p style="color:#94a3b8; max-width:300px;">Для максимального удобства и обзора 3D-игра работает в альбомном режиме.</p>
+    <p style="color:#94a3b8; max-width:300px;">Для максимального обзора 3D-карт включите альбомный режим.</p>
     <button class="btn btn-primary" onclick="enterFullscreenLandscape()">⛶ Включить полный экран</button>
   </div>
 
-  <!-- 3D Канвас -->
   <canvas id="game-canvas"></canvas>
   <div id="heartbeat-vignette"></div>
+  <div id="ghost-aura" class="hidden"></div>
+
+  <!-- ПОЛНОЭКРАННАЯ ЗАСТАВКА ПОИМКИ -->
+  <div id="caught-splash" class="hidden">
+    <h1>ВАС ПОЙМАЛИ!</h1>
+    <p>Вы стали призраком — теперь можно свободно летать по всей карте</p>
+  </div>
 
   <!-- ГЛАВНОЕ МЕНЮ -->
   <div id="menu-screen" class="overlay-screen">
     <div class="panel">
       <div class="title-row">
-        <div class="game-logo">SHADOW SEEK 3D</div>
-        <div class="row">
-          <button class="btn btn-secondary btn-sm" onclick="enterFullscreenLandscape()">⛶ Полный экран</button>
-        </div>
+        <div class="game-logo">SHADOW SEEK 3D: MEGA</div>
+        <button class="btn btn-secondary btn-sm" onclick="enterFullscreenLandscape()">⛶ Полный экран</button>
       </div>
 
       <div class="grid-2">
-        <!-- Левая колонка: Игрок и Подключение -->
         <div class="card">
-          <h3>👤 Профиль и Сеть</h3>
+          <h3>👤 Профиль и Сеть (Без серверов)</h3>
           <input id="player-name" type="text" maxlength="16" placeholder="Твой никнейм" value="Игрок" />
-          <div style="font-size:12px; color:#38bdf8;" id="net-status">Готов к P2P-игре без серверов</div>
+          <div style="font-size:12px; color:#38bdf8;" id="net-status">P2P-мультиплеер готов к работе</div>
 
           <button class="btn btn-primary" onclick="createRoom()">🚀 Создать комнату (Хост)</button>
 
@@ -485,30 +544,29 @@
           </div>
         </div>
 
-        <!-- Правая колонка: Настройки -->
         <div class="card">
-          <h3>⚙️ Настройки игры и управления</h3>
+          <h3>🗺 Выбор огромной карты и правил</h3>
           <div class="setting-line">
-            <span>Карта:</span>
+            <span>Локация:</span>
             <select id="cfg-map">
-              <option value="mansion">Заброшенный особняк</option>
-              <option value="cyber">Неоновый кибер-склад</option>
-              <option value="maze">Садовый лабиринт</option>
+              <option value="school" selected>🏫 Большая Школа (2 этажа + Подвал)</option>
+              <option value="mall">🏢 Мега-Молл и Бункер (Лифты)</option>
+              <option value="factory">🏭 Цветной Завод и Тоннели</option>
             </select>
           </div>
           <div class="setting-line">
             <span>Фора на прятки:</span>
             <select id="cfg-hide-time">
-              <option value="12">12 сек</option>
-              <option value="20" selected>20 сек</option>
-              <option value="30">30 сек</option>
+              <option value="15">15 сек</option>
+              <option value="25" selected>25 сек</option>
+              <option value="35">35 сек</option>
             </select>
           </div>
           <div class="setting-line">
             <span>Время охоты:</span>
             <select id="cfg-hunt-time">
-              <option value="90">1.5 мин</option>
-              <option value="150" selected>2.5 мин</option>
+              <option value="120">2 мин</option>
+              <option value="180" selected>3 мин</option>
               <option value="240">4 мин</option>
             </select>
           </div>
@@ -516,14 +574,14 @@
             <span>AI-боты в матче:</span>
             <select id="cfg-bots">
               <option value="0">Без ботов (только люди)</option>
-              <option value="3">3 бота</option>
-              <option value="5" selected>5 ботов</option>
-              <option value="7">7 ботов</option>
+              <option value="4">4 бота</option>
+              <option value="6" selected>6 ботов</option>
+              <option value="8">8 ботов</option>
             </select>
           </div>
           <div class="setting-line">
             <span>Чувствительность:</span>
-            <input id="cfg-sens" type="range" min="0.4" max="2.5" step="0.1" value="1.1" />
+            <input id="cfg-sens" type="range" min="0.4" max="2.5" step="0.1" value="1.15" />
           </div>
         </div>
       </div>
@@ -561,12 +619,15 @@
 
   <!-- ИГРОВОЙ HUD -->
   <div id="hud" class="hidden">
-    <div class="hud-top-left" id="hud-alive-counter">Осталось: 0</div>
+    <div class="hud-top-left" id="hud-left-box">
+      <span id="hud-alive-counter">Выжило: 0</span>
+      <span id="hud-floor-label" style="color:#38bdf8; font-size:12px;">Этаж: 1</span>
+    </div>
 
     <div class="hud-top">
       <span class="role-pill role-hider" id="hud-role-badge">ПРЯЧУЩИЙСЯ</span>
       <span class="phase-label" id="hud-phase-label">ПРЯЧЬТЕСЬ!</span>
-      <span class="timer-text" id="hud-timer">00:20</span>
+      <span class="timer-text" id="hud-timer">00:25</span>
     </div>
 
     <div class="hud-top-right">
@@ -575,13 +636,14 @@
     </div>
 
     <div id="dome-banner" class="hidden">
-      ⚡ ВЫ ВОДЯЩИЙ! Купол откроется через <span id="dome-sec">20</span> сек
+      ⚡ ВЫ ВОДЯЩИЙ! Купол откроется через <span id="dome-sec">25</span> сек
     </div>
 
+    <div id="interact-prompt" class="hidden">[E / ✋] Открыть дверь</div>
     <div id="toast-box"></div>
     <div id="crosshair"></div>
 
-    <div class="stamina-wrap">
+    <div class="stamina-wrap" id="stamina-container">
       <div id="stamina-bar"></div>
     </div>
   </div>
@@ -594,21 +656,24 @@
       </div>
     </div>
     <div id="look-zone"></div>
-    <div class="action-buttons">
+    <div class="action-buttons" id="touch-btn-grid">
       <button class="act-btn act-catch hidden" id="btn-touch-catch" ontouchstart="triggerCatch(event)" onmousedown="triggerCatch(event)">
         ⚡ ПОЙМАТЬ
       </button>
-      <button class="act-btn" ontouchstart="triggerAbility(event)" onmousedown="triggerAbility(event)">
-        <span>✨</span><b id="lbl-ability">ДЫМ</b>
+      <button class="act-btn act-interact" ontouchstart="triggerInteract(event)" onmousedown="triggerInteract(event)">
+        <span>✋</span>ДВЕРЬ/ЛИФТ
+      </button>
+      <button class="act-btn" id="btn-ability" ontouchstart="triggerAbility(event)" onmousedown="triggerAbility(event)">
+        <span>✨</span><b id="lbl-ability">РЫВОК</b>
       </button>
       <button class="act-btn" ontouchstart="toggleFlashlight(event)" onmousedown="toggleFlashlight(event)">
         <span>🔦</span>СВЕТ
       </button>
-      <button class="act-btn" ontouchstart="toggleCrouch(event)" onmousedown="toggleCrouch(event)">
-        <span>🦆</span>ПРИСЕД
+      <button class="act-btn" id="btn-crouch" ontouchstart="toggleCrouch(event)" onmousedown="toggleCrouch(event)">
+        <span>🦆</span><b id="lbl-crouch">ПРИСЕД</b>
       </button>
-      <button class="act-btn" ontouchstart="triggerJump(event)" onmousedown="triggerJump(event)">
-        <span>⬆️</span>ПРЫЖОК
+      <button class="act-btn" id="btn-jump" ontouchstart="triggerJump(event)" onmousedown="triggerJump(event)">
+        <span>⬆️</span><b id="lbl-jump">ПРЫЖОК</b>
       </button>
     </div>
   </div>
@@ -627,14 +692,12 @@
 
   <script>
     // =========================================================
-    // 1. ЗВУКОВОЙ ДВИЖОК (Web Audio API без внешних файлов)
+    // 1. ЗВУКОВОЙ ДВИЖОК (Web Audio API)
     // =========================================================
     const AudioSys = {
       ctx: null,
       init() {
-        if (!this.ctx) {
-          this.ctx = new (window.AudioContext || window.webkitAudioContext)();
-        }
+        if (!this.ctx) this.ctx = new (window.AudioContext || window.webkitAudioContext)();
         if (this.ctx.state === 'suspended') this.ctx.resume();
       },
       playTone(freq, type, duration, vol = 0.15) {
@@ -650,10 +713,14 @@
         osc.start();
         osc.stop(this.ctx.currentTime + duration);
       },
-      step() { this.playTone(95 + Math.random() * 25, 'triangle', 0.07, 0.06); },
-      catchSound() {
-        this.playTone(220, 'sawtooth', 0.15, 0.25);
-        setTimeout(() => this.playTone(440, 'square', 0.25, 0.22), 80);
+      step() { this.playTone(90 + Math.random() * 25, 'triangle', 0.07, 0.06); },
+      door() { this.playTone(180, 'sine', 0.18, 0.16); setTimeout(() => this.playTone(240, 'sine', 0.15, 0.12), 70); },
+      elevator() { this.playTone(140, 'sawtooth', 0.5, 0.12); },
+      pickup() { this.playTone(520, 'sine', 0.12, 0.18); setTimeout(() => this.playTone(780, 'sine', 0.2, 0.18), 90); },
+      caughtHorror() {
+        this.playTone(110, 'sawtooth', 0.6, 0.35);
+        this.playTone(116, 'sawtooth', 0.6, 0.35);
+        setTimeout(() => this.playTone(75, 'square', 0.7, 0.3), 150);
       },
       siren() {
         this.playTone(320, 'sawtooth', 0.4, 0.2);
@@ -662,9 +729,6 @@
       heartbeat() { this.playTone(62, 'sine', 0.14, 0.22); }
     };
 
-    // =========================================================
-    // 2. ПОЛНОЭКРАННЫЙ ГОРИЗОНТАЛЬНЫЙ РЕЖИМ ДЛЯ ТЕЛЕФОНОВ
-    // =========================================================
     async function enterFullscreenLandscape() {
       AudioSys.init();
       try {
@@ -678,32 +742,33 @@
     }
 
     function showToast(text, color = '#38bdf8') {
+      if (localPlayer.caught) return; // В режиме призрака не засоряем экран текстом
       const box = document.getElementById('toast-box');
       const el = document.createElement('div');
       el.className = 'toast-msg';
       el.style.borderLeftColor = color;
       el.textContent = text;
       box.appendChild(el);
-      setTimeout(() => el.remove(), 3500);
+      setTimeout(() => el.remove(), 3200);
     }
 
     // =========================================================
-    // 3. P2P МУЛЬТИПЛЕЕР (PeerJS — работает на GitHub Pages без сервера)
+    // 2. P2P МУЛЬТИПЛЕЕР (PeerJS)
     // =========================================================
-    const PEER_PREFIX = 'shadowseek3d-v2-';
+    const PEER_PREFIX = 'shadowseek3d-mega-v3-';
     let peer = null;
     let isHost = false;
     let roomCode = '';
     let myId = 'local_' + Math.random().toString(36).slice(2, 8);
-    let connections = {}; // для хоста: peerId -> DataConnection
-    let hostConn = null;  // для клиента: DataConnection к хосту
+    let connections = {};
+    let hostConn = null;
 
-    let lobbyPlayers = []; // [{ id, name, isBot }]
+    let lobbyPlayers = [];
     let matchConfig = {
-      map: 'mansion',
-      hideTime: 20,
-      huntTime: 150,
-      botCount: 5
+      map: 'school',
+      hideTime: 25,
+      huntTime: 180,
+      botCount: 6
     };
 
     function getPlayerName() {
@@ -740,7 +805,6 @@
       };
 
       document.getElementById('net-status').textContent = 'Создание комнаты...';
-
       peer = new Peer(PEER_PREFIX + roomCode);
       peer.on('open', (id) => {
         myId = id;
@@ -749,34 +813,28 @@
       });
 
       peer.on('connection', (conn) => {
-        conn.on('open', () => {
-          connections[conn.peer] = conn;
-        });
+        conn.on('open', () => { connections[conn.peer] = conn; });
         conn.on('data', (msg) => handleNetworkMessage(conn.peer, msg));
         conn.on('close', () => {
           delete connections[conn.peer];
           lobbyPlayers = lobbyPlayers.filter(p => p.id !== conn.peer);
+          if (remoteEntities[conn.peer]?.mesh) scene.remove(remoteEntities[conn.peer].mesh);
           delete remoteEntities[conn.peer];
           broadcast({ type: 'lobby_sync', players: lobbyPlayers, config: matchConfig });
           renderLobby();
         });
       });
 
-      peer.on('error', (err) => {
-        // Если код занят или нет интернета — всё равно открываем лобби для игры с ботами
+      peer.on('error', () => {
         lobbyPlayers = [{ id: myId, name: getPlayerName(), isBot: false }];
         openLobbyUI();
-        showToast('Локальный режим (проверьте интернет для P2P)', '#f59e0b');
       });
     }
 
     function joinRoom() {
       AudioSys.init();
       const code = document.getElementById('join-code-input').value.trim().toUpperCase();
-      if (code.length < 4) {
-        showToast('Введите 4-значный код комнаты!', '#f43f5e');
-        return;
-      }
+      if (code.length < 4) return;
       cleanupPeer();
       isHost = false;
       roomCode = code;
@@ -791,13 +849,7 @@
           openLobbyUI();
         });
         hostConn.on('data', (msg) => handleNetworkMessage('host', msg));
-        hostConn.on('close', () => {
-          showToast('Хост закрыл комнату', '#f43f5e');
-          exitToMenu();
-        });
-        hostConn.on('error', () => {
-          showToast('Не удалось подключиться к комнате', '#f43f5e');
-        });
+        hostConn.on('close', () => exitToMenu());
       });
       peer.on('error', () => {
         document.getElementById('net-status').textContent = 'Комната не найдена. Проверьте код.';
@@ -835,7 +887,6 @@
       }
       else if (msg.type === 'player_state') {
         if (isHost) {
-          // Хост обновляет у себя и ретранслирует остальным
           updateRemoteEntity(senderId, msg.state);
           broadcast({ type: 'remote_state', id: senderId, state: msg.state });
         } else {
@@ -848,12 +899,21 @@
       else if (msg.type === 'bots_sync' && !isHost) {
         msg.bots.forEach(b => updateRemoteEntity(b.id, b));
       }
+      else if (msg.type === 'door_toggle') {
+        toggleDoorState(msg.doorId, msg.isOpen, false);
+        if (isHost) broadcast(msg);
+      }
+      else if (msg.type === 'elevator_trigger') {
+        activateElevator(msg.elevId, false);
+        if (isHost) broadcast(msg);
+      }
+      else if (msg.type === 'pickup_taken') {
+        hidePickupLocal(msg.pickupId);
+        if (isHost) broadcast(msg);
+      }
       else if (msg.type === 'catch_event') {
-        if (isHost) {
-          applyCatch(msg.targetId, msg.catcherId);
-        } else {
-          applyCatchLocal(msg.targetId, msg.catcherId);
-        }
+        if (isHost) applyCatch(msg.targetId, msg.catcherId);
+        else applyCatchLocal(msg.targetId, msg.catcherId);
       }
       else if (msg.type === 'round_end' && !isHost) {
         finishRound(msg.title, msg.subtitle);
@@ -876,19 +936,22 @@
       lobbyPlayers.forEach((p, idx) => {
         const div = document.createElement('div');
         div.className = 'player-item';
-        const isMe = p.id === myId;
         div.innerHTML = `
           <span><b>${p.name}</b></span>
           <span class="row">
             ${idx === 0 ? '<span class="badge badge-host">Хост</span>' : ''}
-            ${isMe ? '<span class="badge badge-you">Вы</span>' : ''}
+            ${p.id === myId ? '<span class="badge badge-you">Вы</span>' : ''}
           </span>
         `;
         list.appendChild(div);
       });
       document.getElementById('lobby-count').textContent = lobbyPlayers.length;
 
-      const mapNames = { mansion: 'Заброшенный особняк', cyber: 'Неоновый кибер-склад', maze: 'Садовый лабиринт' };
+      const mapNames = {
+        school: '🏫 Большая Школа (2 этажа + Подвал)',
+        mall: '🏢 Мега-Молл и Бункер (Лифты)',
+        factory: '🏭 Цветной Завод и Тоннели'
+      };
       document.getElementById('lobby-settings-summary').innerHTML = `
         🗺 Карта: <b>${mapNames[matchConfig.map]}</b><br>
         ⏱ Фора на прятки: <b>${matchConfig.hideTime} сек</b><br>
@@ -906,11 +969,10 @@
       cleanupPeer();
       document.getElementById('lobby-screen').classList.add('hidden');
       document.getElementById('menu-screen').classList.remove('hidden');
-      document.getElementById('net-status').textContent = 'Готов к P2P-игре без серверов';
     }
 
     // =========================================================
-    // 4. THREE.JS 3D-ДВИЖОК, КАРТЫ И ПРОЦЕДУРНЫЕ ТЕКСТУРЫ
+    // 3. THREE.JS 3D-ДВИЖОК, ОГРОМНЫЕ МНОГОУРОВНЕВЫЕ КАРТЫ И ИНТЕРАКТИВ
     // =========================================================
     const canvas = document.getElementById('game-canvas');
     const renderer = new THREE.WebGLRenderer({ canvas, antialias: window.devicePixelRatio <= 1.5, powerPreference: 'high-performance' });
@@ -918,8 +980,7 @@
     renderer.setSize(window.innerWidth, window.innerHeight);
 
     const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 160);
-    // КРИТИЧНО: YXZ предотвращает завал горизонта боком!
+    const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 180);
     camera.rotation.order = 'YXZ';
 
     window.addEventListener('resize', () => {
@@ -928,8 +989,7 @@
       renderer.setSize(window.innerWidth, window.innerHeight);
     });
 
-    // Генератор процедурных текстур для реализма без загрузки картинок
-    function makeCheckerTexture(c1, c2, repeat = 12) {
+    function makePatternTexture(c1, c2, repeatX = 16, repeatY = 16) {
       const c = document.createElement('canvas');
       c.width = 128; c.height = 128;
       const ctx = c.getContext('2d');
@@ -939,197 +999,432 @@
       ctx.fillRect(64, 64, 64, 64);
       const tex = new THREE.CanvasTexture(c);
       tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
-      tex.repeat.set(repeat, repeat);
+      tex.repeat.set(repeatX, repeatY);
       return tex;
     }
 
-    function makeBrickTexture(baseColor, lineColor) {
+    function makeWallTexture(baseColor, stripeColor) {
       const c = document.createElement('canvas');
       c.width = 128; c.height = 128;
       const ctx = c.getContext('2d');
       ctx.fillStyle = baseColor; ctx.fillRect(0, 0, 128, 128);
-      ctx.strokeStyle = lineColor; ctx.lineWidth = 3;
-      for (let y = 0; y < 128; y += 32) {
-        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(128, y); ctx.stroke();
-        const offset = (y / 32) % 2 === 0 ? 0 : 32;
-        for (let x = offset; x < 128; x += 64) {
-          ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y + 32); ctx.stroke();
-        }
-      }
+      ctx.fillStyle = stripeColor;
+      ctx.fillRect(0, 88, 128, 40);
+      ctx.strokeStyle = 'rgba(0,0,0,0.22)';
+      ctx.lineWidth = 3;
+      ctx.strokeRect(2, 2, 124, 124);
       const tex = new THREE.CanvasTexture(c);
       tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
-      tex.repeat.set(6, 2);
+      tex.repeat.set(4, 1);
       return tex;
     }
 
-    let colliders = []; // { minX, maxX, minY, maxY, minZ, maxZ }
+    let colliders = [];    // { minX, maxX, minY, maxY, minZ, maxZ, isFloor, dynamicRef }
+    let doors = [];        // { id, pivot, isOpen, targetAngle, collider, x, y, z }
+    let elevators = [];    // { id, mesh, platformCollider, levels, currentLevelIdx, targetY, currentY, x, z, w, d }
+    let pickups = [];      // { id, type, mesh, x, y, z, active, respawnTimer }
+    let ramps = [];        // { minX, maxX, minZ, maxZ, yStart, yEnd, axis, dir }
     let mapGroup = new THREE.Group();
     scene.add(mapGroup);
     let seekerDomeMesh = null;
 
-    function addBox(x, y, z, w, h, d, material, solid = true) {
-      const geo = new THREE.BoxGeometry(w, h, d);
-      const mesh = new THREE.Mesh(geo, material);
+    function addBox(x, y, z, w, h, d, material, solid = true, isFloor = false) {
+      const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), material);
       mesh.position.set(x, y, z);
       mapGroup.add(mesh);
+      let col = null;
       if (solid) {
-        colliders.push({
+        col = {
           minX: x - w / 2, maxX: x + w / 2,
           minY: y - h / 2, maxY: y + h / 2,
-          minZ: z - d / 2, maxZ: z + d / 2
-        });
+          minZ: z - d / 2, maxZ: z + d / 2,
+          isFloor
+        };
+        colliders.push(col);
       }
-      return mesh;
+      return { mesh, col };
     }
 
-    function buildMap(mapType) {
+    // Создаёт интерактивную дверь с плавным поворотом
+    function addInteractiveDoor(x, y, z, width, height, rotY, colorHex = 0xd97706) {
+      const id = 'door_' + doors.length;
+      const pivot = new THREE.Group();
+      pivot.position.set(x - Math.cos(rotY) * (width / 2), y, z + Math.sin(rotY) * (width / 2));
+      pivot.rotation.y = rotY;
+
+      const doorMat = new THREE.MeshLambertMaterial({ color: colorHex });
+      const knobMat = new THREE.MeshBasicMaterial({ color: 0xfef08a });
+
+      const panel = new THREE.Mesh(new THREE.BoxGeometry(width, height, 0.22), doorMat);
+      panel.position.set(width / 2, height / 2, 0);
+      pivot.add(panel);
+
+      const knob = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.18, 0.34), knobMat);
+      knob.position.set(width - 0.35, 1.05, 0);
+      pivot.add(knob);
+
+      mapGroup.add(pivot);
+
+      const col = {
+        minX: x - (Math.abs(Math.cos(rotY)) * width + 0.3) / 2,
+        maxX: x + (Math.abs(Math.cos(rotY)) * width + 0.3) / 2,
+        minY: y,
+        maxY: y + height,
+        minZ: z - (Math.abs(Math.sin(rotY)) * width + 0.3) / 2,
+        maxZ: z + (Math.abs(Math.sin(rotY)) * width + 0.3) / 2,
+        isFloor: false,
+        disabled: false
+      };
+      colliders.push(col);
+
+      doors.push({
+        id, pivot, baseRotY: rotY, isOpen: false, targetAngle: 0, currentAngle: 0,
+        collider: col, x, y, z
+      });
+    }
+
+    // Создаёт рабочий лифт, курсирующий между этажами (например, Подвал -> 1 этаж -> 2 этаж)
+    function addWorkingElevator(x, z, w, d, levels, colorHex = 0x0284c7) {
+      const id = 'elev_' + elevators.length;
+      const startY = levels[0];
+      const group = new THREE.Group();
+      group.position.set(x, startY, z);
+
+      const floorMat = new THREE.MeshLambertMaterial({ color: colorHex });
+      const railMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
+
+      const platform = new THREE.Mesh(new THREE.BoxGeometry(w, 0.4, d), floorMat);
+      platform.position.y = -0.2;
+      group.add(platform);
+
+      // Угловые стойки кабины лифта
+      [[-w/2+0.15, -d/2+0.15], [w/2-0.15, -d/2+0.15], [-w/2+0.15, d/2-0.15], [w/2-0.15, d/2-0.15]].forEach(([px, pz]) => {
+        const post = new THREE.Mesh(new THREE.BoxGeometry(0.16, 2.6, 0.16), railMat);
+        post.position.set(px, 1.3, pz);
+        group.add(post);
+      });
+
+      mapGroup.add(group);
+
+      const col = {
+        minX: x - w / 2, maxX: x + w / 2,
+        minY: startY - 0.5, maxY: startY,
+        minZ: z - d / 2, maxZ: z + d / 2,
+        isFloor: true
+      };
+      colliders.push(col);
+
+      elevators.push({
+        id, mesh: group, collider: col, levels,
+        currentLevelIdx: 0, targetY: startY, currentY: startY,
+        x, z, w, d
+      });
+    }
+
+    // Создаёт наклонную лестницу / пандус между этажами
+    function addStairRamp(x, z, w, len, yBottom, yTop, axis = 'z', dir = 1, mat) {
+      const steps = 12;
+      for (let i = 0; i < steps; i++) {
+        const t = (i + 0.5) / steps;
+        const sy = yBottom + (yTop - yBottom) * t;
+        const sx = axis === 'x' ? x + (t - 0.5) * len * dir : x;
+        const sz = axis === 'z' ? z + (t - 0.5) * len * dir : z;
+        const sw = axis === 'x' ? len / steps + 0.2 : w;
+        const sd = axis === 'z' ? len / steps + 0.2 : w;
+        addBox(sx, sy - 0.2, sz, sw, 0.4, sd, mat, true, true);
+      }
+    }
+
+    // Создаёт подбираемый предмет на карте
+    function addPickup(x, y, z, type) {
+      const id = 'pick_' + pickups.length;
+      const colors = { speed: 0xfacc15, invis: 0xc084fc, radar: 0x38bdf8 };
+      const geo = new THREE.OctahedronGeometry(0.45, 0);
+      const mat = new THREE.MeshBasicMaterial({ color: colors[type] || 0x38bdf8 });
+      const mesh = new THREE.Mesh(geo, mat);
+      mesh.position.set(x, y + 0.85, z);
+      mapGroup.add(mesh);
+
+      pickups.push({ id, type, mesh, x, y, z, active: true, respawnTimer: 0 });
+    }
+
+    function buildMegaMap(mapType) {
       while (mapGroup.children.length > 0) mapGroup.remove(mapGroup.children[0]);
       colliders = [];
+      doors = [];
+      elevators = [];
+      pickups = [];
 
-      // Освещение
-      const hemi = new THREE.HemisphereLight(0xdbeafe, 0x1e293b, 0.75);
+      const hemi = new THREE.HemisphereLight(0xf8fafc, 0x334155, 0.9);
       mapGroup.add(hemi);
-      const dir = new THREE.DirectionalLight(0xffffff, 0.7);
-      dir.position.set(25, 45, 20);
+      const dir = new THREE.DirectionalLight(0xffffff, 0.8);
+      dir.position.set(35, 65, 30);
       mapGroup.add(dir);
 
-      const arenaSize = 56;
-      const half = arenaSize / 2;
+      const SIZE = 88; // Огромная карта 88x88 метров!
+      const HALF = SIZE / 2;
+      const BASEMENT_Y = -5.0;
+      const SECOND_Y = 5.0;
 
-      if (mapType === 'cyber') {
-        scene.background = new THREE.Color(0x060913);
-        scene.fog = new THREE.FogExp2(0x060913, 0.018);
+      if (mapType === 'school') {
+        // ==========================================
+        // КАРТА 1: ОГРОМНАЯ ШКОЛА (Подвал + 1 этаж + 2 этаж)
+        // ==========================================
+        scene.background = new THREE.Color(0x1e293b);
+        scene.fog = new THREE.FogExp2(0x1e293b, 0.011);
 
-        const floorMat = new THREE.MeshLambertMaterial({ map: makeCheckerTexture('#0f172a', '#1e293b', 16) });
-        addBox(0, -0.5, 0, arenaSize, 1, arenaSize, floorMat, true);
+        const hallFloor = new THREE.MeshLambertMaterial({ map: makePatternTexture('#e2e8f0', '#cbd5e1', 24, 24) });
+        const classBlue = new THREE.MeshLambertMaterial({ map: makeWallTexture('#3b82f6', '#1d4ed8') });
+        const classGreen = new THREE.MeshLambertMaterial({ map: makeWallTexture('#10b981', '#047857') });
+        const classOrange = new THREE.MeshLambertMaterial({ map: makeWallTexture('#f97316', '#c2410c') });
+        const gymFloor = new THREE.MeshLambertMaterial({ map: makePatternTexture('#f59e0b', '#d97706', 14, 14) });
+        const basementWall = new THREE.MeshLambertMaterial({ map: makeWallTexture('#475569', '#1e293b') });
+        const deskMat = new THREE.MeshLambertMaterial({ color: 0xb45309 });
+        const lockerMat = new THREE.MeshLambertMaterial({ color: 0x0284c7 });
 
-        const wallMat = new THREE.MeshLambertMaterial({ map: makeBrickTexture('#1e1b4b', '#38bdf8') });
-        const neonMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
-        const pinkMat = new THREE.MeshBasicMaterial({ color: 0xf43f5e });
+        // 1 ЭТАЖ (Y = 0) с проёмами для лестниц и лифта
+        addBox(0, -0.25, 0, SIZE, 0.5, SIZE, hallFloor, true, true);
 
-        // Периметр
-        addBox(0, 3, -half, arenaSize, 6, 1, wallMat);
-        addBox(0, 3, half, arenaSize, 6, 1, wallMat);
-        addBox(-half, 3, 0, 1, 6, arenaSize, wallMat);
-        addBox(half, 3, 0, 1, 6, arenaSize, wallMat);
+        // Внешние стены школы (высота от подвала до крыши 2 этажа)
+        addBox(0, 2.5, -HALF, SIZE, 16, 1.2, classBlue);
+        addBox(0, 2.5, HALF, SIZE, 16, 1.2, classBlue);
+        addBox(-HALF, 2.5, 0, 1.2, 16, SIZE, classBlue);
+        addBox(HALF, 2.5, 0, 1.2, 16, SIZE, classBlue);
 
-        // Контейнеры и укрытия (под некоторыми можно пролезть в приседе!)
-        const boxMat = new THREE.MeshLambertMaterial({ color: 0x334155 });
-        const positions = [
-          [-12, 1.5, -12, 5, 3, 3], [12, 1.5, -12, 3, 3, 5],
-          [-12, 1.5, 12, 3, 3, 5], [12, 1.5, 12, 5, 3, 3],
-          [-18, 2, 0, 3, 4, 8], [18, 2, 0, 3, 4, 8],
-          [0, 2, -18, 8, 4, 3], [0, 2, 18, 8, 4, 3],
-          [-7, 1, 0, 2.5, 2, 2.5], [7, 1, 0, 2.5, 2, 2.5]
-        ];
-        positions.forEach(([x, y, z, w, h, d], idx) => {
-          addBox(x, y, z, w, h, d, boxMat);
-          addBox(x, h + 0.08, z, w * 0.9, 0.12, d * 0.9, idx % 2 === 0 ? neonMat : pinkMat, false);
+        // ШКОЛЬНЫЕ КЛАССЫ НА 1 ЭТАЖЕ (с интерактивными дверьми!)
+        // Кабинет математики (Синий, северо-запад)
+        addBox(-26, 2.2, -16, 28, 4.4, 0.8, classBlue);
+        addBox(-12, 2.2, -31, 0.8, 4.4, 22, classBlue);
+        addInteractiveDoor(-12, 0, -18.2, 2.6, 3.6, Math.PI / 2, 0xfacc15);
+
+        // Кабинет биологии (Зелёный, северо-восток)
+        addBox(26, 2.2, -16, 28, 4.4, 0.8, classGreen);
+        addBox(12, 2.2, -31, 0.8, 4.4, 22, classGreen);
+        addInteractiveDoor(12, 0, -18.2, 2.6, 3.6, Math.PI / 2, 0x34d399);
+
+        // Кабинет химии и столовая (Оранжевый, юго-запад)
+        addBox(-26, 2.2, 16, 28, 4.4, 0.8, classOrange);
+        addBox(-12, 2.2, 31, 0.8, 4.4, 22, classOrange);
+        addInteractiveDoor(-12, 0, 18.2, 2.6, 3.6, Math.PI / 2, 0xfb923c);
+
+        // ШКОЛЬНЫЙ СПОРТЗАЛ (Юго-восток)
+        addBox(26, -0.2, 29, 28, 0.52, 26, gymFloor, true, true);
+        addBox(26, 2.2, 16, 24, 4.4, 0.8, classOrange);
+        addInteractiveDoor(13, 0, 16, 2.8, 3.6, 0, 0xf43f5e);
+
+        // Парты в классах (можно прятаться в приседе!)
+        [[-30, -28], [-22, -28], [-30, -22], [-22, -22], [22, -28], [30, -28], [22, -22], [30, -22]].forEach(([px, pz]) => {
+          addBox(px, 1.2, pz, 3.4, 0.18, 1.8, deskMat);
+          addBox(px - 1.5, 0.6, pz, 0.2, 1.2, 1.6, deskMat);
+          addBox(px + 1.5, 0.6, pz, 0.2, 1.2, 1.6, deskMat);
         });
 
-        // Столы-укрытия (высота проёма 1.15м — в приседе можно залезть под них)
-        [[-8, -7], [8, -7], [-8, 7], [8, 7]].forEach(([tx, tz]) => {
-          addBox(tx, 1.25, tz, 3.6, 0.2, 2.4, boxMat);
-          addBox(tx - 1.6, 0.6, tz - 1.0, 0.2, 1.2, 0.2, neonMat);
-          addBox(tx + 1.6, 0.6, tz - 1.0, 0.2, 1.2, 0.2, neonMat);
-          addBox(tx - 1.6, 0.6, tz + 1.0, 0.2, 1.2, 0.2, neonMat);
-          addBox(tx + 1.6, 0.6, tz + 1.0, 0.2, 1.2, 0.2, neonMat);
+        // Школьные шкафчики вдоль главного коридора
+        [[-8, -8], [-8, 8], [8, -8], [8, 8]].forEach(([lx, lz]) => {
+          addBox(lx, 1.4, lz, 1.2, 2.8, 4.5, lockerMat);
         });
 
-      } else if (mapType === 'maze') {
-        scene.background = new THREE.Color(0x0c1914);
-        scene.fog = new THREE.FogExp2(0x0c1914, 0.017);
+        // 2 ЭТАЖ ШКОЛЫ (Y = 5.0) — галерея вокруг центрального атриума
+        addBox(0, SECOND_Y - 0.2, -30, SIZE, 0.4, 26, hallFloor, true, true);
+        addBox(0, SECOND_Y - 0.2, 30, SIZE, 0.4, 26, hallFloor, true, true);
+        addBox(-30, SECOND_Y - 0.2, 0, 26, 0.4, 34, hallFloor, true, true);
+        addBox(30, SECOND_Y - 0.2, 0, 26, 0.4, 34, hallFloor, true, true);
 
-        const grassMat = new THREE.MeshLambertMaterial({ map: makeCheckerTexture('#14532d', '#166534', 18) });
-        addBox(0, -0.5, 0, arenaSize, 1, arenaSize, grassMat);
+        // Перила на 2 этаже
+        const railMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
+        addBox(0, SECOND_Y + 0.6, -17.2, 34, 1.2, 0.2, railMat);
+        addBox(0, SECOND_Y + 0.6, 17.2, 34, 1.2, 0.2, railMat);
+        addBox(-17.2, SECOND_Y + 0.6, 0, 0.2, 1.2, 34, railMat);
+        addBox(17.2, SECOND_Y + 0.6, 0, 0.2, 1.2, 34, railMat);
 
-        const hedgeMat = new THREE.MeshLambertMaterial({ map: makeBrickTexture('#15803d', '#052e16') });
-        const stoneMat = new THREE.MeshLambertMaterial({ color: 0x64748b });
+        // Лестницы на 2 этаж
+        addStairRamp(-22, 0, 4.2, 14, 0, SECOND_Y, 'z', -1, gymFloor);
+        addStairRamp(22, 0, 4.2, 14, 0, SECOND_Y, 'z', 1, gymFloor);
 
-        addBox(0, 3, -half, arenaSize, 6, 1, stoneMat);
-        addBox(0, 3, half, arenaSize, 6, 1, stoneMat);
-        addBox(-half, 3, 0, 1, 6, arenaSize, stoneMat);
-        addBox(half, 3, 0, 1, 6, arenaSize, stoneMat);
+        // ПОДВАЛ ШКОЛЫ (Y = -5.0)
+        addBox(0, BASEMENT_Y - 0.25, 0, SIZE, 0.5, SIZE, basementWall, true, true);
+        addBox(-15, BASEMENT_Y + 2.2, -15, 18, 4.4, 1, basementWall);
+        addBox(15, BASEMENT_Y + 2.2, 15, 18, 4.4, 1, basementWall);
+        addInteractiveDoor(-5, BASEMENT_Y, -15, 2.6, 3.6, 0, 0xef4444);
 
-        // Кольца лабиринта с проходами
-        const walls = [
-          [0, 1.6, -9, 12, 3.2, 1.2], [0, 1.6, 9, 12, 3.2, 1.2],
-          [-9, 1.6, 0, 1.2, 3.2, 12], [9, 1.6, 0, 1.2, 3.2, 12],
-          [-16, 1.6, -12, 1.2, 3.2, 14], [16, 1.6, 12, 1.2, 3.2, 14],
-          [-12, 1.6, 17, 14, 3.2, 1.2], [12, 1.6, -17, 14, 3.2, 1.2],
-          [-21, 1.4, 5, 6, 2.8, 1.2], [21, 1.4, -5, 6, 2.8, 1.2]
-        ];
-        walls.forEach(([x, y, z, w, h, d]) => addBox(x, y, z, w, h, d, hedgeMat));
+        // РАБОЧИЕ ЛИФТЫ (Подвал -5 <-> 1 этаж 0 <-> 2 этаж +5)
+        addWorkingElevator(-14, 0, 4.2, 4.2, [BASEMENT_Y, 0, SECOND_Y], 0x0284c7);
+        addWorkingElevator(14, 0, 4.2, 4.2, [BASEMENT_Y, 0, SECOND_Y], 0x8b5cf6);
+
+        // Полезные предметы по всей школе
+        addPickup(-35, 0, -35, 'speed');
+        addPickup(35, 0, 35, 'invis');
+        addPickup(0, SECOND_Y, -35, 'radar');
+        addPickup(0, SECOND_Y, 35, 'speed');
+        addPickup(0, BASEMENT_Y, 0, 'invis');
+
+      } else if (mapType === 'mall') {
+        // ==========================================
+        // КАРТА 2: МЕГА-МОЛЛ И ПОДЗЕМНЫЙ БУНКЕР
+        // ==========================================
+        scene.background = new THREE.Color(0x0f172a);
+        scene.fog = new THREE.FogExp2(0x0f172a, 0.011);
+
+        const tileFloor = new THREE.MeshLambertMaterial({ map: makePatternTexture('#f1f5f9', '#94a3b8', 24, 24) });
+        const pinkShop = new THREE.MeshLambertMaterial({ map: makeWallTexture('#ec4899', '#be185d') });
+        const cyanShop = new THREE.MeshLambertMaterial({ map: makeWallTexture('#06b6d4', '#0e7490') });
+        const purpleShop = new THREE.MeshLambertMaterial({ map: makeWallTexture('#8b5cf6', '#5b21b6') });
+
+        addBox(0, -0.25, 0, SIZE, 0.5, SIZE, tileFloor, true, true);
+        addBox(0, 2.5, -HALF, SIZE, 16, 1.2, cyanShop);
+        addBox(0, 2.5, HALF, SIZE, 16, 1.2, cyanShop);
+        addBox(-HALF, 2.5, 0, 1.2, 16, SIZE, purpleShop);
+        addBox(HALF, 2.5, 0, 1.2, 16, SIZE, purpleShop);
+
+        // Яркие бутики с дверьми
+        [[-26, -26, pinkShop], [26, -26, cyanShop], [-26, 26, purpleShop], [26, 26, pinkShop]].forEach(([bx, bz, mat]) => {
+          addBox(bx, 2.2, bz > 0 ? bz - 10 : bz + 10, 22, 4.4, 0.8, mat);
+          addBox(bx > 0 ? bx - 11 : bx + 11, 2.2, bz, 0.8, 4.4, 20, mat);
+          addInteractiveDoor(bx > 0 ? bx - 11 : bx + 11, 0, bz > 0 ? bz - 6 : bz + 6, 2.8, 3.6, Math.PI / 2, 0xfacc15);
+        });
+
+        // 2 этаж ТЦ
+        addBox(0, SECOND_Y - 0.2, -32, SIZE, 0.4, 22, tileFloor, true, true);
+        addBox(0, SECOND_Y - 0.2, 32, SIZE, 0.4, 22, tileFloor, true, true);
+        addStairRamp(-28, 0, 4.4, 16, 0, SECOND_Y, 'z', -1, pinkShop);
+        addStairRamp(28, 0, 4.4, 16, 0, SECOND_Y, 'z', 1, cyanShop);
+
+        // Подземный бункер
+        addBox(0, BASEMENT_Y - 0.25, 0, SIZE, 0.5, SIZE, purpleShop, true, true);
+        addWorkingElevator(-12, 0, 4.5, 4.5, [BASEMENT_Y, 0, SECOND_Y], 0xec4899);
+        addWorkingElevator(12, 0, 4.5, 4.5, [BASEMENT_Y, 0, SECOND_Y], 0x06b6d4);
+
+        addPickup(-32, 0, -32, 'invis');
+        addPickup(32, 0, 32, 'speed');
+        addPickup(0, SECOND_Y, 32, 'radar');
+        addPickup(0, BASEMENT_Y, -20, 'speed');
 
       } else {
-        // Заброшенный особняк (по умолчанию)
-        scene.background = new THREE.Color(0x11131a);
-        scene.fog = new THREE.FogExp2(0x11131a, 0.016);
+        // ==========================================
+        // КАРТА 3: ЦВЕТНОЙ ЗАВОД И ТОННЕЛИ
+        // ==========================================
+        scene.background = new THREE.Color(0x090d16);
+        scene.fog = new THREE.FogExp2(0x090d16, 0.012);
 
-        const woodFloor = new THREE.MeshLambertMaterial({ map: makeCheckerTexture('#3f2e21', '#2c1e14', 16) });
-        addBox(0, -0.5, 0, arenaSize, 1, arenaSize, woodFloor);
+        const concrete = new THREE.MeshLambertMaterial({ map: makePatternTexture('#334155', '#1e293b', 22, 22) });
+        const redBox = new THREE.MeshLambertMaterial({ color: 0xef4444 });
+        const yellowBox = new THREE.MeshLambertMaterial({ color: 0xeab308 });
+        const blueBox = new THREE.MeshLambertMaterial({ color: 0x3b82f6 });
+        const greenBox = new THREE.MeshLambertMaterial({ color: 0x22c55e });
 
-        const brickWall = new THREE.MeshLambertMaterial({ map: makeBrickTexture('#451a1a', '#27272a') });
-        const woodFurniture = new THREE.MeshLambertMaterial({ color: 0x5c3a21 });
-        const pillarMat = new THREE.MeshLambertMaterial({ color: 0x71717a });
+        addBox(0, -0.25, 0, SIZE, 0.5, SIZE, concrete, true, true);
+        addBox(0, 2.5, -HALF, SIZE, 16, 1.2, blueBox);
+        addBox(0, 2.5, HALF, SIZE, 16, 1.2, blueBox);
+        addBox(-HALF, 2.5, 0, 1.2, 16, SIZE, yellowBox);
+        addBox(HALF, 2.5, 0, 1.2, 16, SIZE, yellowBox);
 
-        addBox(0, 3.5, -half, arenaSize, 7, 1, brickWall);
-        addBox(0, 3.5, half, arenaSize, 7, 1, brickWall);
-        addBox(-half, 3.5, 0, 1, 7, arenaSize, brickWall);
-        addBox(half, 3.5, 0, 1, 7, arenaSize, brickWall);
+        const mats = [redBox, yellowBox, blueBox, greenBox];
+        for (let i = 0; i < 16; i++) {
+          const angle = (i / 16) * Math.PI * 2;
+          const r = 18 + (i % 3) * 8;
+          const cx = Math.cos(angle) * r;
+          const cz = Math.sin(angle) * r;
+          addBox(cx, 1.8, cz, 5.5, 3.6, 3.2, mats[i % 4]);
+        }
 
-        // Колонны зала
-        [[-10, -10], [10, -10], [-10, 10], [10, 10], [-20, 0], [20, 0]].forEach(([px, pz]) => {
-          addBox(px, 3.5, pz, 1.8, 7, 1.8, pillarMat);
-        });
+        // Мостики на 2 этаже
+        addBox(0, SECOND_Y - 0.2, 0, 14, 0.4, 68, yellowBox, true, true);
+        addBox(0, SECOND_Y - 0.2, 0, 68, 0.4, 14, blueBox, true, true);
+        addStairRamp(-26, 0, 4.2, 14, 0, SECOND_Y, 'x', 1, greenBox);
+        addStairRamp(26, 0, 4.2, 14, 0, SECOND_Y, 'x', -1, redBox);
 
-        // Перегородки комнат и шкафы
-        addBox(-16, 2, -14, 9, 4, 1, brickWall);
-        addBox(16, 2, -14, 9, 4, 1, brickWall);
-        addBox(-16, 2, 14, 9, 4, 1, brickWall);
-        addBox(16, 2, 14, 9, 4, 1, brickWall);
-        addBox(0, 1.5, -19, 6, 3, 2, woodFurniture);
-        addBox(0, 1.5, 19, 6, 3, 2, woodFurniture);
+        addInteractiveDoor(-10, 0, -22, 3.0, 3.8, 0, 0x22c55e);
+        addInteractiveDoor(10, 0, 22, 3.0, 3.8, 0, 0xef4444);
 
-        // Большие столы, под которыми можно спрятаться в приседе
-        [[-6, 0], [6, 0], [0, -11], [0, 11]].forEach(([tx, tz]) => {
-          addBox(tx, 1.25, tz, 3.8, 0.22, 2.4, woodFurniture);
-          addBox(tx - 1.7, 0.6, tz - 1.0, 0.22, 1.2, 0.22, woodFurniture);
-          addBox(tx + 1.7, 0.6, tz - 1.0, 0.22, 1.2, 0.22, woodFurniture);
-          addBox(tx - 1.7, 0.6, tz + 1.0, 0.22, 1.2, 0.22, woodFurniture);
-          addBox(tx + 1.7, 0.6, tz + 1.0, 0.22, 1.2, 0.22, woodFurniture);
-        });
+        addBox(0, BASEMENT_Y - 0.25, 0, SIZE, 0.5, SIZE, concrete, true, true);
+        addWorkingElevator(0, -16, 4.5, 4.5, [BASEMENT_Y, 0, SECOND_Y], 0xeab308);
+        addWorkingElevator(0, 16, 4.5, 4.5, [BASEMENT_Y, 0, SECOND_Y], 0x22c55e);
+
+        addPickup(-30, 0, 0, 'speed');
+        addPickup(30, 0, 0, 'invis');
+        addPickup(0, SECOND_Y, 28, 'radar');
+        addPickup(0, BASEMENT_Y, 0, 'speed');
       }
 
-      // Прозрачный силовой купол в центре для водящего на время форы
-      const domeGeo = new THREE.SphereGeometry(4.2, 24, 16, 0, Math.PI * 2, 0, Math.PI / 2);
-      const domeMat = new THREE.MeshBasicMaterial({
-        color: 0xf43f5e,
-        transparent: true,
-        opacity: 0.24,
-        wireframe: false,
-        side: THREE.DoubleSide
-      });
+      // Прозрачный силовой купол в центре 1 этажа для водящего
+      const domeGeo = new THREE.SphereGeometry(4.5, 24, 16, 0, Math.PI * 2, 0, Math.PI / 2);
+      const domeMat = new THREE.MeshBasicMaterial({ color: 0xf43f5e, transparent: true, opacity: 0.25, side: THREE.DoubleSide });
       seekerDomeMesh = new THREE.Mesh(domeGeo, domeMat);
-      const wire = new THREE.Mesh(
-        domeGeo,
-        new THREE.MeshBasicMaterial({ color: 0xfda4af, wireframe: true, transparent: true, opacity: 0.35 })
-      );
+      const wire = new THREE.Mesh(domeGeo, new THREE.MeshBasicMaterial({ color: 0xfda4af, wireframe: true, transparent: true, opacity: 0.38 }));
       seekerDomeMesh.add(wire);
       mapGroup.add(seekerDomeMesh);
     }
 
     // =========================================================
-    // 5. ИГРОВОЕ СОСТОЯНИЕ, ПЕРСОНАЖИ И AI-БОТЫ
+    // 4. ИНТЕРАКТИВ: ДВЕРИ, ЛИФТЫ И ПРЕДМЕТЫ
+    // =========================================================
+    function toggleDoorState(doorId, forceOpen = null, sync = true) {
+      const d = doors.find(item => item.id === doorId);
+      if (!d) return;
+      d.isOpen = forceOpen !== null ? forceOpen : !d.isOpen;
+      d.targetAngle = d.isOpen ? Math.PI * 0.52 : 0;
+      d.collider.disabled = d.isOpen;
+      AudioSys.door();
+      if (sync) {
+        if (isHost) broadcast({ type: 'door_toggle', doorId: d.id, isOpen: d.isOpen });
+        else sendToHost({ type: 'door_toggle', doorId: d.id, isOpen: d.isOpen });
+      }
+    }
+
+    function activateElevator(elevId, sync = true) {
+      const el = elevators.find(item => item.id === elevId);
+      if (!el) return;
+      el.currentLevelIdx = (el.currentLevelIdx + 1) % el.levels.length;
+      el.targetY = el.levels[el.currentLevelIdx];
+      AudioSys.elevator();
+      if (sync) {
+        const names = { '-5': 'Подвал', '0': '1-й этаж', '5': '2-й этаж' };
+        showToast(`🛗 Лифт едет на: ${names[String(el.targetY)] || 'следующий этаж'}`, '#38bdf8');
+        if (isHost) broadcast({ type: 'elevator_trigger', elevId: el.id });
+        else sendToHost({ type: 'elevator_trigger', elevId: el.id });
+      }
+    }
+
+    function hidePickupLocal(pickupId) {
+      const p = pickups.find(item => item.id === pickupId);
+      if (p) {
+        p.active = false;
+        p.mesh.visible = false;
+        p.respawnTimer = 25;
+      }
+    }
+
+    function triggerInteract(e) {
+      if (e) e.stopPropagation();
+      if (!gameActive || localPlayer.caught) return;
+
+      // Проверяем ближайшую дверь
+      for (let d of doors) {
+        if (Math.abs(d.y - localPlayer.pos.y) < 3 && Math.hypot(d.x - localPlayer.pos.x, d.z - localPlayer.pos.z) < 4.2) {
+          toggleDoorState(d.id);
+          return;
+        }
+      }
+      // Проверяем ближайший лифт
+      for (let el of elevators) {
+        if (Math.hypot(el.x - localPlayer.pos.x, el.z - localPlayer.pos.z) < 4.5) {
+          activateElevator(el.id);
+          return;
+        }
+      }
+    }
+
+    // =========================================================
+    // 5. ПЕРСОНАЖИ, РЕЖИМ ПРИЗРАКА И AI-БОТЫ
     // =========================================================
     let gameActive = false;
-    let gamePhase = 'idle'; // 'hiding' | 'hunting' | 'ended'
+    let gamePhase = 'idle';
     let phaseTimeLeft = 0;
 
     const localPlayer = {
       id: '',
       name: '',
-      role: 'hider', // 'seeker' | 'hider'
+      role: 'hider',
       caught: false,
       pos: new THREE.Vector3(0, 0, 14),
       velY: 0,
@@ -1140,27 +1435,27 @@
       stamina: 100,
       abilityCd: 0,
       speedBoost: 0,
+      invisTimer: 0,
       flashlightOn: true
     };
 
-    // Фонарик от первого лица
-    const flashlight = new THREE.SpotLight(0xfffbeb, 1.8, 32, Math.PI / 5, 0.45, 1.2);
+    const flashlight = new THREE.SpotLight(0xfffbeb, 2.0, 38, Math.PI / 4.5, 0.45, 1.1);
     camera.add(flashlight);
     camera.add(flashlight.target);
     flashlight.target.position.set(0, 0, -5);
     scene.add(camera);
 
-    let remoteEntities = {}; // id -> { id, name, role, caught, x, y, z, yaw, crouching, mesh, isBot, botDir }
+    let remoteEntities = {};
     const HIDER_SPAWNS = [
-      [-14, -18], [14, -18], [-18, 16], [18, 16],
-      [-22, -6], [22, 6], [0, 22], [0, -22]
+      [-32, -32], [32, -32], [-32, 32], [32, 32],
+      [-36, 0], [36, 0], [0, 36], [0, -36]
     ];
 
     function createCharacterMesh(name, role) {
       const group = new THREE.Group();
       const bodyColor = role === 'seeker' ? 0xe11d48 : 0x38bdf8;
-      const bodyMat = new THREE.MeshLambertMaterial({ color: bodyColor });
-      const headMat = new THREE.MeshLambertMaterial({ color: 0xfde68a });
+      const bodyMat = new THREE.MeshLambertMaterial({ color: bodyColor, transparent: true, opacity: 1 });
+      const headMat = new THREE.MeshLambertMaterial({ color: 0xfde68a, transparent: true, opacity: 1 });
 
       const torso = new THREE.Mesh(new THREE.BoxGeometry(0.75, 1.05, 0.45), bodyMat);
       torso.position.y = 0.85;
@@ -1170,15 +1465,6 @@
       head.position.y = 1.65;
       group.add(head);
 
-      // Глаза, чтобы было видно куда смотрит персонаж
-      const eyeMat = new THREE.MeshBasicMaterial({ color: 0x090b10 });
-      const eyeL = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.08, 0.05), eyeMat);
-      eyeL.position.set(-0.11, 1.68, -0.23);
-      const eyeR = eyeL.clone();
-      eyeR.position.x = 0.11;
-      group.add(eyeL, eyeR);
-
-      // Табличка с ником над головой
       const c = document.createElement('canvas');
       c.width = 256; c.height = 64;
       const ctx = c.getContext('2d');
@@ -1193,14 +1479,13 @@
       sprite.scale.set(1.8, 0.45, 1);
       group.add(sprite);
 
+      group.userData = { torso, head, sprite };
       scene.add(group);
       return group;
     }
 
     function clearAllEntities() {
-      Object.values(remoteEntities).forEach(ent => {
-        if (ent.mesh) scene.remove(ent.mesh);
-      });
+      Object.values(remoteEntities).forEach(ent => { if (ent.mesh) scene.remove(ent.mesh); });
       remoteEntities = {};
     }
 
@@ -1209,57 +1494,43 @@
       let ent = remoteEntities[id];
       if (!ent) {
         ent = {
-          id,
-          name: data.name || 'Игрок',
-          role: data.role || 'hider',
-          caught: !!data.caught,
-          x: data.x || 0,
-          y: data.y || 0,
-          z: data.z || 0,
-          yaw: data.yaw || 0,
-          crouching: !!data.crouching,
+          id, name: data.name || 'Игрок', role: data.role || 'hider', caught: !!data.caught,
+          x: data.x || 0, y: data.y || 0, z: data.z || 0, yaw: data.yaw || 0,
+          crouching: !!data.crouching, invis: !!data.invis,
           mesh: createCharacterMesh(data.name || 'Игрок', data.role || 'hider')
         };
         remoteEntities[id] = ent;
       }
-      ent.x = data.x;
-      ent.y = data.y;
-      ent.z = data.z;
-      ent.yaw = data.yaw;
-      ent.crouching = data.crouching;
-      ent.caught = data.caught;
+      ent.x = data.x; ent.y = data.y; ent.z = data.z;
+      ent.yaw = data.yaw; ent.crouching = data.crouching;
+      ent.caught = data.caught; ent.invis = !!data.invis;
 
       ent.mesh.visible = !ent.caught;
       ent.mesh.position.set(ent.x, ent.y, ent.z);
       ent.mesh.rotation.y = ent.yaw;
       ent.mesh.scale.y = ent.crouching ? 0.62 : 1.0;
+
+      // Эффект зелья невидимости
+      const op = ent.invis ? 0.14 : 1.0;
+      ent.mesh.userData.torso.material.opacity = op;
+      ent.mesh.userData.head.material.opacity = op;
+      ent.mesh.userData.sprite.visible = !ent.invis;
     }
 
-    // Хост запускает матч и рандомно выбирает водящего
     function hostStartMatch() {
       if (!isHost) return;
       AudioSys.init();
 
       const allParticipants = lobbyPlayers.map(p => ({ id: p.id, name: p.name, isBot: false }));
-      const botNames = ['Тень', 'Призрак', 'Ниндзя', 'Фантом', 'Сталкер', 'Хамелеон', 'Шёпот'];
+      const botNames = ['Тень', 'Призрак', 'Ниндзя', 'Фантом', 'Сталкер', 'Хамелеон', 'Шёпот', 'Ворон'];
       for (let i = 0; i < matchConfig.botCount; i++) {
-        allParticipants.push({
-          id: 'bot_' + i,
-          name: botNames[i % botNames.length] + ' [AI]',
-          isBot: true
-        });
+        allParticipants.push({ id: 'bot_' + i, name: botNames[i % botNames.length] + ' [AI]', isBot: true });
       }
 
-      // Честный рандомный выбор водящего
       const seekerIndex = Math.floor(Math.random() * allParticipants.length);
       const seekerId = allParticipants[seekerIndex].id;
 
-      const payload = {
-        config: matchConfig,
-        seekerId,
-        participants: allParticipants
-      };
-
+      const payload = { config: matchConfig, seekerId, participants: allParticipants };
       broadcast({ type: 'start_match', payload });
       startMatchClient(payload);
     }
@@ -1267,13 +1538,18 @@
     function startMatchClient(payload) {
       matchConfig = payload.config;
       clearAllEntities();
-      buildMap(matchConfig.map);
+      buildMegaMap(matchConfig.map);
 
       document.getElementById('menu-screen').classList.add('hidden');
       document.getElementById('lobby-screen').classList.add('hidden');
       document.getElementById('round-end-modal').classList.add('hidden');
+      document.getElementById('caught-splash').classList.add('hidden');
+      document.getElementById('ghost-aura').classList.add('hidden');
       document.getElementById('hud').classList.remove('hidden');
       document.getElementById('touch-controls').classList.remove('hidden');
+      document.getElementById('hud-left-box').classList.remove('hidden');
+      document.getElementById('stamina-container').classList.remove('hidden');
+      document.getElementById('toast-box').innerHTML = '';
 
       localPlayer.id = myId;
       localPlayer.name = getPlayerName();
@@ -1283,10 +1559,14 @@
       localPlayer.stamina = 100;
       localPlayer.abilityCd = 0;
       localPlayer.speedBoost = 0;
+      localPlayer.invisTimer = 0;
       localPlayer.velY = 0;
       localPlayer.pitch = 0;
 
-      // Расставляем игроков
+      // Возвращаем кнопки в обычный режим
+      document.getElementById('lbl-jump').textContent = 'ПРЫЖОК';
+      document.getElementById('lbl-crouch').textContent = 'ПРИСЕД';
+
       let spawnIdx = 0;
       payload.participants.forEach((p) => {
         const isSeeker = p.id === payload.seekerId;
@@ -1297,18 +1577,10 @@
           localPlayer.yaw = Math.atan2(sp[0], sp[1]);
         } else {
           const ent = {
-            id: p.id,
-            name: p.name,
-            role: isSeeker ? 'seeker' : 'hider',
-            caught: false,
-            x: sp[0],
-            y: 0,
-            z: sp[1],
-            yaw: Math.random() * Math.PI * 2,
-            crouching: false,
-            isBot: !!p.isBot,
-            botDir: Math.random() * Math.PI * 2,
-            botTimer: 1 + Math.random() * 2,
+            id: p.id, name: p.name, role: isSeeker ? 'seeker' : 'hider', caught: false,
+            x: sp[0], y: 0, z: sp[1], yaw: Math.random() * Math.PI * 2,
+            crouching: false, invis: false, isBot: !!p.isBot,
+            botDir: Math.random() * Math.PI * 2, botTimer: 1 + Math.random() * 2,
             mesh: createCharacterMesh(p.name, isSeeker ? 'seeker' : 'hider')
           };
           ent.mesh.position.set(ent.x, 0, ent.z);
@@ -1316,7 +1588,6 @@
         }
       });
 
-      // Настройка HUD под роль
       const roleBadge = document.getElementById('hud-role-badge');
       const catchBtn = document.getElementById('btn-touch-catch');
       const abilityLbl = document.getElementById('lbl-ability');
@@ -1332,7 +1603,7 @@
         roleBadge.className = 'role-pill role-hider';
         catchBtn.classList.add('hidden');
         abilityLbl.textContent = 'РЫВОК';
-        showToast('Ты ПРЯЧЕШЬСЯ! Быстро найди укрытие!', '#10b981');
+        showToast('Ты ПРЯЧЕШЬСЯ! Используй двери, лифты и предметы!', '#10b981');
       }
 
       gamePhase = 'hiding';
@@ -1340,6 +1611,30 @@
       gameActive = true;
       if (seekerDomeMesh) seekerDomeMesh.visible = true;
       updatePhaseHUD();
+    }
+
+    function enterGhostMode() {
+      localPlayer.caught = true;
+      AudioSys.caughtHorror();
+
+      // Полноэкранный баннер «ВАС ПОЙМАЛИ!»
+      const splash = document.getElementById('caught-splash');
+      splash.classList.remove('hidden');
+
+      // Очищаем экран от лишнего текста и включаем ауру призрака
+      document.getElementById('toast-box').innerHTML = '';
+      document.getElementById('hud-left-box').classList.add('hidden');
+      document.getElementById('stamina-container').classList.add('hidden');
+      document.getElementById('interact-prompt').classList.add('hidden');
+      document.getElementById('ghost-aura').classList.remove('hidden');
+
+      const roleBadge = document.getElementById('hud-role-badge');
+      roleBadge.textContent = '👻 ПРИЗРАК';
+      roleBadge.className = 'role-pill role-ghost';
+
+      // Переключаем кнопки прыжка/приседа на полёт Вверх/Вниз
+      document.getElementById('lbl-jump').textContent = 'ВВЕРХ';
+      document.getElementById('lbl-crouch').textContent = 'ВНИЗ';
     }
 
     function updatePhaseHUD() {
@@ -1362,22 +1657,30 @@
           domeBanner.classList.add('hidden');
         }
       } else if (gamePhase === 'hunting') {
-        phaseLabel.textContent = 'ИДЁТ ОХОТА!';
+        phaseLabel.textContent = 'ОХОТА!';
         domeBanner.classList.add('hidden');
       }
 
-      // Счётчик выживших прячущихся
-      let aliveHiders = (localPlayer.role === 'hider' && !localPlayer.caught) ? 1 : 0;
-      Object.values(remoteEntities).forEach(e => {
-        if (e.role === 'hider' && !e.caught) aliveHiders++;
-      });
-      document.getElementById('hud-alive-counter').textContent = `Выжило: ${aliveHiders}`;
+      if (!localPlayer.caught) {
+        let aliveHiders = (localPlayer.role === 'hider') ? 1 : 0;
+        Object.values(remoteEntities).forEach(e => {
+          if (e.role === 'hider' && !e.caught) aliveHiders++;
+        });
+        document.getElementById('hud-alive-counter').textContent = `Выжило: ${aliveHiders}`;
 
-      if (gameActive && isHost && aliveHiders === 0) {
-        const title = 'ПОБЕДА ВОДЯЩЕГО!';
-        const sub = 'Все прячущиеся были пойманы!';
-        broadcast({ type: 'round_end', title, subtitle: sub });
-        finishRound(title, sub);
+        const fl = localPlayer.pos.y < -2 ? 'Подвал (-1)' : (localPlayer.pos.y > 3 ? '2-й этаж' : '1-й этаж');
+        document.getElementById('hud-floor-label').textContent = `Этаж: ${fl}`;
+      }
+
+      if (gameActive && isHost) {
+        let alive = (localPlayer.role === 'hider' && !localPlayer.caught) ? 1 : 0;
+        Object.values(remoteEntities).forEach(e => { if (e.role === 'hider' && !e.caught) alive++; });
+        if (alive === 0) {
+          const title = 'ПОБЕДА ВОДЯЩЕГО!';
+          const sub = 'Все прячущиеся были пойманы!';
+          broadcast({ type: 'round_end', title, subtitle: sub });
+          finishRound(title, sub);
+        }
       }
     }
 
@@ -1394,6 +1697,7 @@
       document.getElementById('round-end-modal').classList.add('hidden');
       document.getElementById('hud').classList.add('hidden');
       document.getElementById('touch-controls').classList.add('hidden');
+      document.getElementById('ghost-aura').classList.add('hidden');
       clearAllEntities();
       openLobbyUI();
     }
@@ -1405,6 +1709,7 @@
       clearAllEntities();
       document.getElementById('hud').classList.add('hidden');
       document.getElementById('touch-controls').classList.add('hidden');
+      document.getElementById('ghost-aura').classList.add('hidden');
       document.getElementById('lobby-screen').classList.add('hidden');
       document.getElementById('round-end-modal').classList.add('hidden');
       document.getElementById('menu-screen').classList.remove('hidden');
@@ -1423,11 +1728,26 @@
       if (e.code === 'KeyC' || e.code === 'ControlLeft') toggleCrouch();
       if (e.code === 'KeyQ') triggerAbility();
       if (e.code === 'KeyF') toggleFlashlight();
-      if (e.code === 'KeyE') triggerCatch();
+      if (e.code === 'KeyE') {
+        // Если рядом дверь или лифт — взаимодействуем, иначе если водящий — ловим
+        let interacted = false;
+        for (let d of doors) {
+          if (Math.abs(d.y - localPlayer.pos.y) < 3 && Math.hypot(d.x - localPlayer.pos.x, d.z - localPlayer.pos.z) < 4.2) {
+            toggleDoorState(d.id); interacted = true; break;
+          }
+        }
+        if (!interacted) {
+          for (let el of elevators) {
+            if (Math.hypot(el.x - localPlayer.pos.x, el.z - localPlayer.pos.z) < 4.5) {
+              activateElevator(el.id); interacted = true; break;
+            }
+          }
+        }
+        if (!interacted && localPlayer.role === 'seeker') triggerCatch();
+      }
     });
     window.addEventListener('keyup', (e) => { keys[e.code] = false; });
 
-    // ПК Pointer Lock
     canvas.addEventListener('mousedown', (e) => {
       if (!gameActive) return;
       if (e.button === 0 && localPlayer.role === 'seeker') triggerCatch();
@@ -1442,7 +1762,7 @@
       localPlayer.pitch = Math.max(-1.35, Math.min(1.35, localPlayer.pitch - e.movementY * sens));
     });
 
-    // Мобильный виртуальный джойстик
+    // Мобильный джойстик
     const joyZone = document.getElementById('joystick-zone');
     const joyStick = document.getElementById('joystick-stick');
     let joyTouchId = null;
@@ -1489,10 +1809,10 @@
 
       input.moveX = sx / maxR;
       input.moveZ = sy / maxR;
-      input.sprint = dist > maxR * 0.85; // Авто-спринт при полном отклонении стика
+      input.sprint = dist > maxR * 0.85;
     }
 
-    // Мобильный тач-обзор пальцем справа
+    // Мобильный обзор пальцем
     const lookZone = document.getElementById('look-zone');
     let lookTouchId = null;
     let lastLookX = 0, lastLookY = 0;
@@ -1527,11 +1847,16 @@
       }
     });
 
-    // Действия игрока
     function triggerJump(e) {
       if (e) e.stopPropagation();
-      if (!gameActive || !localPlayer.onGround) return;
-      localPlayer.velY = 6.8;
+      if (!gameActive) return;
+      if (localPlayer.caught) {
+        // В режиме призрака кнопка Прыжок поднимает вверх
+        localPlayer.pos.y = Math.min(14, localPlayer.pos.y + 1.8);
+        return;
+      }
+      if (!localPlayer.onGround) return;
+      localPlayer.velY = 7.4;
       localPlayer.onGround = false;
       localPlayer.crouching = false;
     }
@@ -1539,25 +1864,29 @@
     function toggleCrouch(e) {
       if (e) e.stopPropagation();
       if (!gameActive) return;
+      if (localPlayer.caught) {
+        // В режиме призрака кнопка Присед опускает вниз (даже в подвал!)
+        localPlayer.pos.y = Math.max(-5, localPlayer.pos.y - 1.8);
+        return;
+      }
       localPlayer.crouching = !localPlayer.crouching;
     }
 
     function toggleFlashlight(e) {
       if (e) e.stopPropagation();
       localPlayer.flashlightOn = !localPlayer.flashlightOn;
-      flashlight.intensity = localPlayer.flashlightOn ? 1.8 : 0;
+      flashlight.intensity = localPlayer.flashlightOn ? 2.0 : 0;
     }
 
     function triggerAbility(e) {
       if (e) e.stopPropagation();
-      if (!gameActive || localPlayer.abilityCd > 0) return;
+      if (!gameActive || localPlayer.caught || localPlayer.abilityCd > 0) return;
       localPlayer.abilityCd = 12;
       if (localPlayer.role === 'hider') {
-        localPlayer.speedBoost = 3.5;
+        localPlayer.speedBoost = 4.0;
         localPlayer.stamina = 100;
-        showToast('⚡ Адреналиновый рывок на 3.5 сек!', '#38bdf8');
+        showToast('⚡ Адреналиновый рывок на 4 сек!', '#38bdf8');
       } else {
-        // Радар водящего: подсвечивает ближайшего выжившего лучом/направлением
         let nearest = null, minDist = 999;
         Object.values(remoteEntities).forEach(ent => {
           if (ent.role === 'hider' && !ent.caught) {
@@ -1567,7 +1896,7 @@
         });
         if (nearest) {
           localPlayer.yaw = Math.atan2(localPlayer.pos.x - nearest.x, localPlayer.pos.z - nearest.z);
-          showToast(`📡 Радар: цель в ${Math.round(minDist)}м прямо перед тобой!`, '#f43f5e');
+          showToast(`📡 Радар: ближайшая цель в ${Math.round(minDist)}м!`, '#f43f5e');
         }
       }
     }
@@ -1577,12 +1906,13 @@
       if (!gameActive || localPlayer.role !== 'seeker' || gamePhase !== 'hunting') return;
 
       let target = null;
-      let bestDist = 3.2; // дистанция захвата
+      let bestDist = 3.4;
 
       Object.values(remoteEntities).forEach(ent => {
         if (ent.role === 'hider' && !ent.caught) {
+          const dy = Math.abs(ent.y - localPlayer.pos.y);
           const d = Math.hypot(ent.x - localPlayer.pos.x, ent.z - localPlayer.pos.z);
-          if (d < bestDist) {
+          if (dy < 2.2 && d < bestDist) {
             bestDist = d;
             target = ent;
           }
@@ -1590,9 +1920,8 @@
       });
 
       if (target) {
-        if (isHost) {
-          applyCatch(target.id, myId);
-        } else {
+        if (isHost) applyCatch(target.id, myId);
+        else {
           sendToHost({ type: 'catch_event', targetId: target.id, catcherId: myId });
           applyCatchLocal(target.id, myId);
         }
@@ -1605,10 +1934,8 @@
     }
 
     function applyCatchLocal(targetId, catcherId) {
-      AudioSys.catchSound();
       if (targetId === myId) {
-        localPlayer.caught = true;
-        showToast('💀 Тебя поймали! Теперь ты наблюдатель.', '#f43f5e');
+        if (!localPlayer.caught) enterGhostMode();
       } else if (remoteEntities[targetId]) {
         const ent = remoteEntities[targetId];
         if (!ent.caught) {
@@ -1621,15 +1948,15 @@
     }
 
     // =========================================================
-    // 7. ФИЗИКА СТОЛКНОВЕНИЙ, AI-БОТЫ И ЕДИНЫЙ ИГРОВОЙ ЦИКЛ
+    // 7. ФИЗИКА МНОГОУРОВНЕВЫХ ЭТАЖЕЙ, ЛИФТОВ, ДВЕРЕЙ И БОТОВ
     // =========================================================
-    function checkCollision(nx, nz, height) {
+    function checkHorizontalCollision(nx, nz, feetY, height) {
       const r = 0.42;
       for (let i = 0; i < colliders.length; i++) {
         const b = colliders[i];
-        // Если игрок в приседе (height = 0.95) и стол начинается выше 1.05 — можно пройти под ним!
-        if (b.minY >= height) continue;
-        if (b.maxY <= 0.1) continue;
+        if (b.disabled || b.isFloor) continue;
+        if (b.minY >= feetY + height) continue;
+        if (b.maxY <= feetY + 0.35) continue; // Позволяет заходить на ступеньки лестниц!
         if (nx + r > b.minX && nx - r < b.maxX && nz + r > b.minZ && nz - r < b.maxZ) {
           return true;
         }
@@ -1637,53 +1964,66 @@
       return false;
     }
 
+    function getSupportFloorY(x, y, z) {
+      let bestFloor = -5.5;
+      const r = 0.35;
+      for (let i = 0; i < colliders.length; i++) {
+        const b = colliders[i];
+        if (b.disabled) continue;
+        if (x + r > b.minX && x - r < b.maxX && z + r > b.minZ && z - r < b.maxZ) {
+          // Если поверхность находится под ногами или чуть выше (ступенька / лифт)
+          if (b.maxY <= y + 0.55 && b.maxY > bestFloor) {
+            bestFloor = b.maxY;
+          }
+        }
+      }
+      return bestFloor;
+    }
+
     function updateBots(dt) {
       if (!isHost) return;
       const seeker = (localPlayer.role === 'seeker')
-        ? { x: localPlayer.pos.x, z: localPlayer.pos.z }
+        ? { x: localPlayer.pos.x, y: localPlayer.pos.y, z: localPlayer.pos.z }
         : Object.values(remoteEntities).find(e => e.role === 'seeker');
 
       const botList = [];
       Object.values(remoteEntities).forEach(ent => {
         if (!ent.isBot || ent.caught) return;
 
-        // Водящий-бот ждёт окончания форы
         if (ent.role === 'seeker' && gamePhase === 'hiding') {
           ent.yaw += dt * 1.5;
           ent.mesh.rotation.y = ent.yaw;
-          botList.push({ id: ent.id, name: ent.name, role: ent.role, caught: ent.caught, x: ent.x, y: 0, z: ent.z, yaw: ent.yaw, crouching: false });
+          botList.push({ id: ent.id, name: ent.name, role: ent.role, caught: ent.caught, x: ent.x, y: ent.y, z: ent.z, yaw: ent.yaw, crouching: false });
           return;
         }
 
         ent.botTimer -= dt;
-        let speed = ent.role === 'seeker' ? 6.6 : 5.4;
+        let speed = ent.role === 'seeker' ? 6.8 : 5.5;
 
         if (ent.role === 'hider' && seeker) {
           const distToSeeker = Math.hypot(ent.x - seeker.x, ent.z - seeker.z);
-          if (distToSeeker < 12) {
-            // Убегаем от водящего
+          if (distToSeeker < 14 && Math.abs(ent.y - seeker.y) < 3) {
             ent.botDir = Math.atan2(ent.x - seeker.x, ent.z - seeker.z);
-            speed = 6.3;
+            speed = 6.5;
           } else if (ent.botTimer <= 0) {
             ent.botDir += (Math.random() - 0.5) * 2.4;
             ent.botTimer = 1.5 + Math.random() * 2.5;
           }
         } else if (ent.role === 'seeker') {
-          // Ищем ближайшего живого прячущегося
           let target = null, minD = 999;
-          if (localPlayer.role === 'hider' && !localPlayer.caught) {
+          if (localPlayer.role === 'hider' && !localPlayer.caught && localPlayer.invisTimer <= 0) {
             minD = Math.hypot(localPlayer.pos.x - ent.x, localPlayer.pos.z - ent.z);
-            target = { id: myId, x: localPlayer.pos.x, z: localPlayer.pos.z };
+            target = { id: myId, x: localPlayer.pos.x, y: localPlayer.pos.y, z: localPlayer.pos.z };
           }
           Object.values(remoteEntities).forEach(other => {
-            if (other.role === 'hider' && !other.caught) {
+            if (other.role === 'hider' && !other.caught && !other.invis) {
               const d = Math.hypot(other.x - ent.x, other.z - ent.z);
               if (d < minD) { minD = d; target = other; }
             }
           });
           if (target) {
             ent.botDir = Math.atan2(target.x - ent.x, target.z - ent.z);
-            if (minD < 2.2 && gamePhase === 'hunting') {
+            if (minD < 2.3 && Math.abs(target.y - ent.y) < 2.2 && gamePhase === 'hunting') {
               applyCatch(target.id, ent.id);
             }
           }
@@ -1692,25 +2032,31 @@
         const vx = Math.sin(ent.botDir) * speed * dt;
         const vz = Math.cos(ent.botDir) * speed * dt;
 
-        if (!checkCollision(ent.x + vx, ent.z, 1.6)) ent.x += vx;
+        // Боты умеют открывать двери, если упёрлись в закрытую дверь
+        for (let d of doors) {
+          if (!d.isOpen && Math.abs(d.y - ent.y) < 2 && Math.hypot(d.x - (ent.x + vx), d.z - (ent.z + vz)) < 2.2) {
+            toggleDoorState(d.id, true);
+          }
+        }
+
+        if (!checkHorizontalCollision(ent.x + vx, ent.z, ent.y, 1.6)) ent.x += vx;
         else ent.botDir += Math.PI * 0.6;
 
-        if (!checkCollision(ent.x, ent.z + vz, 1.6)) ent.z += vz;
+        if (!checkHorizontalCollision(ent.x, ent.z + vz, ent.y, 1.6)) ent.z += vz;
         else ent.botDir -= Math.PI * 0.6;
 
+        ent.y = getSupportFloorY(ent.x, ent.y + 0.3, ent.z);
         ent.yaw = ent.botDir + Math.PI;
-        ent.mesh.position.set(ent.x, 0, ent.z);
+        ent.mesh.position.set(ent.x, ent.y, ent.z);
         ent.mesh.rotation.y = ent.yaw;
 
         botList.push({
           id: ent.id, name: ent.name, role: ent.role, caught: ent.caught,
-          x: ent.x, y: 0, z: ent.z, yaw: ent.yaw, crouching: false
+          x: ent.x, y: ent.y, z: ent.z, yaw: ent.yaw, crouching: false
         });
       });
 
-      if (botList.length > 0) {
-        broadcast({ type: 'bots_sync', bots: botList });
-      }
+      if (botList.length > 0) broadcast({ type: 'bots_sync', bots: botList });
     }
 
     let lastFrameTime = performance.now();
@@ -1728,7 +2074,7 @@
         return;
       }
 
-      // 1. Обновление фаз и таймера (никогда не зависает!)
+      // 1. Таймер фаз
       phaseTimeLeft -= dt;
       if (phaseTimeLeft <= 0) {
         if (gamePhase === 'hiding') {
@@ -1747,7 +2093,88 @@
       }
       updatePhaseHUD();
 
-      // 2. Движение локального игрока
+      // 2. Анимация дверей, лифтов и вращение предметов
+      doors.forEach(d => {
+        d.currentAngle += (d.targetAngle - d.currentAngle) * Math.min(1, dt * 10);
+        d.pivot.rotation.y = d.baseRotY + d.currentAngle;
+      });
+
+      elevators.forEach(el => {
+        if (Math.abs(el.targetY - el.currentY) > 0.02) {
+          const stepY = Math.sign(el.targetY - el.currentY) * Math.min(Math.abs(el.targetY - el.currentY), 3.6 * dt);
+          el.currentY += stepY;
+          el.mesh.position.y = el.currentY;
+          el.collider.minY = el.currentY - 0.5;
+          el.collider.maxY = el.currentY;
+
+          // Если игрок стоит на этом лифте — поднимаем его вместе с платформой
+          if (!localPlayer.caught &&
+              Math.abs(localPlayer.pos.x - el.x) < el.w / 2 &&
+              Math.abs(localPlayer.pos.z - el.z) < el.d / 2 &&
+              Math.abs(localPlayer.pos.y - el.currentY) < 0.7) {
+            localPlayer.pos.y = el.currentY;
+          }
+        }
+      });
+
+      pickups.forEach(p => {
+        if (!p.active) {
+          p.respawnTimer -= dt;
+          if (p.respawnTimer <= 0) {
+            p.active = true;
+            p.mesh.visible = true;
+          }
+          return;
+        }
+        p.mesh.rotation.y += dt * 2.5;
+        p.mesh.position.y = p.y + 0.85 + Math.sin(now * 0.004) * 0.15;
+
+        if (!localPlayer.caught && Math.abs(localPlayer.pos.y - p.y) < 2 && Math.hypot(localPlayer.pos.x - p.x, localPlayer.pos.z - p.z) < 1.5) {
+          AudioSys.pickup();
+          hidePickupLocal(p.id);
+          if (isHost) broadcast({ type: 'pickup_taken', pickupId: p.id });
+          else sendToHost({ type: 'pickup_taken', pickupId: p.id });
+
+          if (p.type === 'speed') {
+            localPlayer.speedBoost = 5.0;
+            localPlayer.stamina = 100;
+            showToast('⚡ Подобран ЭНЕРГЕТИК! Супер-скорость на 5 сек!', '#facc15');
+          } else if (p.type === 'invis') {
+            localPlayer.invisTimer = 6.5;
+            showToast('👻 Зелье НЕВИДИМОСТИ на 6.5 сек!', '#c084fc');
+          } else if (p.type === 'radar') {
+            triggerAbility();
+          }
+        }
+      });
+
+      // Подсказка взаимодействия [E / ✋] при взгляде на дверь или лифт
+      const promptEl = document.getElementById('interact-prompt');
+      if (!localPlayer.caught) {
+        let promptText = '';
+        for (let d of doors) {
+          if (Math.abs(d.y - localPlayer.pos.y) < 3 && Math.hypot(d.x - localPlayer.pos.x, d.z - localPlayer.pos.z) < 4.2) {
+            promptText = d.isOpen ? '[E / ✋] Закрыть дверь' : '[E / ✋] Открыть дверь';
+            break;
+          }
+        }
+        if (!promptText) {
+          for (let el of elevators) {
+            if (Math.hypot(el.x - localPlayer.pos.x, el.z - localPlayer.pos.z) < 4.5) {
+              promptText = '[E / ✋] Вызвать / Переключить лифт';
+              break;
+            }
+          }
+        }
+        if (promptText) {
+          promptEl.textContent = promptText;
+          promptEl.classList.remove('hidden');
+        } else {
+          promptEl.classList.add('hidden');
+        }
+      }
+
+      // 3. Движение локального игрока
       let mx = input.moveX;
       let mz = input.moveZ;
       if (keys['KeyW'] || keys['ArrowUp']) mz -= 1;
@@ -1759,20 +2186,20 @@
       if (len > 1) { mx /= len; mz /= len; }
 
       const isSprinting = (input.sprint || keys['ShiftLeft'] || keys['ShiftRight']) && len > 0.1 && localPlayer.stamina > 5 && !localPlayer.crouching;
-      if (isSprinting) {
-        localPlayer.stamina = Math.max(0, localPlayer.stamina - 28 * dt);
-      } else {
-        localPlayer.stamina = Math.min(100, localPlayer.stamina + 18 * dt);
+      if (!localPlayer.caught) {
+        if (isSprinting) localPlayer.stamina = Math.max(0, localPlayer.stamina - 26 * dt);
+        else localPlayer.stamina = Math.min(100, localPlayer.stamina + 20 * dt);
+        document.getElementById('stamina-bar').style.width = localPlayer.stamina + '%';
       }
-      document.getElementById('stamina-bar').style.width = localPlayer.stamina + '%';
 
       if (localPlayer.abilityCd > 0) localPlayer.abilityCd -= dt;
       if (localPlayer.speedBoost > 0) localPlayer.speedBoost -= dt;
+      if (localPlayer.invisTimer > 0) localPlayer.invisTimer -= dt;
 
-      let moveSpeed = localPlayer.crouching ? 3.0 : (isSprinting ? 7.8 : 5.2);
+      let moveSpeed = localPlayer.crouching ? 3.2 : (isSprinting ? 8.2 : 5.6);
       if (localPlayer.role === 'seeker') moveSpeed *= 1.08;
       if (localPlayer.speedBoost > 0) moveSpeed *= 1.45;
-      if (localPlayer.caught) moveSpeed = 9.0; // Наблюдатель летает быстрее
+      if (localPlayer.caught) moveSpeed = 11.0; // Призрак летает быстро!
 
       const forwardX = -Math.sin(localPlayer.yaw);
       const forwardZ = -Math.cos(localPlayer.yaw);
@@ -1783,34 +2210,40 @@
       const vz = (forwardZ * (-mz) + rightZ * mx) * moveSpeed * dt;
 
       const playerHeight = localPlayer.crouching ? 0.95 : 1.65;
-
-      // Если ты водящий и идёт фора — ты не можешь выйти за радиус 3.6м купола
       const canMove = !(localPlayer.role === 'seeker' && gamePhase === 'hiding');
 
-      if (canMove) {
-        if (localPlayer.caught || !checkCollision(localPlayer.pos.x + vx, localPlayer.pos.z, playerHeight)) {
+      if (localPlayer.caught) {
+        // Свободный полёт призрака сквозь любые стены и этажи
+        localPlayer.pos.x = Math.max(-43, Math.min(43, localPlayer.pos.x + vx));
+        localPlayer.pos.z = Math.max(-43, Math.min(43, localPlayer.pos.z + vz));
+        if (keys['Space']) localPlayer.pos.y = Math.min(14, localPlayer.pos.y + 7 * dt);
+        if (keys['ShiftLeft'] || keys['KeyC']) localPlayer.pos.y = Math.max(-5, localPlayer.pos.y - 7 * dt);
+      } else if (canMove) {
+        if (!checkHorizontalCollision(localPlayer.pos.x + vx, localPlayer.pos.z, localPlayer.pos.y, playerHeight)) {
           localPlayer.pos.x += vx;
         }
-        if (localPlayer.caught || !checkCollision(localPlayer.pos.x, localPlayer.pos.z + vz, playerHeight)) {
+        if (!checkHorizontalCollision(localPlayer.pos.x, localPlayer.pos.z + vz, localPlayer.pos.y, playerHeight)) {
           localPlayer.pos.z += vz;
         }
+
+        // Гравитация и опора на пол / лестницу / лифт
+        const floorY = getSupportFloorY(localPlayer.pos.x, localPlayer.pos.y, localPlayer.pos.z);
+        localPlayer.velY -= 19 * dt;
+        localPlayer.pos.y += localPlayer.velY * dt;
+        if (localPlayer.pos.y <= floorY) {
+          localPlayer.pos.y = floorY;
+          localPlayer.velY = 0;
+          localPlayer.onGround = true;
+        } else {
+          localPlayer.onGround = false;
+        }
       } else {
-        // Ограничение внутри силового купола
         const nx = localPlayer.pos.x + vx;
         const nz = localPlayer.pos.z + vz;
-        if (Math.hypot(nx, nz) < 3.4) {
+        if (Math.hypot(nx, nz) < 3.8) {
           localPlayer.pos.x = nx;
           localPlayer.pos.z = nz;
         }
-      }
-
-      // Прыжок и гравитация
-      localPlayer.velY -= 18 * dt;
-      localPlayer.pos.y += localPlayer.velY * dt;
-      if (localPlayer.pos.y <= 0) {
-        localPlayer.pos.y = 0;
-        localPlayer.velY = 0;
-        localPlayer.onGround = true;
       }
 
       // Шаги и покачивание камеры
@@ -1824,21 +2257,20 @@
         bobY = Math.sin(now * (isSprinting ? 0.016 : 0.011)) * 0.05;
       }
 
-      // Применяем позицию и строго ровный горизонт камеры (rotation.z = 0)
       camera.position.set(localPlayer.pos.x, localPlayer.pos.y + playerHeight + bobY, localPlayer.pos.z);
       camera.rotation.y = localPlayer.yaw;
       camera.rotation.x = localPlayer.pitch;
       camera.rotation.z = 0;
 
-      // 3. Эффект сердцебиения для прячущегося, если водящий рядом
+      // 4. Сердцебиение при приближении водящего
       const vig = document.getElementById('heartbeat-vignette');
       if (localPlayer.role === 'hider' && !localPlayer.caught && gamePhase === 'hunting') {
         const seeker = Object.values(remoteEntities).find(e => e.role === 'seeker');
         if (seeker) {
           const d = Math.hypot(seeker.x - localPlayer.pos.x, seeker.z - localPlayer.pos.z);
-          if (d < 14) {
-            const intensity = Math.max(0, (14 - d) / 14);
-            vig.style.boxShadow = `inset 0 0 ${40 + intensity * 80}px rgba(225, 29, 72, ${intensity * 0.65})`;
+          if (d < 15 && Math.abs(seeker.y - localPlayer.pos.y) < 3.5) {
+            const intensity = Math.max(0, (15 - d) / 15);
+            vig.style.boxShadow = `inset 0 0 ${40 + intensity * 85}px rgba(225, 29, 72, ${intensity * 0.65})`;
             heartTimer -= dt * (1 + intensity * 1.8);
             if (heartTimer <= 0) {
               AudioSys.heartbeat();
@@ -1852,7 +2284,7 @@
         vig.style.boxShadow = 'inset 0 0 90px rgba(225, 29, 72, 0)';
       }
 
-      // 4. Обновление ботов и сетевая синхронизация (20 раз в секунду)
+      // 5. Обновление ботов и сетевая синхронизация
       updateBots(dt);
       netSyncTimer += dt;
       if (netSyncTimer >= 0.05) {
@@ -1861,17 +2293,15 @@
           name: localPlayer.name,
           role: localPlayer.role,
           caught: localPlayer.caught,
+          invis: localPlayer.invisTimer > 0,
           x: localPlayer.pos.x,
           y: localPlayer.pos.y,
           z: localPlayer.pos.z,
           yaw: localPlayer.yaw + Math.PI,
           crouching: localPlayer.crouching
         };
-        if (isHost) {
-          broadcast({ type: 'remote_state', id: myId, state: statePacket });
-        } else {
-          sendToHost({ type: 'player_state', state: statePacket });
-        }
+        if (isHost) broadcast({ type: 'remote_state', id: myId, state: statePacket });
+        else sendToHost({ type: 'player_state', state: statePacket });
       }
 
       renderer.render(scene, camera);
