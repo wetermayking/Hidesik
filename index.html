@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>SHADOW SEEK 3D: STEALTH & REALISM</title>
+  <title>SHADOW SEEK 3D: CITY & CONSTRUCTION</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
   <style>
@@ -77,7 +77,7 @@
 
     .panel {
       width: 100%;
-      max-width: 890px;
+      max-width: 910px;
       background: rgba(12, 18, 30, 0.95);
       border: 1px solid rgba(148, 163, 184, 0.22);
       border-radius: 18px;
@@ -93,16 +93,16 @@
       padding-bottom: 10px;
     }
     .game-logo {
-      font-size: 22px;
+      font-size: 21px;
       font-weight: 900;
       letter-spacing: 1.4px;
-      background: linear-gradient(90deg, #e2e8f0, #38bdf8, #f43f5e);
+      background: linear-gradient(90deg, #e2e8f0, #38bdf8, #f59e0b);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
     }
     .grid-2 {
       display: grid;
-      grid-template-columns: 1fr 1.18fr;
+      grid-template-columns: 1fr 1.22fr;
       gap: 14px;
     }
     @media (max-width: 680px) {
@@ -166,11 +166,11 @@
       gap: 8px;
     }
     .setting-line select, .setting-line input[type="range"] {
-      width: 190px;
+      width: 215px;
       padding: 5px 8px;
     }
     .custom-num-input {
-      width: 74px !important;
+      width: 78px !important;
       text-align: center;
       font-weight: 700;
     }
@@ -354,7 +354,7 @@
       transition: width 0.1s linear;
     }
 
-    /* Интерфейс смартфона — поверх всех слоёв и с гарантированным откликом */
+    /* Интерфейс смартфона */
     #smartphone-ui {
       position: fixed;
       top: 50%;
@@ -411,7 +411,6 @@
       animation: pulseAlert 0.5s infinite alternate;
     }
 
-    /* Входящее голосовое сообщение у Водящего */
     #incoming-voice-banner {
       position: absolute;
       top: 68px;
@@ -511,10 +510,9 @@
       inset: 0;
       pointer-events: none;
       z-index: 12;
-      box-shadow: inset 0 0 110px rgba(0, 0, 0, 0.65);
+      box-shadow: inset 0 0 110px rgba(0, 0, 0, 0.5);
     }
 
-    /* Мобильное управление */
     #touch-controls {
       position: fixed;
       inset: 0;
@@ -659,7 +657,7 @@
   <div id="menu-screen" class="overlay-screen">
     <div class="panel">
       <div class="title-row">
-        <div class="game-logo">SHADOW SEEK 3D: STEALTH & REALISM</div>
+        <div class="game-logo">SHADOW SEEK 3D: CITY & CONSTRUCTION</div>
         <button type="button" class="btn btn-secondary btn-sm" onclick="enterFullscreenLandscape()">⛶ Полный экран</button>
       </div>
 
@@ -677,7 +675,7 @@
             <button type="button" class="btn btn-success" onclick="joinRoom()">Войти</button>
           </div>
           <div style="font-size:11.5px; color:#94a3b8; line-height:1.45; margin-top:4px;">
-            📱 <b>Смартфон в игре [T]:</b> достаётся прямо в 3D-руке! Запиши голосовое сообщение в микрофон — оно с эффектом рации и эхом заиграет из телефона Водящего!
+            🏙 <b>Городское окружение:</b> за периметром всех локаций теперь раскинулся живой город с жилыми домами, дорогами, деревьями и стройплощадками!
           </div>
         </div>
 
@@ -686,9 +684,10 @@
           <div class="setting-line">
             <span>Локация:</span>
             <select id="cfg-map">
-              <option value="school" selected>🏫 Школа (Классы, Столовая, Спортзал, Подвал)</option>
-              <option value="mall">🏢 Торговый Центр (Атриум, Бутики, Кино, Паркинг)</option>
-              <option value="factory">🏭 Промзона и Бункер (Цех, Офисы, Лабиринт)</option>
+              <option value="construction" selected>🏗 Зимняя Стройка (4 этажа, Башенный кран, Двор и Город)</option>
+              <option value="school">🏫 Большая Школа (Классы, Столовая, Спортзал, Теплица, Подвал)</option>
+              <option value="mall">🏢 Мега-ТЦ (Атриум, Островки, Бутики, Кино, Паркинг)</option>
+              <option value="factory">🏭 Промзона и Бункер (Цех-лабиринт, Краны, Офисы)</option>
             </select>
           </div>
           <div class="setting-line">
@@ -701,8 +700,8 @@
           </div>
           <div class="setting-line">
             <span>Фора на прятки (сек):</span>
-            <div class="row" style="width:190px; justify-content:flex-end;">
-              <select id="cfg-hide-preset" style="width:108px;" onchange="syncCustomTime('hide')">
+            <div class="row" style="width:215px; justify-content:flex-end;">
+              <select id="cfg-hide-preset" style="width:125px;" onchange="syncCustomTime('hide')">
                 <option value="15">15 сек</option>
                 <option value="25" selected>25 сек</option>
                 <option value="45">45 сек</option>
@@ -713,8 +712,8 @@
           </div>
           <div class="setting-line">
             <span>Время охоты (сек):</span>
-            <div class="row" style="width:190px; justify-content:flex-end;">
-              <select id="cfg-hunt-preset" style="width:108px;" onchange="syncCustomTime('hunt')">
+            <div class="row" style="width:215px; justify-content:flex-end;">
+              <select id="cfg-hunt-preset" style="width:125px;" onchange="syncCustomTime('hunt')">
                 <option value="180">3 мин</option>
                 <option value="300" selected>5 мин</option>
                 <option value="600">10 мин</option>
@@ -726,8 +725,8 @@
           </div>
           <div class="setting-line">
             <span>Количество AI-ботов:</span>
-            <div class="row" style="width:190px; justify-content:flex-end;">
-              <input id="cfg-bots" type="number" min="0" max="12" value="6" class="custom-num-input" style="width:100% !important;" />
+            <div class="row" style="width:215px; justify-content:flex-end;">
+              <input id="cfg-bots" type="number" min="0" max="14" value="7" class="custom-num-input" style="width:100% !important;" />
             </div>
           </div>
           <div class="setting-line">
@@ -815,7 +814,6 @@
       <button type="button" class="btn btn-secondary btn-sm" id="btn-phone-close" style="width:100%; margin-top:4px; padding:9px;">Убрать телефон [T]</button>
     </div>
 
-    <!-- ВХОДЯЩЕЕ ГОЛОСОВОЕ СООБЩЕНИЕ У ВОДЯЩЕГО -->
     <div id="incoming-voice-banner" class="hidden">
       <div style="font-size:12px; color:#38bdf8; font-weight:800;">📻 РАЦИЯ / ГОЛОСОВОЕ СООБЩЕНИЕ</div>
       <div id="caller-name-lbl" style="font-size:15px; font-weight:900; margin:4px 0;">Игрок вещает на телефон Воды!</div>
@@ -894,7 +892,7 @@
     }
 
     // =========================================================
-    // 1. ЗВУКОВОЙ ДВИЖОК + ЭФФЕКТ РАЦИИ И 3D-ЭХО ДЛЯ ГОЛОСОВЫХ
+    // 1. ЗВУКОВОЙ ДВИЖОК
     // =========================================================
     const AudioSys = {
       ctx: null,
@@ -964,11 +962,9 @@
           hp.connect(lp);
           lp.connect(shaper);
           shaper.connect(masterGain);
-
           shaper.connect(delay);
           delay.connect(echoGain);
           echoGain.connect(masterGain);
-
           masterGain.connect(this.ctx.destination);
           src.start();
 
@@ -1089,9 +1085,9 @@
     }
 
     // =========================================================
-    // 2. P2P МУЛЬТИПЛЕЕР (PeerJS)
+    // 2. P2P МУЛЬТИПЛЕЕР
     // =========================================================
-    const PEER_PREFIX = 'shadowseek3d-stealth-v12-';
+    const PEER_PREFIX = 'shadowseek3d-city-v15-';
     let peer = null;
     let isHost = false;
     let roomCode = '';
@@ -1101,11 +1097,11 @@
 
     let lobbyPlayers = [];
     let matchConfig = {
-      map: 'school',
+      map: 'construction',
       rolePref: 'auto',
       hideTime: 25,
       huntTime: 300,
-      botCount: 6
+      botCount: 7
     };
 
     function getPlayerName() {
@@ -1143,7 +1139,7 @@
         rolePref: document.getElementById('cfg-role-pref').value,
         hideTime: isNaN(hVal) ? 25 : Math.max(5, Math.min(600, hVal)),
         huntTime: isNaN(uVal) ? 300 : Math.max(0, Math.min(3600, uVal)),
-        botCount: isNaN(bVal) ? 6 : Math.max(0, Math.min(12, bVal))
+        botCount: isNaN(bVal) ? 7 : Math.max(0, Math.min(14, bVal))
       };
 
       document.getElementById('net-status').textContent = 'Создание комнаты...';
@@ -1302,9 +1298,10 @@
       document.getElementById('lobby-count').textContent = lobbyPlayers.length;
 
       const mapNames = {
-        school: '🏫 Школа (Классы, Столовая, Спортзал, Подвал)',
-        mall: '🏢 Торговый Центр (Атриум, Бутики, Кино, Паркинг)',
-        factory: '🏭 Промзона и Бункер (Цех, Офисы, Лабиринт)'
+        construction: '🏗 Зимняя Стройка (4 этажа, Башенный кран, Двор и Город)',
+        school: '🏫 Большая Школа (Классы, Столовая, Спортзал, Теплица, Подвал)',
+        mall: '🏢 Мега-ТЦ (Атриум, Островки, Бутики, Кино, Паркинг)',
+        factory: '🏭 Промзона и Бункер (Цех-лабиринт, Краны, Офисы)'
       };
       const huntStr = matchConfig.huntTime === 0 ? '♾ Бесконечно' : `${matchConfig.huntTime} сек`;
       document.getElementById('lobby-settings-summary').innerHTML = `
@@ -1327,7 +1324,7 @@
     }
 
     // =========================================================
-    // 3. THREE.JS 3D-ДВИЖОК, ДЕТАЛИЗИРОВАННЫЕ МОДЕЛИ И УРОВНИ
+    // 3. THREE.JS 3D-ДВИЖОК, ГОРОДСКОЕ ОКРУЖЕНИЕ И КАРТА ПО ФОТО
     // =========================================================
     const canvas = document.getElementById('game-canvas');
     const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
@@ -1339,7 +1336,7 @@
     renderer.toneMappingExposure = 1.08;
 
     const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(74, window.innerWidth / window.innerHeight, 0.1, 210);
+    const camera = new THREE.PerspectiveCamera(74, window.innerWidth / window.innerHeight, 0.1, 360);
     camera.rotation.order = 'YXZ';
 
     window.addEventListener('resize', () => {
@@ -1361,7 +1358,7 @@
       ctx.fillStyle = c2;
       ctx.fillRect(0, 0, 64, 64);
       ctx.fillRect(64, 64, 64, 64);
-      ctx.strokeStyle = 'rgba(0, 0, 0, 0.35)';
+      ctx.strokeStyle = 'rgba(0, 0, 0, 0.25)';
       ctx.lineWidth = 2;
       ctx.strokeRect(0, 0, 64, 64);
       ctx.strokeRect(64, 0, 64, 64);
@@ -1396,6 +1393,45 @@
       tex.repeat.set(repeatX, 1);
 
       const mat = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.82, metalness: 0.05 });
+      texCache[key] = mat;
+      return mat;
+    }
+
+    function createPanelHouseMaterial(wallHex, litChance = 0.25) {
+      const key = `ph_${wallHex}_${litChance}`;
+      if (texCache[key]) return texCache[key];
+
+      const c = document.createElement('canvas');
+      c.width = 256; c.height = 256;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = wallHex;
+      ctx.fillRect(0, 0, 256, 256);
+
+      // Панельные швы
+      ctx.strokeStyle = 'rgba(15, 23, 42, 0.35)';
+      ctx.lineWidth = 3;
+      for (let i = 0; i <= 256; i += 64) {
+        ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, 256); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(256, i); ctx.stroke();
+      }
+
+      // Окна квартир
+      for (let row = 0; row < 4; row++) {
+        for (let col = 0; col < 4; col++) {
+          const isLit = Math.random() < litChance;
+          ctx.fillStyle = isLit ? '#fef08a' : '#1e293b';
+          ctx.fillRect(col * 64 + 14, row * 64 + 12, 36, 38);
+          ctx.strokeStyle = '#cbd5e1';
+          ctx.lineWidth = 2;
+          ctx.strokeRect(col * 64 + 14, row * 64 + 12, 36, 38);
+        }
+      }
+
+      const tex = new THREE.CanvasTexture(c);
+      tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+      tex.repeat.set(3, 2);
+
+      const mat = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.85 });
       texCache[key] = mat;
       return mat;
     }
@@ -1436,6 +1472,7 @@
       return new THREE.MeshStandardMaterial({ map: new THREE.CanvasTexture(c), roughness: 0.9 });
     }
 
+    let MAP_LIMIT = 72; // Граница игровой зоны (увеличена с 58 до 72 -> 144x144 метра!)
     let colliders = [];
     let doors = [];
     let hidingLockers = [];
@@ -1446,6 +1483,8 @@
     let pickups = [];
     let activeGadgets = [];
     let darkShadowZones = [];
+    let animatedCrane = null;
+    let snowParticles = null;
     let mapSpawns = { seeker: [0, 0, 0], hiders: [] };
     let mapGroup = new THREE.Group();
     scene.add(mapGroup);
@@ -1474,6 +1513,214 @@
       navWaypoints.push({ id: navWaypoints.length, x, y, z, type, linkData });
     }
 
+    // =========================================================
+    // ОКРУЖАЮЩИЙ ГОРОД ЗА ЗАБОРОМ (ЧТОБЫ НЕ БЫЛО ПУСТОТЫ!)
+    // =========================================================
+    function buildSurroundingCity(isWinter = false) {
+      const groundMat = isWinter
+        ? createRealisticMaterial('#e2e8f0', '#cbd5e1', 50, 50, 0.95)
+        : createRealisticMaterial('#1e293b', '#0f172a', 50, 50, 0.9);
+      const roadMat = new THREE.MeshStandardMaterial({ color: isWinter ? 0x334155 : 0x18181b, roughness: 0.85 });
+      const stripeMat = new THREE.MeshBasicMaterial({ color: 0xf8fafc });
+
+      // Огромная городская земля 480x480 вокруг игровой зоны
+      addBox(0, -0.45, 0, 480, 0.4, 480, groundMat, false, false, false);
+
+      // Кольцевые городские дороги вокруг периметра (на расстоянии +-86м)
+      addBox(0, -0.22, -88, 220, 0.1, 14, roadMat, false, false, false);
+      addBox(0, -0.22, 88, 220, 0.1, 14, roadMat, false, false, false);
+      addBox(-88, -0.22, 0, 14, 0.1, 220, roadMat, false, false, false);
+      addBox(88, -0.22, 0, 14, 0.1, 220, roadMat, false, false, false);
+
+      // Дорожная разметка
+      for (let i = -95; i <= 95; i += 10) {
+        addBox(i, -0.16, -88, 4.5, 0.04, 0.35, stripeMat, false, false, false);
+        addBox(i, -0.16, 88, 4.5, 0.04, 0.35, stripeMat, false, false, false);
+        addBox(-88, -0.16, i, 0.35, 0.04, 4.5, stripeMat, false, false, false);
+        addBox(88, -0.16, i, 0.35, 0.04, 4.5, stripeMat, false, false, false);
+      }
+
+      // Панельные многоэтажки за дорогами (на расстоянии 115..165м)
+      const houseColors = isWinter ? ['#94a3b8', '#78716c', '#64748b'] : ['#475569', '#334155', '#57534e'];
+      const litRatio = isWinter ? 0.12 : 0.38;
+      const mats = houseColors.map(c => createPanelHouseMaterial(c, litRatio));
+
+      const cityBlocks = [
+        // Северный квартал (как жилой дом справа на фото!)
+        [-75, -122, 46, 22, 16, 0], [-18, -122, 52, 26, 16, 1], [45, -122, 48, 20, 16, 2], [98, -118, 36, 28, 18, 0],
+        // Южный квартал
+        [-75, 122, 46, 24, 16, 1], [-15, 122, 50, 20, 16, 2], [48, 122, 44, 26, 16, 0],
+        // Западный квартал
+        [-122, -65, 16, 24, 44, 2], [-122, 0, 16, 28, 48, 0], [-122, 65, 16, 22, 44, 1],
+        // Восточный квартал
+        [122, -65, 16, 22, 46, 0], [122, 0, 16, 26, 48, 1], [122, 65, 16, 24, 44, 2]
+      ];
+
+      cityBlocks.forEach(([bx, bz, bw, bh, bd, mIdx]) => {
+        addBox(bx, bh / 2 - 0.25, bz, bw, bh, bd, mats[mIdx], false, false, false);
+        if (isWinter) {
+          addBox(bx, bh - 0.1, bz, bw + 0.4, 0.35, bd + 0.4, new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.9 }), false, false, false);
+        }
+      });
+
+      // Уличные фонари вдоль дороги
+      const poleMat = new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.6 });
+      const lampGlow = new THREE.MeshBasicMaterial({ color: isWinter ? 0xe0f2fe : 0xfef08a });
+      for (let p = -75; p <= 75; p += 25) {
+        [[p, -80], [p, 80], [-80, p], [80, p]].forEach(([lx, lz]) => {
+          addBox(lx, 3.8, lz, 0.22, 7.6, 0.22, poleMat, false, false, false);
+          addBox(lx, 7.5, lz, 0.9, 0.2, 0.4, lampGlow, false, false, false);
+        });
+      }
+
+      // Деревья за забором
+      for (let t = -80; t <= 80; t += 18) {
+        addRealisticTree(t, -0.25, -97, isWinter, false);
+        addRealisticTree(t, -0.25, 97, isWinter, false);
+        addRealisticTree(-97, -0.25, t, isWinter, false);
+        addRealisticTree(97, -0.25, t, isWinter, false);
+      }
+    }
+
+    function addRealisticTree(x, floorY, z, isWinter = false, solid = true) {
+      const trunkMat = new THREE.MeshStandardMaterial({ color: 0x3f2e21, roughness: 0.9 });
+      const pineMat = new THREE.MeshStandardMaterial({ color: isWinter ? 0x1e3a2f : 0x15803d, roughness: 0.85 });
+      const snowMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.95 });
+
+      addBox(x, floorY + 2.4, z, 0.45, 4.8, 0.45, trunkMat, solid, false);
+      if (isWinter) {
+        // Заснеженная крона (как на фото слева сосны и берёзы в снегу)
+        addBox(x, floorY + 4.4, z, 2.8, 1.3, 2.8, pineMat, false);
+        addBox(x, floorY + 5.1, z, 2.6, 0.35, 2.6, snowMat, false);
+        addBox(x, floorY + 5.9, z, 2.0, 1.2, 2.0, pineMat, false);
+        addBox(x, floorY + 6.55, z, 1.8, 0.3, 1.8, snowMat, false);
+        addBox(x, floorY + 7.2, z, 1.2, 1.1, 1.2, pineMat, false);
+      } else {
+        addBox(x, floorY + 5.2, z, 2.8, 2.6, 2.8, pineMat, false);
+        addBox(x, floorY + 6.9, z, 1.8, 1.6, 1.8, pineMat, false);
+      }
+      if (solid) darkShadowZones.push({ x, y: floorY, z, r: 2.0 });
+    }
+
+    // =========================================================
+    // СТРОИТЕЛЬНЫЕ ДЕТАЛИ (КАК НА ФОТОГРАФИИ)
+    // =========================================================
+    function addTowerCrane(x, floorY, z) {
+      const yellowSteel = new THREE.MeshStandardMaterial({ color: 0xeab308, roughness: 0.45, metalness: 0.55 });
+      const darkSteel = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.5, metalness: 0.7 });
+      const cabGlass = new THREE.MeshStandardMaterial({ color: 0xe0f2fe, emissive: 0x38bdf8, emissiveIntensity: 0.35 });
+      const counterWeightMat = new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.85 });
+
+      // Бетонное основание крана
+      addBox(x, floorY + 0.5, z, 4.2, 1.0, 4.2, counterWeightMat, true, false);
+
+      // Вертикальная решётчатая башня (высота 29м)
+      const towerH = 29;
+      [[-0.85, -0.85], [0.85, -0.85], [-0.85, 0.85], [0.85, 0.85]].forEach(([ox, oz]) => {
+        addBox(x + ox, floorY + towerH / 2, z + oz, 0.24, towerH, 0.24, yellowSteel, false);
+      });
+      for (let hy = 2; hy < towerH; hy += 2.2) {
+        addBox(x, floorY + hy, z, 1.9, 0.16, 1.9, yellowSteel, false);
+      }
+
+      // Поворотная стрела и кабина крановщика наверху
+      const jibPivot = new THREE.Group();
+      jibPivot.position.set(x, floorY + towerH, z);
+
+      // Кабина крановщика (белая сбоку, как на фото)
+      const cab = new THREE.Mesh(new THREE.BoxGeometry(1.5, 2.1, 1.5), new THREE.MeshStandardMaterial({ color: 0xf8fafc }));
+      cab.position.set(1.3, 0.5, 0);
+      const cabWin = new THREE.Mesh(new THREE.BoxGeometry(0.1, 1.3, 1.2), cabGlass);
+      cabWin.position.set(2.06, 0.7, 0);
+      jibPivot.add(cab, cabWin);
+
+      // Оголовок башни
+      const mastTop = new THREE.Mesh(new THREE.BoxGeometry(1.2, 4.5, 1.2), yellowSteel);
+      mastTop.position.set(0, 2.2, 0);
+      jibPivot.add(mastTop);
+
+      // Основная длинная стрела (32м вправо)
+      const mainJib = new THREE.Mesh(new THREE.BoxGeometry(32, 1.3, 1.3), yellowSteel);
+      mainJib.position.set(15, 1.2, 0);
+      jibPivot.add(mainJib);
+
+      // Консоль противовеса (11м влево)
+      const counterJib = new THREE.Mesh(new THREE.BoxGeometry(11, 1.1, 1.3), yellowSteel);
+      counterJib.position.set(-5.5, 1.2, 0);
+      const cwBlocks = new THREE.Mesh(new THREE.BoxGeometry(2.6, 2.4, 1.8), counterWeightMat);
+      cwBlocks.position.set(-9.5, 0.8, 0);
+      jibPivot.add(counterJib, cwBlocks);
+
+      // Тросы с крюком
+      const cable1 = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 18, 6), darkSteel);
+      cable1.position.set(24, -8, 0.3);
+      const cable2 = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 18, 6), darkSteel);
+      cable2.position.set(24, -8, -0.3);
+      const hookBlock = new THREE.Mesh(new THREE.BoxGeometry(0.9, 1.1, 0.9), yellowSteel);
+      hookBlock.position.set(24, -17, 0);
+      jibPivot.add(cable1, cable2, hookBlock);
+
+      mapGroup.add(jibPivot);
+      animatedCrane = jibPivot;
+    }
+
+    function addGreenFlatbedTruck(x, floorY, z) {
+      // Зелёный тягач с полуприцепом и бетонными плитами (как на фото снизу слева!)
+      const greenCab = new THREE.MeshStandardMaterial({ color: 0x16a34a, roughness: 0.35, metalness: 0.4 });
+      const trailerMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.6, metalness: 0.5 });
+      const slabMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.85 });
+      const wheelMat = new THREE.MeshStandardMaterial({ color: 0x090d16, roughness: 0.9 });
+      const glassMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.15, metalness: 0.9 });
+
+      // Кабина тягача
+      addBox(x - 6.2, floorY + 1.85, z, 3.2, 2.9, 2.7, greenCab);
+      addBox(x - 7.82, floorY + 2.2, z, 0.08, 1.3, 2.3, glassMat, false);
+      // Длинная платформа прицепа
+      addBox(x + 1.8, floorY + 1.05, z, 12.6, 0.45, 2.7, trailerMat);
+      // Бетонные плиты перекрытий в кузове
+      addBox(x + 1.8, floorY + 1.55, z, 11.4, 0.55, 2.3, slabMat);
+      addBox(x + 1.8, floorY + 2.05, z, 10.6, 0.45, 2.1, slabMat);
+
+      // Колёса
+      [-7.0, -5.0, 2.5, 4.2, 6.0].forEach(wx => {
+        addBox(x + wx, floorY + 0.55, z - 1.25, 0.95, 1.1, 0.35, wheelMat, false);
+        addBox(x + wx, floorY + 0.55, z + 1.25, 0.95, 1.1, 0.35, wheelMat, false);
+      });
+      darkShadowZones.push({ x: x + 1.5, y: floorY, z, r: 3.5 });
+    }
+
+    function addPalletAndMaterials(x, floorY, z) {
+      const woodMat = new THREE.MeshStandardMaterial({ color: 0x92400e, roughness: 0.85 });
+      const brickMat = new THREE.MeshStandardMaterial({ color: 0xb91c1c, roughness: 0.8 });
+      const cementMat = new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.9 });
+
+      addBox(x, floorY + 0.12, z, 1.8, 0.24, 1.4, woodMat);
+      addBox(x, floorY + 0.72, z, 1.6, 0.96, 1.2, brickMat);
+      addBox(x + 2.1, floorY + 0.12, z + 0.3, 1.6, 0.24, 1.4, woodMat);
+      addBox(x + 2.1, floorY + 0.62, z + 0.3, 1.4, 0.76, 1.2, cementMat);
+      darkShadowZones.push({ x: x + 1.0, y: floorY, z, r: 2.2 });
+    }
+
+    function addPlaygroundSwingFrame(x, floorY, z) {
+      // Металлическая рама качелей и турников во дворе (как на фото перед домом!)
+      const frameMat = new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.5, metalness: 0.6 });
+      const seatMat = new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.6 });
+      const posts = [[-4.5, -2.2], [4.5, -2.2], [-4.5, 2.2], [4.5, 2.2], [0, -2.2], [0, 2.2]];
+      posts.forEach(([px, pz]) => {
+        addBox(x + px, floorY + 1.5, z + pz, 0.16, 3.0, 0.16, frameMat);
+      });
+      addBox(x, floorY + 3.0, z - 2.2, 9.2, 0.16, 0.16, frameMat, false);
+      addBox(x, floorY + 3.0, z + 2.2, 9.2, 0.16, 0.16, frameMat, false);
+      addBox(x - 4.5, floorY + 3.0, z, 0.16, 0.16, 4.5, frameMat, false);
+      addBox(x + 4.5, floorY + 3.0, z, 0.16, 0.16, 4.5, frameMat, false);
+      // Подвесы качелей
+      addBox(x - 2.2, floorY + 0.65, z, 0.75, 0.1, 0.4, seatMat, false);
+      addBox(x + 2.2, floorY + 0.65, z, 0.75, 0.1, 0.4, seatMat, false);
+    }
+
+    // =========================================================
+    // СТАНДАРТНЫЕ ЭЛЕМЕНТЫ КАРТЫ (ДВЕРИ, ШКАФЫ, ЛИФТЫ, ЛЕСТНИЦЫ)
+    // =========================================================
     function addWallWithFittedDoor(cx, floorY, cz, totalLen, wallHeight, wallThick, wallAxis, doorOffset, doorWidth, doorHeight, wallMat, doorColor) {
       const doorCenter = doorOffset;
       const halfDoor = doorWidth / 2;
@@ -1555,9 +1802,6 @@
       });
     }
 
-    // =========================================================
-    // ИНТЕРАКТИВНЫЙ ШКАФ-УКРЫТИЕ С ДВЕРЦЕЙ И ОГРАНИЧЕНИЕМ ПО ВОЗДУХУ
-    // =========================================================
     function addInteractiveHidingLocker(x, floorY, z, rotY = 0) {
       const id = 'locker_' + hidingLockers.length;
       const lockerMat = new THREE.MeshStandardMaterial({ color: 0x1e3a5f, roughness: 0.65, metalness: 0.25 });
@@ -1593,7 +1837,6 @@
       }
 
       mapGroup.add(doorPivot);
-
       const [exitX, exitZ] = toWorld(0, d / 2 + 1.35);
 
       hidingLockers.push({
@@ -1616,9 +1859,6 @@
       }
     }
 
-    // =========================================================
-    // ЛИФТ В БЕТОННОЙ ШАХТЕ
-    // =========================================================
     function addRealisticShaftElevator(x, z, levels, facing = 'east') {
       const id = 'elev_' + elevators.length;
       const w = 4.6;
@@ -1800,9 +2040,6 @@
       }
     }
 
-    // =========================================================
-    // СОСТАВНЫЕ ДЕТАЛИЗИРОВАННЫЕ 3D-МОДЕЛИ + ИНТЕРАКТИВНЫЕ ОБЪЕКТЫ
-    // =========================================================
     function addDetailedComputerDesk(x, floorY, z, rotY = 0) {
       const woodMat = new THREE.MeshStandardMaterial({ color: 0x7c4d2b, roughness: 0.62 });
       const metalMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.45, metalness: 0.65 });
@@ -2019,7 +2256,7 @@
     }
 
     // =========================================================
-    // ПОСТРОЕНИЕ 3-Х КАРТ С БОГАТОЙ ДЕТАЛИЗАЦИЕЙ И УКРЫТИЯМИ
+    // ПОСТРОЕНИЕ 4-Х КАРТ (ВКЛЮЧАЯ ЗИМНЮЮ СТРОЙКУ ПО ФОТО!)
     // =========================================================
     function buildMegaMap(mapType) {
       while (mapGroup.children.length > 0) mapGroup.remove(mapGroup.children[0]);
@@ -2033,32 +2270,15 @@
       pickups = [];
       activeGadgets = [];
       darkShadowZones = [];
+      animatedCrane = null;
+      snowParticles = null;
 
       const useShadows = document.getElementById('cfg-shadows').value === 'high';
       renderer.shadowMap.enabled = useShadows;
 
       const BASEMENT_Y = -5.5;
       const SECOND_Y = 5.5;
-
-      const hemi = new THREE.HemisphereLight(0x93c5fd, 0x0f172a, 0.78);
-      mapGroup.add(hemi);
-
-      const sun = new THREE.DirectionalLight(0xf8fafc, 0.7);
-      sun.position.set(45, 80, 40);
-      if (useShadows) {
-        sun.castShadow = true;
-        sun.shadow.mapSize.width = 1024;
-        sun.shadow.mapSize.height = 1024;
-        sun.shadow.camera.near = 10;
-        sun.shadow.camera.far = 190;
-        const d = 70;
-        sun.shadow.camera.left = -d;
-        sun.shadow.camera.right = d;
-        sun.shadow.camera.top = d;
-        sun.shadow.camera.bottom = -d;
-        sun.shadow.bias = -0.0008;
-      }
-      mapGroup.add(sun);
+      const THIRD_Y = 11.0;
 
       const addCeilingLamp = (lx, ly, lz, color = 0xfef3c7) => {
         const bulb = new THREE.Mesh(
@@ -2069,9 +2289,210 @@
         mapGroup.add(bulb);
       };
 
-      if (mapType === 'school') {
-        scene.background = new THREE.Color(0x090d16);
-        scene.fog = new THREE.FogExp2(0x090d16, 0.0105);
+      // =======================================================
+      // КАРТА 1: ЗИМНЯЯ СТРОЙКА (ВОССОЗДАНА ПО ФОТОГРАФИИ)
+      // =======================================================
+      if (mapType === 'construction') {
+        MAP_LIMIT = 72;
+        scene.background = new THREE.Color(0xcbd5e1); // Пасмурное зимнее небо как на фото
+        scene.fog = new THREE.FogExp2(0xcbd5e1, 0.0055);
+
+        const hemi = new THREE.HemisphereLight(0xf8fafc, 0x475569, 1.05);
+        mapGroup.add(hemi);
+
+        const sun = new THREE.DirectionalLight(0xffffff, 0.72);
+        sun.position.set(55, 95, 50);
+        if (useShadows) {
+          sun.castShadow = true;
+          sun.shadow.mapSize.width = 1024;
+          sun.shadow.mapSize.height = 1024;
+          sun.shadow.camera.near = 10;
+          sun.shadow.camera.far = 230;
+          const d = 85;
+          sun.shadow.camera.left = -d; sun.shadow.camera.right = d;
+          sun.shadow.camera.top = d; sun.shadow.camera.bottom = -d;
+        }
+        mapGroup.add(sun);
+
+        // Окружающий зимний город за забором стройки!
+        buildSurroundingCity(true);
+
+        mapSpawns = {
+          seeker: [0, 0, 32],
+          hiders: [
+            [-36, 0, -34], [36, 0, -34], [-36, SECOND_Y, -34], [36, SECOND_Y, -34],
+            [-28, THIRD_Y, -34], [28, THIRD_Y, -34], [-48, 0, 44], [48, 0, 44]
+          ]
+        };
+
+        const snowGround = createRealisticMaterial('#f1f5f9', '#e2e8f0', 36, 36, 0.94);
+        const rawConcrete = createRealisticMaterial('#64748b', '#475569', 26, 26, 0.88);
+        const concreteWall = createWallMaterial('#94a3b8', '#475569', 8);
+        const timberMat = new THREE.MeshStandardMaterial({ color: 0xb45309, roughness: 0.85 });
+        const brickHouseMat = createWallMaterial('#9a3412', '#7c2d12', 4);
+        const fenceMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.6, metalness: 0.4 });
+        const asphaltRoad = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.85 });
+
+        // Забор стройплощадки по периметру +-74м
+        addBox(0, 1.5, -74, 148, 3.0, 0.6, fenceMat);
+        addBox(0, 1.5, 74, 148, 3.0, 0.6, fenceMat);
+        addBox(-74, 1.5, 0, 0.6, 3.0, 148, fenceMat);
+        addBox(74, 1.5, 0, 0.6, 3.0, 148, fenceMat);
+
+        // Заснеженный двор стройки (148x148)
+        addBox(0, -0.25, 0, 148, 0.5, 148, snowGround, true, true);
+
+        // Асфальтовая подъездная дорога перед стройкой (как на фото снизу слева)
+        addBox(0, -0.21, 38, 144, 0.1, 11, asphaltRoad, false, false);
+        addBox(-34, -0.21, 56, 10, 0.1, 34, asphaltRoad, false, false);
+
+        // -------------------------------------------------------------
+        // 4-ЭТАЖНЫЙ СТРОЯЩИЙСЯ МОНОЛИТНЫЙ ДОМ (ТОЧНО КАК НА ФОТО!)
+        // Расположен в северной части площадки: X от -52 до +52, Z от -58 до -18
+        // -------------------------------------------------------------
+        const bW = 104, bD = 38, bZ = -38;
+        // 1 этаж (бетонный пол), 2 этаж (+5.5), 3 этаж (+11.0), 4 этаж/кровля (+16.5)
+        addBox(0, -0.2, bZ, bW, 0.5, bD, rawConcrete, true, true);
+
+        // 2-й и 3-й этажи с проёмами под лестницы
+        addBox(-24, SECOND_Y - 0.25, bZ, 52, 0.5, bD, rawConcrete, true, true);
+        addBox(28, SECOND_Y - 0.25, bZ, 44, 0.5, bD, rawConcrete, true, true);
+        addBox(2, SECOND_Y - 0.25, bZ - 11, 8, 0.5, 16, rawConcrete, true, true);
+
+        addBox(-24, THIRD_Y - 0.25, bZ, 52, 0.5, bD, rawConcrete, true, true);
+        addBox(28, THIRD_Y - 0.25, bZ, 44, 0.5, bD, rawConcrete, true, true);
+        addBox(2, THIRD_Y - 0.25, bZ - 11, 8, 0.5, 16, rawConcrete, true, true);
+
+        // Крыша (4-й уровень +16.5)
+        addBox(0, 16.5, bZ, bW + 1.2, 0.5, bD + 1.2, rawConcrete, true, true);
+
+        // Задняя и боковые монолитные стены строящегося дома
+        addBox(0, 8.2, bZ - bD / 2, bW, 16.5, 0.8, concreteWall);
+        addBox(-bW / 2, 8.2, bZ, 0.8, 16.5, bD, concreteWall);
+        addBox(bW / 2, 8.2, bZ, 0.8, 16.5, bD, concreteWall);
+
+        // Секционные несущие бетонные пилоны и перегородки квартир (как на фото!)
+        [-40, -24, -8, 10, 26, 40].forEach(px => {
+          // Пилоны по фасаду (Z = -19) и в глубине
+          addBox(px, 8.2, bZ + bD / 2 - 0.4, 1.4, 16.5, 1.4, concreteWall);
+          addBox(px, 8.2, bZ, 1.2, 16.5, 6.5, concreteWall);
+          // Деревянные защитные перила на открытых пролётах каждого этажа (как на фото!)
+          [0, SECOND_Y, THIRD_Y, 16.5].forEach(fy => {
+            addBox(px - 7.5, fy + 1.05, bZ + bD / 2 - 0.2, 13.5, 0.16, 0.16, timberMat);
+            addBox(px - 7.5, fy + 0.55, bZ + bD / 2 - 0.2, 13.5, 0.16, 0.16, timberMat);
+          });
+        });
+
+        // Внутренние квартиры-лабиринты на 1, 2 и 3 этажах (много комнат и укрытий!)
+        [0, SECOND_Y, THIRD_Y].forEach(fy => {
+          addWallWithFittedDoor(-32, fy, bZ - 6, 36, 5.2, 0.7, 'x', -8, 2.8, 3.5, concreteWall, 0x92400e);
+          addWallWithFittedDoor(28, fy, bZ - 6, 42, 5.2, 0.7, 'x', 8, 2.8, 3.5, concreteWall, 0x92400e);
+          addPalletAndMaterials(-44, fy, bZ - 12);
+          addPalletAndMaterials(44, fy, bZ - 12);
+          addPalletAndMaterials(-16, fy, bZ + 8);
+          addPalletAndMaterials(18, fy, bZ + 8);
+          addBarrelCluster(-34, fy, bZ + 10);
+          addBarrelCluster(34, fy, bZ + 10);
+          addInteractiveHidingLocker(-48, fy, bZ - 15, 0);
+          addInteractiveHidingLocker(48, fy, bZ - 15, 0);
+        });
+
+        // Открытые строительные лестницы между 1, 2 и 3 этажами + грузовой лифт-подъёмник
+        addOpenStaircase(2, bZ + 4, 4.6, 16, 0, SECOND_Y, 'z', -1, rawConcrete);
+        addOpenStaircase(2, bZ + 4, 4.6, 16, SECOND_Y, THIRD_Y, 'z', -1, rawConcrete);
+        addRealisticShaftElevator(-55, bZ, [0, SECOND_Y, THIRD_Y], 'east');
+
+        // -------------------------------------------------------------
+        // ОГРОМНЫЙ БАШЕННЫЙ КРАН (КАК В ЦЕНТРЕ ФОТО!)
+        // -------------------------------------------------------------
+        addTowerCrane(4, 0, -14);
+
+        // -------------------------------------------------------------
+        // ЗЕЛЁНЫЙ ГРУЗОВИК-ДЛИННОМЕР С ПЛИТАМИ (КАК НА ФОТО СНИЗУ СЛЕВА!)
+        // -------------------------------------------------------------
+        addGreenFlatbedTruck(-22, 0, 38);
+        addParkedCar(-46, 0, 34, 0x0f172a);
+        addParkedCar(-42, 0, 44, 0x475569);
+
+        // -------------------------------------------------------------
+        // КИРПИЧНАЯ БУДКА / ПРОРАБСКАЯ (КАК НА ФОТО СПРАВА СНИЗУ!)
+        // -------------------------------------------------------------
+        addBox(46, 2.2, 24, 14, 4.4, 10, brickHouseMat);
+        addBox(46, 4.5, 24, 14.8, 0.35, 10.8, new THREE.MeshStandardMaterial({ color: 0x334155 }));
+        addWallWithFittedDoor(39, 0, 24, 10, 4.4, 0.6, 'z', 0, 2.4, 3.2, brickHouseMat, 0x451a03);
+        addDetailedComputerDesk(47, 0, 22, 0);
+        addDetailedSofa(47, 0, 27, 'x', 0x78350f);
+        addVendingMachine(37, 0, 17, 0xdc2626);
+        addInteractiveHidingLocker(51, 0, 20, -Math.PI / 2);
+
+        // -------------------------------------------------------------
+        // ДЕТСКАЯ / СПОРТИВНАЯ ПЛОЩАДКА С КАЧЕЛЯМИ И ЗАСНЕЖЕННЫЕ ДЕРЕВЬЯ (КАК НА ФОТО!)
+        // -------------------------------------------------------------
+        addPlaygroundSwingFrame(14, 0, 22);
+        addBench(6, 0, 16, 'x');
+        addBench(22, 0, 16, 'x');
+
+        // Строительные бытовки-контейнеры и склады в южной части (чтобы не было пусто!)
+        addBox(-52, 1.8, 12, 4.0, 3.6, 9.5, new THREE.MeshStandardMaterial({ color: 0x0369a1 }));
+        addBox(-52, 1.8, -4, 4.0, 3.6, 9.5, new THREE.MeshStandardMaterial({ color: 0xb45309 }));
+        addPalletAndMaterials(-36, 0, 12);
+        addPalletAndMaterials(28, 0, 46);
+        addIndustrialMachine(-12, 0, 56, 0xd97706);
+        addIndustrialMachine(18, 0, 56, 0x0369a1);
+        addBarrelCluster(0, 0, 48);
+
+        // Заснеженные сосны и берёзы во дворе (как на фото!)
+        [[-58, 22], [-56, 48], [-12, 20], [2, 24], [28, 18], [32, 32], [58, 6], [58, 46], [-24, 58]].forEach(([tx, tz]) => {
+          addRealisticTree(tx, 0, tz, true, true);
+        });
+
+        // Навигационные узлы для умных ботов
+        addNavNode(0, 0, 28); addNavNode(-30, 0, 28); addNavNode(30, 0, 28);
+        addNavNode(-30, 0, -4); addNavNode(30, 0, -4); addNavNode(0, 0, -24);
+        addNavNode(-32, 0, -46); addNavNode(32, 0, -46);
+        addNavNode(0, SECOND_Y, -24); addNavNode(-32, SECOND_Y, -46); addNavNode(32, SECOND_Y, -46);
+        addNavNode(0, THIRD_Y, -24); addNavNode(-32, THIRD_Y, -46); addNavNode(32, THIRD_Y, -46);
+
+        // Падающий лёгкий снежок!
+        const snowGeo = new THREE.BufferGeometry();
+        const snowCount = 750;
+        const snowPos = new Float32Array(snowCount * 3);
+        for (let i = 0; i < snowCount * 3; i += 3) {
+          snowPos[i] = (Math.random() - 0.5) * 150;
+          snowPos[i + 1] = Math.random() * 35;
+          snowPos[i + 2] = (Math.random() - 0.5) * 150;
+        }
+        snowGeo.setAttribute('position', new THREE.BufferAttribute(snowPos, 3));
+        snowParticles = new THREE.Points(snowGeo, new THREE.PointsMaterial({ color: 0xffffff, size: 0.28, transparent: true, opacity: 0.85 }));
+        mapGroup.add(snowParticles);
+
+        addPickup(-42, 0, -48, 'banana');
+        addPickup(42, 0, -48, 'disco');
+        addPickup(0, THIRD_Y, -46, 'invis');
+        addPickup(14, 0, 22, 'speed');
+        addPickup(-22, 0, 34, 'smoke');
+        addPickup(46, 0, 24, 'decoy');
+
+      } else if (mapType === 'school') {
+        MAP_LIMIT = 58;
+        scene.background = new THREE.Color(0x0f172a);
+        scene.fog = new THREE.FogExp2(0x0f172a, 0.0085);
+
+        const hemi = new THREE.HemisphereLight(0x93c5fd, 0x0f172a, 0.82);
+        mapGroup.add(hemi);
+        const sun = new THREE.DirectionalLight(0xf8fafc, 0.72);
+        sun.position.set(45, 80, 40);
+        if (useShadows) {
+          sun.castShadow = true;
+          sun.shadow.mapSize.width = 1024; sun.shadow.mapSize.height = 1024;
+          sun.shadow.camera.near = 10; sun.shadow.camera.far = 190;
+          const d = 70;
+          sun.shadow.camera.left = -d; sun.shadow.camera.right = d;
+          sun.shadow.camera.top = d; sun.shadow.camera.bottom = -d;
+        }
+        mapGroup.add(sun);
+
+        buildSurroundingCity(false);
 
         mapSpawns = {
           seeker: [0, 0, -28],
@@ -2093,7 +2514,6 @@
         addBox(-60, 3, 0, 1.4, 17, 118.6, darkBrick);
         addBox(60, 3, 0, 1.4, 17, 118.6, darkBrick);
 
-        // 1-й этаж
         addBox(0, -0.25, -49, 120, 0.5, 22, corridorFloor, true, true);
         addBox(0, -0.25, -28, 120, 0.5, 10, corridorFloor, true, true);
         addBox(0, -0.25, -35.5, 24, 0.5, 5, corridorFloor, true, true);
@@ -2106,7 +2526,6 @@
         addBox(43, -0.25, 21.5, 34, 0.5, 77, gymFloor, true, true);
         addBox(0, -0.25, 21.5, 52, 0.5, 77, courtyardGrass, true, true);
 
-        // 2-й этаж
         addBox(0, SECOND_Y - 0.25, -41.5, 120, 0.5, 37, corridorFloor, true, true);
         addBox(0, SECOND_Y - 0.25, -20, 52.4, 0.5, 6, corridorFloor, true, true);
         addBox(-45.9, SECOND_Y - 0.25, -20, 28.2, 0.5, 6, corridorFloor, true, true);
@@ -2115,7 +2534,6 @@
         addBox(-49.3, SECOND_Y - 0.25, 21.5, 21.4, 0.5, 77, woodParquet, true, true);
         addBox(-36, SECOND_Y - 0.25, -13, 5.2, 0.5, 8, woodParquet, true, true);
         addBox(-36, SECOND_Y - 0.25, 34.5, 5.2, 0.5, 51, woodParquet, true, true);
-
         addBox(27.7, SECOND_Y - 0.25, 21.5, 11.4, 0.5, 77, corridorFloor, true, true);
         addBox(49.3, SECOND_Y - 0.25, 21.5, 21.4, 0.5, 77, woodParquet, true, true);
         addBox(36, SECOND_Y - 0.25, -13, 5.2, 0.5, 8, woodParquet, true, true);
@@ -2131,7 +2549,7 @@
         addOpenStaircase(-18, -35.5, 4.6, 12, BASEMENT_Y, 0, 'x', 1, basementConcrete);
 
         addNavNode(0, 0, -28); addNavNode(-22, 0, -28); addNavNode(22, 0, -28);
-        addNavNode(-26, 0, 0); addNavNode(26, 0, 0); addNavNode(0, 0, 10);
+        addNavNode(-26, 0, 0); addNavNode(26, 0, 0); addNavNode(0, 0, 4);
         addNavNode(0, 0, 42); addNavNode(-42, 0, 35); addNavNode(42, 0, 35);
         addNavNode(0, SECOND_Y, -28); addNavNode(-28, SECOND_Y, -28); addNavNode(28, SECOND_Y, -28);
         addNavNode(-28, SECOND_Y, 15); addNavNode(28, SECOND_Y, 15); addNavNode(0, SECOND_Y, -46);
@@ -2144,7 +2562,6 @@
         addWallWithFittedDoor(-41, 0, -34, 38, 5.5, 0.8, 'x', 8, 2.8, 3.6, classWall, 0x78350f);
         addWallWithFittedDoor(41, 0, -34, 38, 5.5, 0.8, 'x', -8, 2.8, 3.6, classWall, 0x78350f);
 
-        // Классы 1 этажа + новые детали (глобус, книжные шкафы, проектор)
         addBox(-42, 2.3, -58.9, 7.5, 2.4, 0.15, chalkboardMat, false);
         addBox(-42, 4.2, -58.9, 6.0, 0.9, 0.2, createSignMaterial('КАБИНЕТ ИНФОРМАТИКИ', '#1e3a8a', '#f8fafc'), false);
         addWaterCoolerAndTrash(-56, 0, -56);
@@ -2163,7 +2580,6 @@
           addDetailedComputerDesk(48, 0, pz, 0);
         });
 
-        // Кабинет директора
         addWallWithFittedDoor(0, 0, -34, 24, 5.5, 0.8, 'x', 0, 2.8, 3.6, classWall, 0x451a03);
         addBox(0, 4.4, -33.3, 6.0, 0.9, 0.2, createSignMaterial('КАБИНЕТ ДИРЕКТОРА', '#451a03', '#fde047'), false);
         addDetailedComputerDesk(0, 0, -52, 0);
@@ -2172,41 +2588,37 @@
         addPlantPot(-9, 0, -56);
         addInteractiveHidingLocker(9, 0, -56, 0);
 
-        // Спортзал с разметкой, щитами, матами и шведской стенкой
         addBox(41, 4.4, -16.3, 8.0, 1.1, 0.2, createSignMaterial('СПОРТИВНЫЙ ЗАЛ', '#9a3412', '#fef08a'), false);
         addBox(41, 3.6, 58.2, 2.6, 1.8, 0.2, new THREE.MeshStandardMaterial({ color: 0xf8fafc }), false);
         addBox(41, 3.0, 57.2, 1.1, 0.1, 1.1, new THREE.MeshStandardMaterial({ color: 0xf97316 }), false);
-        addBox(41, 3.6, -15.2, 2.6, 1.8, 0.2, new THREE.MeshStandardMaterial({ color: 0xf8fafc }), false);
-        addBox(41, 3.0, -14.2, 1.1, 0.1, 1.1, new THREE.MeshStandardMaterial({ color: 0xf97316 }), false);
         addBox(52, 0.25, 35, 6.0, 0.5, 10.0, new THREE.MeshStandardMaterial({ color: 0x1d4ed8 }));
         addBox(52, 0.25, 12, 6.0, 0.5, 8.0, new THREE.MeshStandardMaterial({ color: 0xb91c1c }));
         addBench(25, 0, 28, 'z');
         addBench(25, 0, 42, 'z');
         addInteractiveHidingLocker(56, 0, 18, -Math.PI / 2);
-        addInteractiveHidingLocker(-56, 0, 25, Math.PI / 2);
 
-        // Столовая + раздаточная стойка
         addBox(-41, 4.4, -16.3, 8.0, 1.1, 0.2, createSignMaterial('ШКОЛЬНАЯ СТОЛОВАЯ', '#065f46', '#fef08a'), false);
         addVendingMachine(-25, 0, 15, 0xdc2626);
         addVendingMachine(-25, 0, 18, 0x0284c7);
         addBox(-52, 0.55, 50, 12, 1.1, 2.2, new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.7, roughness: 0.3 }));
         [25, 35, 45].forEach(cz => addDetailedComputerDesk(-42, 0, cz, 0));
 
-        // Школьный двор (беседка, деревья, скамейки)
-        addBox(0, 3.6, 22, 9.0, 0.3, 9.0, new THREE.MeshStandardMaterial({ color: 0x78350f }));
-        [[-4, 18], [4, 18], [-4, 26], [4, 26]].forEach(([px, pz]) => {
+        // Насыщенный школьный двор (беседка, спортплощадка, теплица, деревья — нет пустых зон!)
+        addBox(0, 3.6, 18, 9.0, 0.3, 9.0, new THREE.MeshStandardMaterial({ color: 0x78350f }));
+        [[-4, 14], [4, 14], [-4, 22], [4, 22]].forEach(([px, pz]) => {
           addBox(px, 1.8, pz, 0.35, 3.6, 0.35, new THREE.MeshStandardMaterial({ color: 0x451a03 }));
         });
-        addDetailedSofa(0, 0, 22, 'x', 0x065f46);
+        addDetailedSofa(0, 0, 18, 'x', 0x065f46);
+        addPlaygroundSwingFrame(0, 0, 38);
+        addBox(-14, 1.6, 48, 8.0, 3.2, 12.0, new THREE.MeshStandardMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.35 }));
+        addRealisticTree(-14, 0, 4, false, true);
+        addRealisticTree(14, 0, 4, false, true);
+        addRealisticTree(-14, 0, 28, false, true);
+        addRealisticTree(14, 0, 28, false, true);
 
         addSchoolLockerRow(-20, 0, -45, 12, 'z', 1);
         addSchoolLockerRow(20, 0, -45, 12, 'z', -1);
-        [[-8, 5], [8, 5], [-8, 38], [8, 38]].forEach(([tx, tz]) => {
-          addPlantPot(tx, 0, tz);
-          addBench(tx + 3, 0, tz, 'z');
-        });
 
-        // 2-й этаж — Библиотека и компьютерный зал
         addWallWithFittedDoor(0, SECOND_Y, -32, 50, 5.5, 0.8, 'x', 0, 3.0, 3.6, schoolWall, 0x1e3a8a);
         addBox(0, SECOND_Y + 4.4, -31.3, 7.0, 0.9, 0.2, createSignMaterial('БИБЛИОТЕКА', '#1e3a8a', '#fef08a'), false);
         [-16, -8, 0, 8, 16].forEach(bx => {
@@ -2214,36 +2626,47 @@
           addBookshelf(bx, SECOND_Y, -42, 'z');
         });
         addDetailedSofa(0, SECOND_Y, -36, 'x', 0x1e3a8a);
-        addDetailedComputerDesk(-48, SECOND_Y, 10, 0);
-        addDetailedComputerDesk(48, SECOND_Y, 10, Math.PI);
         addInteractiveHidingLocker(-54, SECOND_Y, 48, 0);
         addInteractiveHidingLocker(54, SECOND_Y, 48, Math.PI);
 
-        // Подвал / Котельная
         addWallWithFittedDoor(0, BASEMENT_Y, -24, 60, 5.3, 0.9, 'x', 0, 3.2, 3.8, darkBrick, 0x7f1d1d);
-        addBox(0, BASEMENT_Y + 4.2, -23.3, 7.0, 0.9, 0.2, createSignMaterial('КОТЕЛЬНАЯ / АРХИВ', '#7f1d1d', '#fca5a5'), false);
         const pipeMat = new THREE.MeshStandardMaterial({ color: 0x713f12, roughness: 0.45, metalness: 0.7 });
         [[-18, -42], [18, -42], [-25, 25], [25, 25]].forEach(([bx, bz]) => {
           addBox(bx, BASEMENT_Y + 1.8, bz, 5.5, 3.6, 3.5, pipeMat);
           darkShadowZones.push({ x: bx, y: BASEMENT_Y, z: bz, r: 3.6 });
         });
         addBarrelCluster(-10, BASEMENT_Y, -45);
-        addBarrelCluster(12, BASEMENT_Y, 32);
         addInteractiveHidingLocker(0, BASEMENT_Y, -54, 0);
 
         addCeilingLamp(0, 5.1, -28); addCeilingLamp(-42, 5.1, -45); addCeilingLamp(42, 5.1, -45);
-        addCeilingLamp(42, 5.1, 32); addCeilingLamp(-42, 5.1, 32);
 
         addPickup(-52, 0, -52, 'banana');
         addPickup(52, 0, 50, 'disco');
         addPickup(0, SECOND_Y, -48, 'invis');
-        addPickup(0, 0, 20, 'speed');
+        addPickup(0, 0, 18, 'speed');
         addPickup(0, BASEMENT_Y, -42, 'smoke');
         addPickup(-35, 0, 20, 'decoy');
 
       } else if (mapType === 'mall') {
-        scene.background = new THREE.Color(0x090d16);
-        scene.fog = new THREE.FogExp2(0x090d16, 0.0105);
+        MAP_LIMIT = 58;
+        scene.background = new THREE.Color(0x0f172a);
+        scene.fog = new THREE.FogExp2(0x0f172a, 0.0085);
+
+        const hemi = new THREE.HemisphereLight(0x93c5fd, 0x0f172a, 0.85);
+        mapGroup.add(hemi);
+        const sun = new THREE.DirectionalLight(0xf8fafc, 0.72);
+        sun.position.set(45, 80, 40);
+        if (useShadows) {
+          sun.castShadow = true;
+          sun.shadow.mapSize.width = 1024; sun.shadow.mapSize.height = 1024;
+          sun.shadow.camera.near = 10; sun.shadow.camera.far = 190;
+          const d = 70;
+          sun.shadow.camera.left = -d; sun.shadow.camera.right = d;
+          sun.shadow.camera.top = d; sun.shadow.camera.bottom = -d;
+        }
+        mapGroup.add(sun);
+
+        buildSurroundingCity(false);
 
         mapSpawns = {
           seeker: [0, 0, 14],
@@ -2302,59 +2725,49 @@
         addNavNode(-22, SECOND_Y, 0); addNavNode(22, SECOND_Y, 0); addNavNode(0, SECOND_Y, -34); addNavNode(0, SECOND_Y, 34);
         addNavNode(0, BASEMENT_Y, 0); addNavNode(-25, BASEMENT_Y, 0); addNavNode(25, BASEMENT_Y, 0);
 
-        // Бутик одежды + примерочные
         addBox(-42, 2.75, -24, 36, 5.5, 0.8, boutiqueWall);
         addWallWithFittedDoor(-24, 0, -42, 36, 5.5, 0.8, 'z', 8, 3.4, 3.8, boutiqueWall, 0x0284c7);
         addBox(-23.4, 4.4, -34, 0.2, 1.0, 6.0, createSignMaterial('МОДНАЯ ОДЕЖДА', '#0369a1', '#f8fafc'), false);
         [-48, -40, -32].forEach(rx => addBox(rx, 0.9, -45, 0.45, 1.8, 5.5, rackMat));
         addDetailedSofa(-42, 0, -30, 'x', 0x0284c7);
-        addPlantPot(-28, 0, -55);
         addInteractiveHidingLocker(-55, 0, -54, 0);
-        addInteractiveHidingLocker(-51, 0, -54, 0);
 
-        // Магазин электроники
         addBox(42, 2.75, -24, 36, 5.5, 0.8, boutiqueWall);
         addWallWithFittedDoor(24, 0, -42, 36, 5.5, 0.8, 'z', 8, 3.4, 3.8, boutiqueWall, 0x6d28d9);
         addBox(23.4, 4.4, -34, 0.2, 1.0, 6.0, createSignMaterial('ЭЛЕКТРОНИКА', '#5b21b6', '#f8fafc'), false);
         [32, 42, 52].forEach(sx => addDetailedComputerDesk(sx, 0, -45, 0));
         addInteractiveHidingLocker(55, 0, -54, 0);
 
-        // Кинотеатр 3D
         addWallWithFittedDoor(-24, 0, 0, 48, 5.5, 0.8, 'z', 0, 3.4, 3.8, boutiqueWall, 0xbe123c);
         addBox(-23.4, 4.4, 0, 0.2, 1.0, 6.0, createSignMaterial('КИНОТЕАТР 3D', '#9f1239', '#fef08a'), false);
-        addBox(-58.8, 2.8, 0, 0.2, 4.2, 16.0, new THREE.MeshStandardMaterial({ color: 0xe0f2fe, emissive: 0x0284c7, emissiveIntensity: 0.45 }), false);
         [-48, -42, -36, -30].forEach(cx => addDetailedSofa(cx, 0, 0, 'z', 0xbe123c));
         addVendingMachine(-27, 0, -18, 0xbe123c);
 
-        // Спорт и отдых
         addWallWithFittedDoor(24, 0, 0, 48, 5.5, 0.8, 'z', 0, 3.4, 3.8, boutiqueWall, 0x047857);
         addBox(23.4, 4.4, 0, 0.2, 1.0, 6.0, createSignMaterial('СПОРТ И ОТДЫХ', '#065f46', '#f8fafc'), false);
         [34, 44, 52].forEach(sx => addBox(sx, 1.1, 0, 1.2, 2.2, 10.0, rackMat));
-        addPlantPot(28, 0, 18);
 
-        // Супермаркет
         addBox(-42, 2.75, 24, 36, 5.5, 0.8, boutiqueWall);
         addWallWithFittedDoor(-24, 0, 42, 36, 5.5, 0.8, 'z', -8, 3.4, 3.8, boutiqueWall, 0xd97706);
-        addBox(-23.4, 4.4, 34, 0.2, 1.0, 6.0, createSignMaterial('СУПЕРМАРКЕТ', '#b45309', '#f8fafc'), false);
         [-50, -42, -34].forEach(sx => addBox(sx, 1.25, 44, 1.2, 2.5, 11.0, counterMat));
 
-        // Книги и игры
         addBox(42, 2.75, 24, 36, 5.5, 0.8, boutiqueWall);
         addWallWithFittedDoor(24, 0, 42, 36, 5.5, 0.8, 'z', -8, 3.4, 3.8, boutiqueWall, 0x1d4ed8);
-        addBox(23.4, 4.4, 34, 0.2, 1.0, 6.0, createSignMaterial('КНИГИ И ИГРЫ', '#1e40af', '#f8fafc'), false);
         [34, 42, 50].forEach(bx => addBookshelf(bx, 0, 44, 'z'));
 
-        // Центральный фонтан атриума
+        // Насыщенный атриум ТЦ (фонтан, торговые островки, фотобудки, диваны — никаких пустырей!)
         addBox(0, 0.4, 0, 5.6, 0.8, 5.6, counterMat);
-        addBox(0, 0.82, 0, 4.8, 0.12, 4.8, new THREE.MeshStandardMaterial({ color: 0x0284c7, emissive: 0x0369a1, emissiveIntensity: 0.7 }), false);
         addBox(0, 1.5, 0, 1.6, 1.8, 1.6, new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 0.8 }));
+        // Торговые островки-кофейни в холлах
+        addBox(-10, 0.55, -24, 5.5, 1.1, 3.5, counterMat);
+        addBox(10, 0.55, 24, 5.5, 1.1, 3.5, counterMat);
+        addDetailedSofa(-8, 0, 18, 'x', 0x0369a1);
+        addDetailedSofa(8, 0, -18, 'x', 0xbe123c);
         [[-8, -8], [8, -8], [-8, 8], [8, 8]].forEach(([px, pz]) => addPlantPot(px, 0, pz));
         addVendingMachine(-20, 0, -20, 0xdc2626);
         addVendingMachine(20, 0, 20, 0x0284c7);
 
-        // 2-й этаж — Фудкорт
         addBox(0, SECOND_Y + 0.65, -55, 42, 1.3, 2.2, counterMat);
-        addBox(0, SECOND_Y + 3.8, -56, 14, 1.2, 0.3, createSignMaterial('ФУДКОРТ / БУРГЕРЫ', '#b45309', '#fef08a'), false);
         [-22, -11, 0, 11, 22].forEach(fx => {
           addDetailedComputerDesk(fx, SECOND_Y, -44, 0);
           addDetailedComputerDesk(fx, SECOND_Y, 44, Math.PI);
@@ -2362,7 +2775,6 @@
         addInteractiveHidingLocker(-52, SECOND_Y, -52, 0);
         addInteractiveHidingLocker(52, SECOND_Y, 52, Math.PI);
 
-        // Подземный паркинг + колонны и машины
         [[-44, -40], [-44, 40], [44, -40], [44, 40], [-24, 40], [24, 40], [-24, -40], [24, -40]].forEach(([cx, cz], idx) => {
           const cols = [0x1d4ed8, 0xb91c1c, 0xe2e8f0, 0xd97706];
           addParkedCar(cx, BASEMENT_Y, cz, cols[idx % cols.length]);
@@ -2373,7 +2785,6 @@
         addInteractiveHidingLocker(0, BASEMENT_Y, 54, Math.PI);
 
         addCeilingLamp(0, 5.1, 14); addCeilingLamp(-42, 5.1, -42); addCeilingLamp(42, 5.1, -42);
-        addCeilingLamp(-42, 5.1, 42); addCeilingLamp(42, 5.1, 42);
 
         addPickup(-52, 0, -40, 'banana');
         addPickup(52, 0, 40, 'disco');
@@ -2383,8 +2794,25 @@
         addPickup(0, 0, 22, 'decoy');
 
       } else {
-        scene.background = new THREE.Color(0x06080d);
-        scene.fog = new THREE.FogExp2(0x06080d, 0.011);
+        MAP_LIMIT = 58;
+        scene.background = new THREE.Color(0x090d16);
+        scene.fog = new THREE.FogExp2(0x090d16, 0.0085);
+
+        const hemi = new THREE.HemisphereLight(0x93c5fd, 0x0f172a, 0.8);
+        mapGroup.add(hemi);
+        const sun = new THREE.DirectionalLight(0xf8fafc, 0.72);
+        sun.position.set(45, 80, 40);
+        if (useShadows) {
+          sun.castShadow = true;
+          sun.shadow.mapSize.width = 1024; sun.shadow.mapSize.height = 1024;
+          sun.shadow.camera.near = 10; sun.shadow.camera.far = 190;
+          const d = 70;
+          sun.shadow.camera.left = -d; sun.shadow.camera.right = d;
+          sun.shadow.camera.top = d; sun.shadow.camera.bottom = -d;
+        }
+        mapGroup.add(sun);
+
+        buildSurroundingCity(false);
 
         mapSpawns = {
           seeker: [0, 0, -42],
@@ -2440,10 +2868,8 @@
         addNavNode(-42, SECOND_Y, 0); addNavNode(42, SECOND_Y, 0); addNavNode(0, SECOND_Y, -24); addNavNode(0, SECOND_Y, 24);
         addNavNode(0, BASEMENT_Y, 0); addNavNode(-35, BASEMENT_Y, -35); addNavNode(35, BASEMENT_Y, 35);
 
-        // Диспетчерская
         addBox(-42, 2.75, -24, 36, 5.5, 0.8, steelWall);
         addWallWithFittedDoor(-24, 0, -42, 36, 5.5, 0.8, 'z', 8, 3.2, 3.8, steelWall, 0x0369a1);
-        addBox(-23.4, 4.4, -34, 0.2, 1.0, 6.0, createSignMaterial('ДИСПЕТЧЕРСКАЯ', '#0369a1', '#f8fafc'), false);
         addDetailedComputerDesk(-46, 0, -48, 0);
         addDetailedComputerDesk(-36, 0, -48, 0);
         addDetailedSofa(-42, 0, -30, 'x', 0x0369a1);
@@ -2451,23 +2877,24 @@
         addVendingMachine(-27, 0, -54, 0x0369a1);
         addInteractiveHidingLocker(-55, 0, -54, 0);
 
-        // Раздевалка цеха
         addBox(42, 2.75, 24, 36, 5.5, 0.8, steelWall);
         addWallWithFittedDoor(24, 0, 42, 36, 5.5, 0.8, 'z', -8, 3.2, 3.8, steelWall, 0x78350f);
-        addBox(23.4, 4.4, 34, 0.2, 1.0, 6.0, createSignMaterial('РАЗДЕВАЛКА ЦЕХА', '#78350f', '#fef08a'), false);
         addSchoolLockerRow(34, 0, 42, 10, 'z', 1);
         addSchoolLockerRow(46, 0, 42, 10, 'z', -1);
         addBench(40, 0, 42, 'z');
         addInteractiveHidingLocker(55, 0, 54, Math.PI);
 
-        // Промышленный цех + мостовой кран и бочки
+        // Плотный промышленный цех-лабиринт (станки, контейнеры, фура, погрузчики, бочки)
         addBox(0, 9.8, 0, 48, 0.7, 2.2, yellowRail, false);
         addIndustrialMachine(-12, 0, -14, 0x0369a1);
         addIndustrialMachine(12, 0, -14, 0xb45309);
         addIndustrialMachine(-12, 0, 14, 0x047857);
         addIndustrialMachine(12, 0, 14, 0x9f1239);
+        addGreenFlatbedTruck(0, 0, 26);
         addBarrelCluster(-22, 0, 0);
         addBarrelCluster(22, 0, 0);
+        addPalletAndMaterials(-14, 0, -34);
+        addPalletAndMaterials(14, 0, -34);
 
         addBox(-44, 2.0, 22, 3.4, 4.0, 8.0, contBlue);
         addBox(-44, 2.0, 38, 3.4, 4.0, 8.0, contRed);
@@ -2476,7 +2903,7 @@
 
         [-20, 0, 20].forEach(rx => {
           addBox(rx, 2.2, -52, 2.4, 4.4, 7.0, rackSteel);
-          addBox(rx, 2.2, 34, 2.4, 4.4, 6.5, rackSteel);
+          addBox(rx, 2.2, 42, 2.4, 4.4, 6.5, rackSteel);
         });
 
         addDetailedComputerDesk(-48, SECOND_Y, -24, 0);
@@ -2484,7 +2911,6 @@
         addInteractiveHidingLocker(-54, SECOND_Y, 48, 0);
         addInteractiveHidingLocker(54, SECOND_Y, -48, Math.PI);
 
-        // Подземный бункер
         addWallWithFittedDoor(0, BASEMENT_Y, -22, 84, 5.3, 0.9, 'x', -18, 3.2, 3.8, bunkerWall, 0x7f1d1d);
         addWallWithFittedDoor(0, BASEMENT_Y, 22, 84, 5.3, 0.9, 'x', 18, 3.2, 3.8, bunkerWall, 0x1e3a8a);
         addWallWithFittedDoor(-22, BASEMENT_Y, 0, 44, 5.3, 0.9, 'z', 0, 3.2, 3.8, bunkerWall, 0x78350f);
@@ -2495,7 +2921,6 @@
         addInteractiveHidingLocker(0, BASEMENT_Y, 0, 0);
 
         addCeilingLamp(0, 5.1, 0); addCeilingLamp(-42, 5.1, -42); addCeilingLamp(42, 5.1, 42);
-        addCeilingLamp(0, BASEMENT_Y + 4.8, 0);
 
         addPickup(-48, 0, -45, 'banana');
         addPickup(48, 0, 45, 'disco');
@@ -2515,7 +2940,7 @@
     }
 
     // =========================================================
-    // 4. СМАРТФОН В 3D-РУКЕ — ЖЕЛЕЗОБЕТОННЫЕ ОБРАБОТЧИКИ КЛИКОВ/ТАЧЕЙ
+    // 4. СМАРТФОН В 3D-РУКЕ
     // =========================================================
     let mediaRecorder = null;
     let audioChunks = [];
@@ -2685,8 +3110,8 @@
 
       const angle = Math.random() * Math.PI * 2;
       const dist = 10 + Math.random() * 8;
-      const fx = Math.max(-55, Math.min(55, localPlayer.pos.x + Math.cos(angle) * dist));
-      const fz = Math.max(-55, Math.min(55, localPlayer.pos.z + Math.sin(angle) * dist));
+      const fx = Math.max(-MAP_LIMIT + 3, Math.min(MAP_LIMIT - 3, localPlayer.pos.x + Math.cos(angle) * dist));
+      const fz = Math.max(-MAP_LIMIT + 3, Math.min(MAP_LIMIT - 3, localPlayer.pos.z + Math.sin(angle) * dist));
       spawnWorldGadget('decoy', fx, localPlayer.pos.y, fz, true);
       AudioSys.fartComedy();
       showToast('💨 Звуковая ловушка сработала в соседнем углу!', '#38bdf8');
@@ -2714,7 +3139,7 @@
         if (sEnt) seekerPos = { x: sEnt.x, y: sEnt.y, z: sEnt.z };
       }
       if (seekerPos) {
-        const fl = seekerPos.y < -2 ? 'Подвал (-1)' : (seekerPos.y > 3 ? '2-й этаж' : '1-й этаж');
+        const fl = seekerPos.y < -2 ? 'Подвал (-1)' : (seekerPos.y > 8.5 ? '3-й этаж' : (seekerPos.y > 3 ? '2-й этаж' : '1-й этаж'));
         const dist = Math.round(Math.hypot(seekerPos.x - localPlayer.pos.x, seekerPos.z - localPlayer.pos.z));
         AudioSys.pickup();
         showToast(`📡 РАДАР: Водящий сейчас — ${fl} (дистанция ~${dist}м)`, '#38bdf8');
@@ -2797,7 +3222,7 @@
       }
       AudioSys.elevator();
       if (sync) {
-        const names = { '-5.5': 'Подвал (-1)', '0': '1-й этаж', '5.5': '2-й этаж' };
+        const names = { '-5.5': 'Подвал (-1)', '0': '1-й этаж', '5.5': '2-й этаж', '11': '3-й этаж' };
         showToast(`🛗 Двери закрываются. Лифт едет на: ${names[String(el.targetY)] || 'следующий этаж'}`, '#38bdf8');
         if (isHost) broadcast({ type: 'elevator_trigger', elevId: el.id, targetY: el.targetY });
         else sendToHost({ type: 'elevator_trigger', elevId: el.id, targetY: el.targetY });
@@ -2945,7 +3370,7 @@
         prop.active = !prop.active;
         prop.screenMesh.material.emissiveIntensity = prop.active ? 0.5 : 0.0;
         AudioSys.pickup();
-        showToast(prop.active ? '🖥 Монитор включён' : '🖥 Монитор выключен (меньше света в комнате)', '#38bdf8');
+        showToast(prop.active ? '🖥 Монитор включён' : '🖥 Монитор выключен', '#38bdf8');
       }
     }
 
@@ -2980,7 +3405,7 @@
           activateElevator(el.id);
           return;
         } else if (nearCallBtn) {
-          const myFloorY = localPlayer.pos.y < -2.5 ? -5.5 : (localPlayer.pos.y > 2.5 ? 5.5 : 0);
+          const myFloorY = getFloorSnapY(localPlayer.pos.y);
           activateElevator(el.id, myFloorY);
           return;
         }
@@ -2994,7 +3419,7 @@
     }
 
     // =========================================================
-    // 6. 3D-ПЕРСОНАЖИ (С ВИДИМЫМ СМАРТФОНОМ В РУКЕ!) И УМНЫЙ ЧЕЛОВЕЧНЫЙ AI
+    // 6. 3D-ПЕРСОНАЖИ И УМНЫЙ ЧЕЛОВЕЧНЫЙ AI
     // =========================================================
     let gameActive = false;
     let gamePhase = 'idle';
@@ -3254,7 +3679,7 @@
       AudioSys.init();
 
       const allParticipants = lobbyPlayers.map(p => ({ id: p.id, name: p.name, isBot: false }));
-      const botNames = ['Тень', 'Призрак', 'Ниндзя', 'Фантом', 'Сталкер', 'Хамелеон', 'Шёпот', 'Ворон', 'Крот', 'Сумрак', 'Лис', 'Сова'];
+      const botNames = ['Тень', 'Призрак', 'Ниндзя', 'Фантом', 'Сталкер', 'Хамелеон', 'Шёпот', 'Ворон', 'Крот', 'Сумрак', 'Лис', 'Сова', 'Кобра', 'Барс'];
       for (let i = 0; i < matchConfig.botCount; i++) {
         allParticipants.push({ id: 'bot_' + i, name: botNames[i % botNames.length] + ' [AI]', isBot: true });
       }
@@ -3347,13 +3772,13 @@
         roleBadge.className = 'role-pill role-seeker';
         catchBtn.classList.remove('hidden');
         stealthInd.classList.add('hidden');
-        showToast('Ты ВОДЯЩИЙ! Обыскивай комнаты, столы и шкафы!', '#f43f5e');
+        showToast('Ты ВОДЯЩИЙ! Обыскивай этажи, стройплощадку и укрытия!', '#f43f5e');
       } else {
         roleBadge.textContent = 'ПРЯЧУЩИЙСЯ';
         roleBadge.className = 'role-pill role-hider';
         catchBtn.classList.add('hidden');
         stealthInd.classList.remove('hidden');
-        showToast('Прячься под столами [C], в шкафах [E] и пранкуй Воду по телефону [T]!', '#10b981');
+        showToast('Прячься за укрытиями [C], в шкафах [E] и звони Воде по телефону [T]!', '#10b981');
       }
 
       gamePhase = 'hiding';
@@ -3427,7 +3852,7 @@
         });
         document.getElementById('hud-alive-counter').textContent = `Выжило: ${aliveHiders}`;
 
-        const fl = localPlayer.pos.y < -2 ? 'Подвал (-1)' : (localPlayer.pos.y > 3 ? '2-й этаж' : '1-й этаж');
+        const fl = localPlayer.pos.y < -2 ? 'Подвал (-1)' : (localPlayer.pos.y > 8.5 ? '3-й этаж' : (localPlayer.pos.y > 3 ? '2-й этаж' : '1-й этаж'));
         document.getElementById('hud-floor-label').textContent = `Этаж: ${fl}`;
       }
 
@@ -3458,266 +3883,251 @@
       document.getElementById('hud').classList.add('hidden');
       document.getElementById('touch-controls').classList.add('hidden');
       document.getElementById('ghost-aura').classList.add('hidden');
-      clearAllEntities();
       openLobbyUI();
     }
 
     function exitToMenu() {
       gameActive = false;
       AudioSys.stopAmbientMusic();
-      if (document.pointerLockElement) document.exitPointerLock();
       cleanupPeer();
-      clearAllEntities();
+      if (document.pointerLockElement) document.exitPointerLock();
       document.getElementById('hud').classList.add('hidden');
       document.getElementById('touch-controls').classList.add('hidden');
       document.getElementById('ghost-aura').classList.add('hidden');
-      document.getElementById('lobby-screen').classList.add('hidden');
       document.getElementById('round-end-modal').classList.add('hidden');
+      document.getElementById('lobby-screen').classList.add('hidden');
       document.getElementById('menu-screen').classList.remove('hidden');
     }
 
     // =========================================================
-    // 7. УПРАВЛЕНИЕ
+    // 7. УПРАВЛЕНИЕ, КОЛЛИЗИИ И РЕАЛЬНЫЙ СТЕЛС (ПРЯТКИ ЗА ОБЪЕКТАМИ)
     // =========================================================
-    const input = { moveX: 0, moveZ: 0, sprint: false };
     const keys = {};
-
     window.addEventListener('keydown', (e) => {
+      if (document.activeElement && (document.activeElement.tagName === 'INPUT' || document.activeElement.tagName === 'SELECT')) return;
       keys[e.code] = true;
       if (!gameActive) return;
+
+      if (e.code === 'KeyT') toggleSmartphone();
+      if (localPlayer.phoneOpen) return;
+
       if (e.code === 'Space') triggerJump();
       if (e.code === 'KeyC' || e.code === 'ControlLeft') toggleCrouch();
-      if (e.code === 'KeyG') useHeldItem();
       if (e.code === 'KeyF') toggleFlashlight();
-      if (e.code === 'KeyT') toggleSmartphone();
-      if (e.code === 'KeyE') {
-        triggerInteract();
-        if (localPlayer.role === 'seeker') triggerCatch();
-      }
+      if (e.code === 'KeyE') triggerInteract();
+      if (e.code === 'KeyG') useHeldItem();
+      if (e.code === 'Mouse0' || e.code === 'KeyQ') triggerCatch();
     });
     window.addEventListener('keyup', (e) => { keys[e.code] = false; });
 
     canvas.addEventListener('mousedown', (e) => {
       if (!gameActive || localPlayer.phoneOpen) return;
-      if (e.button === 0 && localPlayer.role === 'seeker') triggerCatch();
-      if (document.pointerLockElement !== canvas && !('ontouchstart' in window)) {
-        canvas.requestPointerLock?.();
+      if (e.button === 0) {
+        if (document.pointerLockElement !== canvas && !('ontouchstart' in window)) {
+          canvas.requestPointerLock?.();
+        } else if (localPlayer.role === 'seeker') {
+          triggerCatch();
+        }
       }
     });
+
     window.addEventListener('mousemove', (e) => {
-      if (!gameActive || localPlayer.phoneOpen || document.pointerLockElement !== canvas) return;
-      const sens = parseFloat(document.getElementById('cfg-sens').value) * 0.0022;
-      localPlayer.yaw -= e.movementX * sens;
-      localPlayer.pitch = Math.max(-1.35, Math.min(1.35, localPlayer.pitch - e.movementY * sens));
+      if (!gameActive || localPlayer.phoneOpen) return;
+      if (document.pointerLockElement === canvas) {
+        const sens = parseFloat(document.getElementById('cfg-sens').value) * 0.0022;
+        localPlayer.yaw -= e.movementX * sens;
+        localPlayer.pitch = Math.max(-1.42, Math.min(1.42, localPlayer.pitch - e.movementY * sens));
+      }
     });
 
+    const joyState = { active: false, id: null, dx: 0, dy: 0 };
     const joyZone = document.getElementById('joystick-zone');
     const joyStick = document.getElementById('joystick-stick');
-    let joyTouchId = null;
-    const joyCenter = { x: 72, y: 72 };
 
     joyZone.addEventListener('touchstart', (e) => {
       e.preventDefault();
-      AudioSys.init();
       const t = e.changedTouches[0];
-      joyTouchId = t.identifier;
+      joyState.active = true;
+      joyState.id = t.identifier;
       updateJoystick(t);
     }, { passive: false });
 
     joyZone.addEventListener('touchmove', (e) => {
       e.preventDefault();
       for (let t of e.changedTouches) {
-        if (t.identifier === joyTouchId) updateJoystick(t);
+        if (t.identifier === joyState.id) updateJoystick(t);
       }
     }, { passive: false });
 
-    joyZone.addEventListener('touchend', (e) => {
+    const resetJoystick = (e) => {
       for (let t of e.changedTouches) {
-        if (t.identifier === joyTouchId) {
-          joyTouchId = null;
-          input.moveX = 0;
-          input.moveZ = 0;
-          input.sprint = false;
+        if (t.identifier === joyState.id) {
+          joyState.active = false;
+          joyState.id = null;
+          joyState.dx = 0; joyState.dy = 0;
           joyStick.style.transform = 'translate(0px, 0px)';
         }
       }
-    });
+    };
+    joyZone.addEventListener('touchend', resetJoystick);
+    joyZone.addEventListener('touchcancel', resetJoystick);
 
     function updateJoystick(touch) {
-      const rect = joyZone.getBoundingClientRect();
-      const dx = touch.clientX - rect.left - joyCenter.x;
-      const dy = touch.clientY - rect.top - joyCenter.y;
+      const rect = document.getElementById('joystick-base').getBoundingClientRect();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+      let vx = touch.clientX - cx;
+      let vy = touch.clientY - cy;
       const maxR = 44;
-      const dist = Math.hypot(dx, dy);
-      const clamped = Math.min(dist, maxR);
-      const angle = Math.atan2(dy, dx);
-      const sx = Math.cos(angle) * clamped;
-      const sy = Math.sin(angle) * clamped;
-      joyStick.style.transform = `translate(${sx}px, ${sy}px)`;
-
-      input.moveX = sx / maxR;
-      input.moveZ = sy / maxR;
-      input.sprint = dist > maxR * 0.85;
+      const dist = Math.hypot(vx, vy);
+      if (dist > maxR) { vx = (vx / dist) * maxR; vy = (vy / dist) * maxR; }
+      joyStick.style.transform = `translate(${vx}px, ${vy}px)`;
+      joyState.dx = vx / maxR;
+      joyState.dy = vy / maxR;
     }
 
+    const lookState = { active: false, id: null, lastX: 0, lastY: 0 };
     const lookZone = document.getElementById('look-zone');
-    let lookTouchId = null;
-    let lastLookX = 0, lastLookY = 0;
 
     lookZone.addEventListener('touchstart', (e) => {
       if (localPlayer.phoneOpen) return;
       e.preventDefault();
-      AudioSys.init();
       const t = e.changedTouches[0];
-      lookTouchId = t.identifier;
-      lastLookX = t.clientX;
-      lastLookY = t.clientY;
+      lookState.active = true;
+      lookState.id = t.identifier;
+      lookState.lastX = t.clientX;
+      lookState.lastY = t.clientY;
     }, { passive: false });
 
     lookZone.addEventListener('touchmove', (e) => {
       if (localPlayer.phoneOpen) return;
       e.preventDefault();
+      const sens = parseFloat(document.getElementById('cfg-sens').value) * 0.0052;
       for (let t of e.changedTouches) {
-        if (t.identifier === lookTouchId) {
-          const dx = t.clientX - lastLookX;
-          const dy = t.clientY - lastLookY;
-          lastLookX = t.clientX;
-          lastLookY = t.clientY;
-          const sens = parseFloat(document.getElementById('cfg-sens').value) * 0.0055;
+        if (t.identifier === lookState.id) {
+          const dx = t.clientX - lookState.lastX;
+          const dy = t.clientY - lookState.lastY;
+          lookState.lastX = t.clientX;
+          lookState.lastY = t.clientY;
           localPlayer.yaw -= dx * sens;
-          localPlayer.pitch = Math.max(-1.35, Math.min(1.35, localPlayer.pitch - dy * sens));
+          localPlayer.pitch = Math.max(-1.42, Math.min(1.42, localPlayer.pitch - dy * sens));
         }
       }
     }, { passive: false });
 
-    lookZone.addEventListener('touchend', (e) => {
+    const resetLook = (e) => {
       for (let t of e.changedTouches) {
-        if (t.identifier === lookTouchId) lookTouchId = null;
+        if (t.identifier === lookState.id) lookState.active = false;
       }
-    });
+    };
+    lookZone.addEventListener('touchend', resetLook);
+    lookZone.addEventListener('touchcancel', resetLook);
 
     function triggerJump(e) {
       if (e) e.stopPropagation();
-      if (!gameActive || localPlayer.inLockerId) return;
-      if (localPlayer.caught) {
-        localPlayer.pos.y = Math.min(14, localPlayer.pos.y + 1.8);
-        return;
+      if (!gameActive || localPlayer.caught || localPlayer.inLockerId) return;
+      if (localPlayer.onGround) {
+        localPlayer.velY = 8.4;
+        localPlayer.onGround = false;
+        localPlayer.crouching = false;
       }
-      if (!localPlayer.onGround) return;
-      localPlayer.velY = 7.4;
-      localPlayer.onGround = false;
-      localPlayer.crouching = false;
     }
 
     function toggleCrouch(e) {
       if (e) e.stopPropagation();
-      if (!gameActive || localPlayer.inLockerId) return;
-      if (localPlayer.caught) {
-        localPlayer.pos.y = Math.max(-5.5, localPlayer.pos.y - 1.8);
-        return;
-      }
+      if (!gameActive || localPlayer.caught || localPlayer.inLockerId) return;
       localPlayer.crouching = !localPlayer.crouching;
     }
 
     function toggleFlashlight(e) {
       if (e) e.stopPropagation();
       localPlayer.flashlightOn = !localPlayer.flashlightOn;
-      flashlight.intensity = localPlayer.flashlightOn ? 2.0 : 0;
+      flashlight.visible = localPlayer.flashlightOn;
+      AudioSys.playTone(620, 'sine', 0.05, 0.08);
     }
 
     function triggerCatch(e) {
       if (e) e.stopPropagation();
       if (!gameActive || localPlayer.role !== 'seeker' || gamePhase !== 'hunting') return;
+      AudioSys.playTone(180, 'sawtooth', 0.14, 0.18);
 
-      let target = null;
-      let bestDist = 3.5;
-
+      const reach = 3.6;
       Object.values(remoteEntities).forEach(ent => {
-        if (ent.role === 'hider' && !ent.caught && !ent.inLocker) {
-          const dy = Math.abs(ent.y - localPlayer.pos.y);
+        if (ent.role === 'hider' && !ent.caught) {
           const d = Math.hypot(ent.x - localPlayer.pos.x, ent.z - localPlayer.pos.z);
-          if (dy < 2.6 && d < bestDist) {
-            bestDist = d;
-            target = ent;
+          const dy = Math.abs(ent.y - localPlayer.pos.y);
+          if (d <= reach && dy < 2.2) {
+            if (isHost) applyCatch(ent.id, myId);
+            else sendToHost({ type: 'catch_event', targetId: ent.id, catcherId: myId });
           }
         }
       });
-
-      if (target) {
-        if (isHost) applyCatch(target.id, myId);
-        else {
-          sendToHost({ type: 'catch_event', targetId: target.id, catcherId: myId });
-          applyCatchLocal(target.id, myId);
-        }
-      }
     }
 
     function applyCatch(targetId, catcherId) {
+      const msg = { type: 'catch_event', targetId, catcherId };
+      broadcast(msg);
       applyCatchLocal(targetId, catcherId);
-      broadcast({ type: 'catch_event', targetId, catcherId });
     }
 
     function applyCatchLocal(targetId, catcherId) {
-      if (targetId === myId) {
-        if (!localPlayer.caught) enterGhostMode();
-      } else if (remoteEntities[targetId]) {
-        const ent = remoteEntities[targetId];
-        if (!ent.caught) {
-          ent.caught = true;
-          ent.mesh.visible = false;
-          showToast(`⚡ Пойман игрок: ${ent.name}!`, '#f43f5e');
-        }
+      if (targetId === myId && !localPlayer.caught) {
+        enterGhostMode();
+      } else if (remoteEntities[targetId] && !remoteEntities[targetId].caught) {
+        remoteEntities[targetId].caught = true;
+        remoteEntities[targetId].mesh.visible = false;
+        AudioSys.siren();
+        showToast(`⚡ ${remoteEntities[targetId].name} пойман и стал призраком!`, '#f43f5e');
       }
       updatePhaseHUD();
     }
 
-    // =========================================================
-    // 8. ФИЗИКА, ЧЕСТНОЕ ЗРЕНИЕ ВОДЫ НА УРОВНЕ ГЛАЗ И ЧЕЛОВЕЧНЫЙ AI
-    // =========================================================
-    function checkHorizontalCollision(nx, nz, feetY, height) {
-      const r = 0.42;
-      for (let i = 0; i < colliders.length; i++) {
-        const b = colliders[i];
-        if (b.disabled || b.isFloor) continue;
-        if (b.minY >= feetY + height) continue;
-        if (b.maxY <= feetY + 0.38) continue;
-        if (nx + r > b.minX && nx - r < b.maxX && nz + r > b.minZ && nz - r < b.maxZ) {
-          return true;
+    function resolveHorizontalCollisions(pos, radius, height, isSeekerDuringHide = false) {
+      pos.x = Math.max(-MAP_LIMIT, Math.min(MAP_LIMIT, pos.x));
+      pos.z = Math.max(-MAP_LIMIT, Math.min(MAP_LIMIT, pos.z));
+
+      if (isSeekerDuringHide) {
+        const dx = pos.x - mapSpawns.seeker[0];
+        const dz = pos.z - mapSpawns.seeker[2];
+        const dist = Math.hypot(dx, dz);
+        if (dist > 3.7) {
+          pos.x = mapSpawns.seeker[0] + (dx / dist) * 3.7;
+          pos.z = mapSpawns.seeker[2] + (dz / dist) * 3.7;
         }
       }
-      return false;
-    }
 
-    function isRayBlockedBetween(x1, y1, z1, x2, y2, z2) {
-      const dist = Math.hypot(x2 - x1, z2 - z1);
-      const steps = Math.max(2, Math.ceil(dist / 0.45));
-      for (let s = 1; s < steps; s++) {
-        const t = s / steps;
-        const px = x1 + (x2 - x1) * t;
-        const py = y1 + (y2 - y1) * t;
-        const pz = z1 + (z2 - z1) * t;
-        for (let i = 0; i < colliders.length; i++) {
-          const b = colliders[i];
-          if (b.disabled || b.isFloor) continue;
-          if (px >= b.minX && px <= b.maxX &&
-              pz >= b.minZ && pz <= b.maxZ &&
-              py >= b.minY && py <= b.maxY) {
-            return true;
+      for (let i = 0; i < colliders.length; i++) {
+        const c = colliders[i];
+        if (c.isFloor || c.disabled) continue;
+        if (pos.y + height <= c.minY + 0.08 || pos.y >= c.maxY - 0.08) continue;
+
+        const closestX = Math.max(c.minX, Math.min(pos.x, c.maxX));
+        const closestZ = Math.max(c.minZ, Math.min(pos.z, c.maxZ));
+        const dx = pos.x - closestX;
+        const dz = pos.z - closestZ;
+        const distSq = dx * dx + dz * dz;
+
+        if (distSq < radius * radius) {
+          const dist = Math.sqrt(distSq);
+          if (dist > 0.0001) {
+            const overlap = radius - dist;
+            pos.x += (dx / dist) * overlap;
+            pos.z += (dz / dist) * overlap;
+          } else {
+            pos.x += radius;
           }
         }
       }
-      return false;
     }
 
-    function getSupportFloorY(x, y, z) {
-      let bestFloor = -6.0;
-      const r = 0.35;
+    function getGroundHeightUnder(x, z, feetY) {
+      let bestFloor = -999;
       for (let i = 0; i < colliders.length; i++) {
-        const b = colliders[i];
-        if (b.disabled) continue;
-        if (x + r > b.minX && x - r < b.maxX && z + r > b.minZ && z - r < b.maxZ) {
-          if (b.maxY <= y + 0.58 && b.maxY > bestFloor) {
-            bestFloor = b.maxY;
+        const c = colliders[i];
+        if (!c.isFloor || c.disabled) continue;
+        if (x >= c.minX - 0.25 && x <= c.maxX + 0.25 && z >= c.minZ - 0.25 && z <= c.maxZ + 0.25) {
+          if (c.maxY <= feetY + 0.85 && c.maxY > bestFloor) {
+            bestFloor = c.maxY;
           }
         }
       }
@@ -3726,539 +4136,435 @@
 
     function getFloorSnapY(y) {
       if (y < -2.5) return -5.5;
-      if (y > 2.5) return 5.5;
+      if (y > 8.2) return 11.0;
+      if (y > 2.7) return 5.5;
       return 0;
     }
 
-    function getStaircaseAt(x, y, z) {
-      for (let st of staircases) {
-        if (x >= st.minX && x <= st.maxX && z >= st.minZ && z <= st.maxZ && y >= st.yBottom - 0.5 && y <= st.yTop + 0.5) {
-          return st;
-        }
-      }
-      return null;
-    }
-
-    function isLineBlocked2D(x1, z1, x2, z2, floorY) {
-      const dist = Math.hypot(x2 - x1, z2 - z1);
-      const steps = Math.ceil(dist / 0.55);
+    function hasLineOfSight(ax, ay, az, bx, by, bz) {
+      const steps = 16;
+      const eyeA = ay + 1.45;
+      const eyeB = by + 1.15;
       for (let s = 1; s < steps; s++) {
         const t = s / steps;
-        const px = x1 + (x2 - x1) * t;
-        const pz = z1 + (z2 - z1) * t;
-        if (checkHorizontalCollision(px, pz, floorY, 1.45)) return true;
+        const px = ax + (bx - ax) * t;
+        const py = eyeA + (eyeB - eyeA) * t;
+        const pz = az + (bz - az) * t;
+
+        for (let i = 0; i < colliders.length; i++) {
+          const c = colliders[i];
+          if (c.isFloor || c.disabled) continue;
+          if (px >= c.minX && px <= c.maxX && py >= c.minY && py <= c.maxY && pz >= c.minZ && pz <= c.maxZ) {
+            return false;
+          }
+        }
+      }
+      return true;
+    }
+
+    function isInsideDarkShadow(x, y, z) {
+      for (let i = 0; i < darkShadowZones.length; i++) {
+        const dz = darkShadowZones[i];
+        if (Math.abs(dz.y - y) < 2.5 && Math.hypot(dz.x - x, dz.z - z) <= dz.r) {
+          return true;
+        }
       }
       return false;
     }
 
-    function canSeekerSpotTarget(seekerEnt, targetObj) {
-      if (targetObj.caught || targetObj.inLocker || targetObj.invis) return false;
-      const dy = Math.abs(targetObj.y - seekerEnt.y);
-      if (dy > 2.8) return false;
-
-      const dx = targetObj.x - seekerEnt.x;
-      const dz = targetObj.z - seekerEnt.z;
-      const dist = Math.hypot(dx, dz);
-
-      const inShadow = darkShadowZones.some(z => Math.abs(z.y - targetObj.y) < 1.5 && Math.hypot(z.x - targetObj.x, z.z - targetObj.z) < z.r);
-      let maxSight = 26.0;
-      if (targetObj.crouching) maxSight = inShadow ? 3.8 : 9.0;
-      else if (inShadow) maxSight = 14.0;
-
-      if (dist > maxSight) return false;
-
-      if (dist > 3.2) {
-        const angleToTarget = Math.atan2(dx, dz);
-        let diff = angleToTarget - seekerEnt.yaw;
-        while (diff > Math.PI) diff -= Math.PI * 2;
-        while (diff < -Math.PI) diff += Math.PI * 2;
-        // Широкий человеческий обзор (~150 градусов)
-        if (Math.abs(diff) > 1.32) return false;
+    function isInsideSmoke(x, y, z) {
+      for (let g of activeGadgets) {
+        if (g.type === 'smoke' && Math.abs(g.y - y) < 2.8 && Math.hypot(g.x - x, g.z - z) < 3.6) return true;
       }
-
-      const seekerEyeY = seekerEnt.y + 1.58;
-      const targetBodyY = targetObj.y + (targetObj.crouching ? 0.65 : 1.25);
-
-      return !isRayBlockedBetween(seekerEnt.x, seekerEyeY, seekerEnt.z, targetObj.x, targetBodyY, targetObj.z);
+      return false;
     }
 
-    function findPathToGoal(botX, botY, botZ, goalX, goalY, goalZ) {
-      const botStair = getStaircaseAt(botX, botY, botZ);
-      const goalStair = getStaircaseAt(goalX, goalY, goalZ);
+    // =========================================================
+    // 8. УМНЫЙ ЧЕЛОВЕЧНЫЙ ИИ (ПРОВЕРЯЕТ ШКАФЫ, УКРЫТИЯ, ШУТИТ)
+    // =========================================================
+    const HIDER_QUIPS = [
+      'Тсс! Я за плитами...',
+      'Хоть бы не заметил!',
+      'На стройке отличный обзор',
+      'Позвоню-ка Водящему!',
+      'Сижу тихо как мышь...'
+    ];
+    const SEEKER_QUIPS = [
+      'Так-так, кто за краном?',
+      'Проверю квартиры наверху!',
+      'Шаги слышал рядом...',
+      'Выходи, я всё равно найду!',
+      'Обыщу прорабскую!'
+    ];
 
-      if (botStair && goalStair && botStair === goalStair) {
-        return { tx: goalX, tz: goalZ, mode: 'direct' };
-      }
-      if (goalStair) {
-        const botFl = getFloorSnapY(botY);
-        if (Math.abs(botFl - goalStair.yBottom) < 0.8 || Math.abs(botFl - goalStair.yTop) < 0.8) {
-          if (!isLineBlocked2D(botX, botZ, goalX, goalZ, botFl)) {
-            return { tx: goalX, tz: goalZ, mode: 'direct' };
+    function updateBotsAI(dt) {
+      if (!isHost || !gameActive) return;
+
+      const botList = Object.values(remoteEntities).filter(e => e.isBot && !e.caught);
+      const syncArray = [];
+
+      botList.forEach(bot => {
+        if (bot.quipTimer > 0) {
+          bot.quipTimer -= dt;
+          if (bot.quipTimer <= 0) {
+            bot.quip = '';
+            drawNameTagCanvas(bot.mesh.userData.tagCtx, bot.name, bot.role, '');
+            bot.mesh.userData.tagTex.needsUpdate = true;
           }
         }
-      }
-      if (botStair) {
-        const goalFl = getFloorSnapY(goalY);
-        if (Math.abs(goalFl - botStair.yBottom) < 0.8 || Math.abs(goalFl - botStair.yTop) < 0.8) {
-          return { tx: goalX, tz: goalZ, mode: 'direct' };
-        }
-      }
-
-      const botFloor = getFloorSnapY(botY);
-      const goalFloor = getFloorSnapY(goalY);
-
-      if (Math.abs(botFloor - goalFloor) < 1.0 && !isLineBlocked2D(botX, botZ, goalX, goalZ, botFloor)) {
-        return { tx: goalX, tz: goalZ, mode: 'direct' };
-      }
-
-      const N = navWaypoints.length;
-      if (N === 0) return { tx: goalX, tz: goalZ, mode: 'direct' };
-
-      const startNodes = [];
-      const endNodes = [];
-
-      for (let i = 0; i < N; i++) {
-        const wp = navWaypoints[i];
-        if (Math.abs(wp.y - botFloor) < 0.8) {
-          const d = Math.hypot(wp.x - botX, wp.z - botZ);
-          if (d < 44 && !isLineBlocked2D(botX, botZ, wp.x, wp.z, botFloor)) {
-            startNodes.push({ idx: i, dist: d });
-          }
-        }
-        if (Math.abs(wp.y - goalFloor) < 0.8) {
-          const d = Math.hypot(wp.x - goalX, wp.z - goalZ);
-          if (d < 44 && !isLineBlocked2D(wp.x, wp.z, goalX, goalZ, goalFloor)) {
-            endNodes.push({ idx: i, dist: d });
-          }
-        }
-      }
-
-      if (startNodes.length === 0) {
-        let bestI = -1, bestD = 9999;
-        for (let i = 0; i < N; i++) {
-          if (Math.abs(navWaypoints[i].y - botFloor) < 0.8) {
-            const d = Math.hypot(navWaypoints[i].x - botX, navWaypoints[i].z - botZ);
-            if (d < bestD) { bestD = d; bestI = i; }
-          }
-        }
-        if (bestI >= 0) startNodes.push({ idx: bestI, dist: bestD });
-      }
-      if (endNodes.length === 0) {
-        let bestI = -1, bestD = 9999;
-        for (let i = 0; i < N; i++) {
-          if (Math.abs(navWaypoints[i].y - goalFloor) < 0.8) {
-            const d = Math.hypot(navWaypoints[i].x - goalX, navWaypoints[i].z - goalZ);
-            if (d < bestD) { bestD = d; bestI = i; }
-          }
-        }
-        if (bestI >= 0) endNodes.push({ idx: bestI, dist: bestD });
-      }
-
-      const endSet = new Set(endNodes.map(e => e.idx));
-      const distArr = new Array(N).fill(Infinity);
-      const prevArr = new Array(N).fill(-1);
-      const visited = new Array(N).fill(false);
-
-      startNodes.forEach(s => { distArr[s.idx] = s.dist; });
-
-      let foundEnd = -1;
-      for (let iter = 0; iter < N; iter++) {
-        let u = -1, best = Infinity;
-        for (let i = 0; i < N; i++) {
-          if (!visited[i] && distArr[i] < best) { best = distArr[i]; u = i; }
-        }
-        if (u === -1) break;
-        visited[u] = true;
-        if (endSet.has(u)) { foundEnd = u; break; }
-
-        const wpU = navWaypoints[u];
-        for (let v = 0; v < N; v++) {
-          if (visited[v]) continue;
-          const wpV = navWaypoints[v];
-          let edgeCost = Infinity;
-
-          if (Math.abs(wpU.y - wpV.y) < 0.8) {
-            const d = Math.hypot(wpU.x - wpV.x, wpU.z - wpV.z);
-            if (d < 36 && !isLineBlocked2D(wpU.x, wpU.z, wpV.x, wpV.z, wpU.y)) {
-              edgeCost = d;
-            }
-          }
-          else if (wpU.type === 'stair_link' && wpU.linkData &&
-                   Math.hypot(wpU.linkData.toX - wpV.x, wpU.linkData.toZ - wpV.z) < 1.5 &&
-                   Math.abs(wpU.linkData.toY - wpV.y) < 0.8) {
-            edgeCost = 10;
-          }
-          else if (wpU.type === 'elev_call' && wpV.type === 'elev_call' &&
-                   wpU.linkData && wpV.linkData && wpU.linkData.elevId === wpV.linkData.elevId) {
-            edgeCost = 18;
-          }
-
-          if (distArr[u] + edgeCost < distArr[v]) {
-            distArr[v] = distArr[u] + edgeCost;
-            prevArr[v] = u;
-          }
-        }
-      }
-
-      if (foundEnd !== -1) {
-        let curr = foundEnd;
-        const chain = [];
-        while (curr !== -1) {
-          chain.unshift(navWaypoints[curr]);
-          curr = prevArr[curr];
-        }
-        let nextWp = chain[0];
-        if (chain.length > 1 && Math.hypot(nextWp.x - botX, nextWp.z - botZ) < 1.8 && Math.abs(nextWp.y - botFloor) < 0.8) {
-          nextWp = chain[1];
-        }
-        if (chain.length > 1 && chain[0].type === 'elev_call' && Math.abs(chain[1].y - chain[0].y) > 1.5) {
-          const el = elevators.find(item => item.id === chain[0].linkData.elevId);
-          return { tx: chain[0].x, tz: chain[0].z, mode: 'to_elev', elev: el, targetFloor: chain[1].y };
-        }
-        return { tx: nextWp.x, tz: nextWp.z, mode: 'waypoint' };
-      }
-
-      return { tx: goalX, tz: goalZ, mode: 'direct' };
-    }
-
-    const SEEKER_QUIPS = ['Так, где же все попрятались?', 'Выходи, я конфетку дам!', 'Проверю-ка под столами...', 'Никого? Ладно, идём дальше', 'Ку-ку, кто в шкафу?'];
-    const HIDER_QUIPS = ['Я тут ветошью прикинусь', 'Только не сюда, пожалуйста!', 'Тсс... он совсем рядом!', 'Фух, мимо прошёл...', 'Где тут банан?!'];
-
-    function updateBots(dt) {
-      if (!isHost) return;
-      const seeker = (localPlayer.role === 'seeker')
-        ? { x: localPlayer.pos.x, y: localPlayer.pos.y, z: localPlayer.pos.z }
-        : Object.values(remoteEntities).find(e => e.role === 'seeker');
-
-      const activeDecoy = activeGadgets.find(g => g.type === 'decoy');
-      const activeDisco = activeGadgets.find(g => g.type === 'disco');
-      const noisyLocker = hidingLockers.find(lk => lk.noiseTimer > 0);
-
-      const botList = [];
-      Object.values(remoteEntities).forEach(ent => {
-        if (!ent.isBot || ent.caught) return;
-
-        if (ent.quipTimer > 0) {
-          ent.quipTimer -= dt;
-          if (ent.quipTimer <= 0) setBotQuip(ent, '', 0);
-        } else {
-          ent.nextQuipCd -= dt;
-          if (ent.nextQuipCd <= 0) {
-            ent.nextQuipCd = 8 + Math.random() * 11;
-            const pool = ent.role === 'seeker' ? SEEKER_QUIPS : HIDER_QUIPS;
-            setBotQuip(ent, pool[Math.floor(Math.random() * pool.length)], 3.5);
-          }
+        bot.nextQuipCd -= dt;
+        if (bot.nextQuipCd <= 0 && !bot.quip) {
+          bot.nextQuipCd = 11 + Math.random() * 14;
+          const pool = bot.role === 'seeker' ? SEEKER_QUIPS : HIDER_QUIPS;
+          setBotQuip(bot, pool[Math.floor(Math.random() * pool.length)], 3.2);
         }
 
-        if (ent.voiceReactionTimer > 0) {
-          ent.voiceReactionTimer -= dt;
-          ent.yaw += dt * 3.5;
-          ent.mesh.rotation.y = ent.yaw;
-          botList.push({ id: ent.id, name: ent.name, role: ent.role, caught: ent.caught, x: ent.x, y: ent.y, z: ent.z, yaw: ent.yaw, crouching: false });
+        if (bot.danceTimer > 0) {
+          bot.danceTimer -= dt;
+          animateCharacterLimbs(bot, false, dt, true);
+          syncArray.push({
+            id: bot.id, name: bot.name, role: bot.role, caught: bot.caught,
+            x: bot.x, y: bot.y, z: bot.z, yaw: bot.mesh.rotation.y,
+            crouching: false, invis: false, inLocker: false, phoneOpen: false
+          });
           return;
         }
 
-        if (activeDisco && Math.abs(activeDisco.y - ent.y) < 3.5 && Math.hypot(activeDisco.x - ent.x, activeDisco.z - ent.z) < 12) {
-          if (ent.danceTimer <= 0) {
-            ent.danceTimer = 3.5;
-            setBotQuip(ent, '🪩 Опа, дискотека!', 3.5);
-          }
-        }
-        if (ent.danceTimer > 0) {
-          ent.danceTimer -= dt;
-          animateCharacterLimbs(ent, false, dt, true);
-          botList.push({ id: ent.id, name: ent.name, role: ent.role, caught: ent.caught, x: ent.x, y: ent.y, z: ent.z, yaw: ent.mesh.rotation.y, crouching: false });
-          return;
-        }
-
-        if (ent.stunTimer > 0) {
-          ent.stunTimer -= dt;
-          ent.mesh.rotation.x = Math.PI / 2;
-          ent.mesh.position.y = ent.y + 0.35;
-          botList.push({ id: ent.id, name: ent.name, role: ent.role, caught: ent.caught, x: ent.x, y: ent.y, z: ent.z, yaw: ent.yaw, crouching: true });
+        if (bot.stunTimer > 0) {
+          bot.stunTimer -= dt;
+          bot.mesh.rotation.x = 1.25;
+          syncArray.push({
+            id: bot.id, name: bot.name, role: bot.role, caught: bot.caught,
+            x: bot.x, y: bot.y, z: bot.z, yaw: bot.yaw,
+            crouching: true, invis: false, inLocker: false, phoneOpen: false
+          });
           return;
         } else {
-          ent.mesh.rotation.x = 0;
+          bot.mesh.rotation.x = 0;
         }
 
-        for (let i = activeGadgets.length - 1; i >= 0; i--) {
-          const g = activeGadgets[i];
-          if (g.type === 'banana' && Math.abs(g.y - ent.y) < 1.5 && Math.hypot(g.x - ent.x, g.z - ent.z) < 1.2) {
-            ent.stunTimer = 3.2;
+        for (let g of activeGadgets) {
+          if (g.type === 'banana' && Math.abs(g.y - bot.y) < 1.5 && Math.hypot(g.x - bot.x, g.z - bot.z) < 1.25) {
+            g.timer = 0;
+            bot.stunTimer = 2.8;
             AudioSys.slipComedy();
-            setBotQuip(ent, '🍌 ОЙ, СКОЛЬЗКО!!', 3.2);
-            mapGroup.remove(g.mesh);
-            activeGadgets.splice(i, 1);
-            break;
+            setBotQuip(bot, '🍌 ОЙ! ПОСКОЛЬЗНУЛСЯ!', 2.8);
+            showToast(`🍌 ${bot.name} поскользнулся на банане!`, '#facc15');
+            return;
+          }
+          if (g.type === 'disco' && Math.abs(g.y - bot.y) < 3.0 && Math.hypot(g.x - bot.x, g.z - bot.z) < 6.5) {
+            bot.danceTimer = 3.2;
+            setBotQuip(bot, '🪩 Танцуем!!', 3.0);
+            return;
           }
         }
 
-        if (ent.role === 'seeker' && gamePhase === 'hiding') {
-          ent.yaw += dt * 1.5;
-          ent.mesh.rotation.y = ent.yaw;
-          botList.push({ id: ent.id, name: ent.name, role: ent.role, caught: ent.caught, x: ent.x, y: ent.y, z: ent.z, yaw: ent.yaw, crouching: false });
+        if (bot.inLocker) {
+          bot.lockerTimer -= dt;
+          if (bot.lockerTimer <= 0) {
+            bot.inLocker = false;
+            const lk = hidingLockers.find(l => l.occupiedBy === bot.id);
+            if (lk) {
+              bot.x = lk.exitX; bot.z = lk.exitZ;
+              setLockerDoorVisual(lk.id, null, true);
+            }
+          } else {
+            syncArray.push({
+              id: bot.id, name: bot.name, role: bot.role, caught: bot.caught,
+              x: bot.x, y: bot.y, z: bot.z, yaw: bot.yaw,
+              crouching: false, invis: false, inLocker: true, phoneOpen: false
+            });
+            return;
+          }
+        }
+
+        const ridingElev = elevators.find(el =>
+          el.isBusy && Math.hypot(el.x - bot.x, el.z - bot.z) < 2.2 && Math.abs(el.currentY - bot.y) < 2.0
+        );
+        if (ridingElev) {
+          bot.y = ridingElev.currentY;
+          bot.x = ridingElev.x;
+          bot.z = ridingElev.z;
+          bot.mesh.position.set(bot.x, bot.y, bot.z);
+          syncArray.push({
+            id: bot.id, name: bot.name, role: bot.role, caught: bot.caught,
+            x: bot.x, y: bot.y, z: bot.z, yaw: bot.yaw,
+            crouching: false, invis: false, inLocker: false, phoneOpen: false
+          });
           return;
         }
 
-        ent.botTimer -= dt;
-        if (ent.botElevCd > 0) ent.botElevCd -= dt;
-        let speed = ent.role === 'seeker' ? 6.8 : 5.4;
+        bot.botTimer -= dt;
+        bot.botElevCd = Math.max(0, (bot.botElevCd || 0) - dt);
 
-        let inElev = null;
-        for (let el of elevators) {
-          if (Math.abs(ent.x - el.x) < el.w / 2 && Math.abs(ent.z - el.z) < el.d / 2 && Math.abs(ent.y - el.currentY) < 0.8) {
-            inElev = el;
-            break;
-          }
+        if (bot.role === 'seeker' && gamePhase === 'hiding') {
+          syncArray.push({
+            id: bot.id, name: bot.name, role: bot.role, caught: bot.caught,
+            x: bot.x, y: bot.y, z: bot.z, yaw: bot.yaw,
+            crouching: false, invis: false, inLocker: false, phoneOpen: false
+          });
+          return;
         }
 
-        if (inElev) {
-          if (inElev.isBusy || inElev.arrivalCooldown > 0) {
-            ent.y = inElev.currentY;
-            ent.mesh.position.set(ent.x, ent.y, ent.z);
-            animateCharacterLimbs(ent, false, dt);
-            botList.push({ id: ent.id, name: ent.name, role: ent.role, caught: ent.caught, x: ent.x, y: ent.y, z: ent.z, yaw: ent.yaw, crouching: false });
-            return;
-          }
-          if (ent.botGoalFloorY !== null && Math.abs(inElev.currentY - ent.botGoalFloorY) < 0.3) {
-            ent.botGoalFloorY = null;
-            ent.botElevCd = 4.0;
-            ent.botDir = Math.atan2(inElev.callX - ent.x, inElev.z - ent.z);
-          } else if (ent.botElevCd <= 0) {
-            const targetFl = ent.botGoalFloorY !== null ? ent.botGoalFloorY : null;
-            ent.botElevCd = 6.0;
-            activateElevator(inElev.id, targetFl, true);
-            botList.push({ id: ent.id, name: ent.name, role: ent.role, caught: ent.caught, x: ent.x, y: ent.y, z: ent.z, yaw: ent.yaw, crouching: false });
-            return;
-          }
-        }
+        let speed = bot.role === 'seeker' ? 6.0 : 5.1;
+        let isMoving = true;
 
-        if (ent.role === 'hider') {
-          if (seeker && Math.hypot(ent.x - seeker.x, ent.z - seeker.z) < 15 && Math.abs(ent.y - seeker.y) < 3.5) {
-            ent.botDir = Math.atan2(ent.x - seeker.x, ent.z - seeker.z);
-            speed = 6.5;
-            ent.crouching = false;
-          } else {
-            const inCover = darkShadowZones.some(z => Math.abs(z.y - ent.y) < 1.5 && Math.hypot(z.x - ent.x, z.z - ent.z) < z.r);
-            if (inCover && Math.random() < 0.04) {
-              ent.crouching = true;
-              ent.botTimer = 4.5;
-            }
-            if (ent.crouching && ent.botTimer > 0) {
-              speed = 0;
-            } else {
-              ent.crouching = false;
-              if (ent.botTimer <= 0) {
-                ent.botDir += (Math.random() - 0.5) * 2.5;
-                ent.botTimer = 1.6 + Math.random() * 2.8;
+        if (bot.role === 'seeker') {
+          let targetPos = null;
+          let minD = 999;
+
+          const checkCandidate = (cand) => {
+            if (cand.invis || cand.inLocker) return;
+            if (isInsideSmoke(cand.x, cand.y, cand.z)) return;
+            const d = Math.hypot(cand.x - bot.x, cand.z - bot.z);
+            const dy = Math.abs(cand.y - bot.y);
+            const inShadow = cand.crouching && isInsideDarkShadow(cand.x, cand.y, cand.z);
+            const detectRange = inShadow ? 4.2 : 25.0;
+
+            if (dy < 2.6 && d < detectRange && d < minD) {
+              if (hasLineOfSight(bot.x, bot.y, bot.z, cand.x, cand.y, cand.z)) {
+                minD = d;
+                targetPos = cand;
               }
             }
-          }
-        } else if (ent.role === 'seeker') {
-          let goal = null;
-          let visibleTarget = null;
-          let bestVisDist = 999;
+          };
 
-          const candidates = [];
-          if (localPlayer.role === 'hider') {
-            candidates.push({
-              id: myId, x: localPlayer.pos.x, y: localPlayer.pos.y, z: localPlayer.pos.z,
-              caught: localPlayer.caught, inLocker: !!localPlayer.inLockerId,
-              invis: localPlayer.invisTimer > 0, crouching: localPlayer.crouching,
-              isMovingLoudly: !localPlayer.crouching && (Math.abs(input.moveX) > 0.1 || Math.abs(input.moveZ) > 0.1 || keys['KeyW'] || keys['KeyS'] || keys['KeyA'] || keys['KeyD'])
+          if (localPlayer.role === 'hider' && !localPlayer.caught) {
+            checkCandidate({
+              x: localPlayer.pos.x, y: localPlayer.pos.y, z: localPlayer.pos.z,
+              crouching: localPlayer.crouching, invis: localPlayer.invisTimer > 0, inLocker: !!localPlayer.inLockerId
             });
           }
-          Object.values(remoteEntities).forEach(other => {
-            if (other.role === 'hider') {
-              candidates.push({
-                id: other.id, x: other.x, y: other.y, z: other.z,
-                caught: other.caught, inLocker: other.inLocker,
-                invis: other.invis, crouching: other.crouching,
-                isMovingLoudly: !other.crouching
-              });
-            }
+          botList.forEach(other => {
+            if (other.role === 'hider') checkCandidate(other);
           });
 
-          for (let cand of candidates) {
-            if (canSeekerSpotTarget(ent, cand)) {
-              const d = Math.hypot(cand.x - ent.x, cand.z - ent.z);
-              if (d < bestVisDist) { bestVisDist = d; visibleTarget = cand; }
-            }
-            // Слух: если игрок бежит в полный рост рядом (до 8.5м) на том же этаже — Вода слышит шаги!
-            else if (!cand.caught && !cand.inLocker && !cand.invis && cand.isMovingLoudly &&
-                     Math.abs(cand.y - ent.y) < 2.2 && Math.hypot(cand.x - ent.x, cand.z - ent.z) < 8.5) {
-              if (!ent.investigateGoal || ent.investigateTimer < 2.0) {
-                ent.investigateGoal = { id: null, x: cand.x, y: cand.y, z: cand.z };
-                ent.investigateTimer = 4.5;
-                setBotQuip(ent, '👂 Слышу чьи-то шаги рядом!', 2.6);
+          if (!targetPos) {
+            for (let g of activeGadgets) {
+              if (g.type === 'decoy' && Math.abs(g.y - bot.y) < 3.5 && Math.hypot(g.x - bot.x, g.z - bot.z) < 26) {
+                bot.investigateGoal = { id: null, x: g.x, y: g.y, z: g.z };
+                bot.investigateTimer = 4.0;
+                break;
               }
             }
-          }
-
-          if (visibleTarget) {
-            if (!ent.investigateGoal || ent.investigateGoal.id !== visibleTarget.id) {
-              setBotQuip(ent, '👀 АГА! СТОЯТЬ, ПОПАЛСЯ!', 2.5);
-            }
-            goal = { id: visibleTarget.id, x: visibleTarget.x, y: visibleTarget.y, z: visibleTarget.z };
-            ent.investigateGoal = { id: visibleTarget.id, x: visibleTarget.x, y: visibleTarget.y, z: visibleTarget.z };
-            ent.investigateTimer = 5.5;
-            ent.lookScanTimer = 0;
-            speed = 7.4;
-          } else if (activeDecoy) {
-            goal = { id: null, x: activeDecoy.x, y: activeDecoy.y, z: activeDecoy.z };
-            speed = 7.1;
-          } else if (noisyLocker) {
-            goal = { id: null, x: noisyLocker.exitX, y: noisyLocker.y, z: noisyLocker.exitZ };
-            speed = 7.2;
-          } else if (ent.investigateGoal && ent.investigateTimer > 0) {
-            ent.investigateTimer -= dt;
-            goal = ent.investigateGoal;
-            speed = 6.9;
-            if (Math.hypot(goal.x - ent.x, goal.z - ent.z) < 1.8) {
-              ent.investigateGoal = null;
-              ent.lookScanTimer = 2.4;
-              setBotQuip(ent, '🤔 Куда он делся? Проверю углы...', 2.4);
-            }
-          } else if (ent.lookScanTimer > 0) {
-            ent.lookScanTimer -= dt;
-            ent.yaw += Math.sin(ent.lookScanTimer * 4.5) * dt * 2.8;
-            ent.mesh.rotation.y = ent.yaw;
-            animateCharacterLimbs(ent, false, dt);
-            botList.push({ id: ent.id, name: ent.name, role: ent.role, caught: ent.caught, x: ent.x, y: ent.y, z: ent.z, yaw: ent.yaw, crouching: false });
-            return;
-          } else {
-            if (!ent.patrolGoal || ent.botTimer <= 0 || Math.hypot(ent.patrolGoal.x - ent.x, ent.patrolGoal.z - ent.z) < 2.5) {
-              if (navWaypoints.length > 0) {
-                const wp = navWaypoints[Math.floor(Math.random() * navWaypoints.length)];
-                ent.patrolGoal = { x: wp.x, y: wp.y, z: wp.z };
-              } else {
-                ent.patrolGoal = { x: (Math.random() - 0.5) * 90, y: 0, z: (Math.random() - 0.5) * 90 };
-              }
-              ent.botTimer = 6 + Math.random() * 6;
-            }
-            goal = ent.patrolGoal;
-          }
-
-          if (goal) {
-            const pathStep = findPathToGoal(ent.x, ent.y, ent.z, goal.x, goal.y, goal.z);
-
-            if (pathStep.mode === 'to_elev' && pathStep.elev) {
-              const el = pathStep.elev;
-              const distToCall = Math.hypot(el.callX - ent.x, el.z - ent.z);
-              if (distToCall < 2.2) {
-                if (Math.abs(el.currentY - getFloorSnapY(ent.y)) < 0.3 && el.doorOpenAmount > 0.7) {
-                  ent.botDir = Math.atan2(el.x - ent.x, el.z - ent.z);
-                  ent.botGoalFloorY = pathStep.targetFloor;
-                } else {
-                  if (!el.isBusy && el.arrivalCooldown <= 0 && ent.botElevCd <= 0) {
-                    activateElevator(el.id, getFloorSnapY(ent.y), true);
-                    ent.botElevCd = 4.0;
-                  }
-                  speed = 0;
-                }
-              } else {
-                ent.botDir = Math.atan2(pathStep.tx - ent.x, pathStep.tz - ent.z);
-              }
-            } else {
-              ent.botDir = Math.atan2(pathStep.tx - ent.x, pathStep.tz - ent.z);
-            }
-
-            for (let d of doors) {
-              if (!d.isOpen && Math.abs(d.y - ent.y) < 2.5 && Math.hypot(d.x - ent.x, d.z - ent.z) < 2.6) {
-                toggleDoorState(d.id, true, true);
-              }
-            }
-
-            if (goal.id && Math.abs(goal.y - ent.y) < 2.2 && Math.hypot(goal.x - ent.x, goal.z - ent.z) < 2.25) {
-              applyCatch(goal.id, ent.id);
-              ent.investigateGoal = null;
-            }
-          }
-        }
-
-        const nx = ent.x + Math.sin(ent.botDir) * speed * dt;
-        const nz = ent.z + Math.cos(ent.botDir) * speed * dt;
-        const floorY = getSupportFloorY(nx, ent.y, nz);
-        const isStairStep = Math.abs(floorY - ent.y) > 0.05 && Math.abs(floorY - ent.y) <= 0.48;
-        const wallTestY = isStairStep ? Math.max(ent.y, floorY) : ent.y;
-
-        let blockedByShaft = false;
-        if (!inElev) {
-          for (let el of elevators) {
-            if (Math.abs(nx - el.x) < el.w / 2 - 0.1 && Math.abs(nz - el.z) < el.d / 2 - 0.1) {
-              if (Math.abs(el.currentY - wallTestY) > 0.5 || el.doorOpenAmount < 0.7) {
-                blockedByShaft = true;
+            for (let lk of hidingLockers) {
+              if (lk.noiseTimer > 0 && Math.abs(lk.y - bot.y) < 3.5 && Math.hypot(lk.x - bot.x, lk.z - bot.z) < 24) {
+                bot.investigateGoal = { id: null, x: lk.exitX, y: lk.y, z: lk.exitZ };
+                bot.investigateTimer = 5.0;
                 break;
               }
             }
           }
-        }
 
-        if (!blockedByShaft && Math.abs(nx) < 58 && Math.abs(nz) < 58 && !checkHorizontalCollision(nx, nz, wallTestY, 1.55) && floorY > -6.0 && Math.abs(floorY - ent.y) < 1.3) {
-          ent.x = nx;
-          ent.z = nz;
-          ent.y = floorY;
-          animateCharacterLimbs(ent, speed > 0.1, dt);
+          if (targetPos) {
+            bot.botGoalFloorY = null;
+            bot.investigateGoal = null;
+            bot.lookScanTimer = 0;
+            bot.botDir = Math.atan2(targetPos.x - bot.x, targetPos.z - bot.z);
+
+            if (minD < 2.4 && Math.abs(targetPos.y - bot.y) < 2.0) {
+              if (localPlayer.role === 'hider' && !localPlayer.caught && !localPlayer.inLockerId && Math.hypot(localPlayer.pos.x - bot.x, localPlayer.pos.z - bot.z) < 2.5) {
+                applyCatch(myId, bot.id);
+              } else {
+                const victim = botList.find(o => o.role === 'hider' && !o.inLocker && Math.hypot(o.x - bot.x, o.z - bot.z) < 2.5);
+                if (victim) applyCatch(victim.id, bot.id);
+              }
+            }
+          } else {
+            if (!bot.investigateGoal && bot.botElevCd <= 0 && Math.random() < 0.005) {
+              const occupiedLk = hidingLockers.find(lk =>
+                lk.occupiedBy && Math.abs(lk.y - bot.y) < 2.5 && Math.hypot(lk.x - bot.x, lk.z - bot.z) < 16
+              );
+              if (occupiedLk) {
+                bot.investigateGoal = { id: 'check_lk_' + occupiedLk.id, x: occupiedLk.exitX, y: occupiedLk.y, z: occupiedLk.exitZ, locker: occupiedLk };
+                bot.investigateTimer = 6.0;
+                setBotQuip(bot, '🚪 Подозрительный шкаф...', 3.0);
+              }
+            }
+
+            if (bot.investigateGoal) {
+              bot.investigateTimer -= dt;
+              const dGoal = Math.hypot(bot.investigateGoal.x - bot.x, bot.investigateGoal.z - bot.z);
+              if (dGoal < 1.6 || bot.investigateTimer <= 0) {
+                if (bot.investigateGoal.locker && bot.investigateGoal.locker.occupiedBy === myId) {
+                  setBotQuip(bot, '😈 НАШЁЛ ТЕБЯ В ШКАФУ!', 3.0);
+                  exitHidingLocker(true);
+                  applyCatch(myId, bot.id);
+                }
+                bot.investigateGoal = null;
+                bot.lookScanTimer = 1.6;
+              } else {
+                bot.botDir = Math.atan2(bot.investigateGoal.x - bot.x, bot.investigateGoal.z - bot.z);
+              }
+            } else if (bot.lookScanTimer > 0) {
+              bot.lookScanTimer -= dt;
+              isMoving = false;
+              bot.botDir += dt * 2.2;
+            } else {
+              if (!bot.patrolGoal || Math.hypot(bot.patrolGoal.x - bot.x, bot.patrolGoal.z - bot.z) < 2.4 || Math.abs(bot.patrolGoal.y - bot.y) > 2.5 || bot.botTimer <= 0) {
+                const sameFloorNodes = navWaypoints.filter(w => Math.abs(w.y - bot.y) < 2.2 && Math.hypot(w.x - bot.x, w.z - bot.z) > 6);
+                if (sameFloorNodes.length > 0) {
+                  bot.patrolGoal = sameFloorNodes[Math.floor(Math.random() * sameFloorNodes.length)];
+                } else {
+                  bot.patrolGoal = { x: (Math.random() - 0.5) * 80, y: bot.y, z: (Math.random() - 0.5) * 80 };
+                }
+                bot.botTimer = 5 + Math.random() * 4;
+              }
+              bot.botDir = Math.atan2(bot.patrolGoal.x - bot.x, bot.patrolGoal.z - bot.z);
+
+              if (bot.botElevCd <= 0 && Math.random() < 0.005) {
+                const floorNodes = navWaypoints.filter(w => w.type === 'stair_link' && Math.abs(w.y - bot.y) < 2.2);
+                if (floorNodes.length > 0) {
+                  const chosen = floorNodes[Math.floor(Math.random() * floorNodes.length)];
+                  bot.botGoalFloorY = chosen.linkData.toY;
+                  bot.investigateGoal = { id: chosen.id, x: chosen.x, y: chosen.y, z: chosen.z };
+                  bot.investigateTimer = 8.0;
+                }
+              }
+            }
+          }
         } else {
-          ent.botDir += (Math.random() > 0.5 ? 1 : -1) * (Math.PI * 0.65);
-          ent.botTimer = 1.2;
-          animateCharacterLimbs(ent, false, dt);
+          let seekerDist = 999;
+          let seekerX = 0, seekerZ = 0, seekerY = 0;
+
+          if (localPlayer.role === 'seeker') {
+            seekerDist = Math.hypot(localPlayer.pos.x - bot.x, localPlayer.pos.z - bot.z);
+            seekerX = localPlayer.pos.x; seekerZ = localPlayer.pos.z; seekerY = localPlayer.pos.y;
+          } else {
+            const sBot = botList.find(b => b.role === 'seeker');
+            if (sBot) {
+              seekerDist = Math.hypot(sBot.x - bot.x, sBot.z - bot.z);
+              seekerX = sBot.x; seekerZ = sBot.z; seekerY = sBot.y;
+            }
+          }
+
+          if (seekerDist < 19 && Math.abs(seekerY - bot.y) < 3.2) {
+            bot.crouching = false;
+            bot.botDir = Math.atan2(bot.x - seekerX, bot.z - seekerZ) + (Math.random() - 0.5) * 0.4;
+            speed = 5.7;
+
+            if (seekerDist > 7 && Math.random() < 0.04) {
+              const freeLk = hidingLockers.find(lk => !lk.occupiedBy && Math.abs(lk.y - bot.y) < 2 && Math.hypot(lk.x - bot.x, lk.z - bot.z) < 4.5);
+              if (freeLk) {
+                bot.inLocker = true;
+                bot.lockerTimer = 7.5;
+                bot.x = freeLk.x; bot.z = freeLk.z;
+                setLockerDoorVisual(freeLk.id, bot.id, true);
+                return;
+              }
+            }
+          } else if (isInsideDarkShadow(bot.x, bot.y, bot.z)) {
+            bot.crouching = true;
+            isMoving = false;
+            if (Math.random() < 0.008) bot.botDir += (Math.random() - 0.5) * 1.4;
+          } else {
+            bot.crouching = false;
+            if (bot.botTimer <= 0) {
+              bot.botTimer = 2.5 + Math.random() * 3.0;
+              let nearestShadow = null;
+              let bestD = 32;
+              for (let dz of darkShadowZones) {
+                if (Math.abs(dz.y - bot.y) < 2.2) {
+                  const d = Math.hypot(dz.x - bot.x, dz.z - bot.z);
+                  if (d < bestD) { bestD = d; nearestShadow = dz; }
+                }
+              }
+              if (nearestShadow && Math.random() < 0.72) {
+                bot.botDir = Math.atan2(nearestShadow.x - bot.x, nearestShadow.z - bot.z);
+              } else {
+                bot.botDir += (Math.random() - 0.5) * 2.4;
+              }
+            }
+          }
         }
 
-        ent.yaw = ent.botDir;
-        ent.mesh.position.set(ent.x, ent.y, ent.z);
-        ent.mesh.rotation.y = ent.yaw;
-        ent.mesh.scale.y = ent.crouching ? 0.62 : 1.0;
+        for (let d of doors) {
+          if (!d.isOpen && Math.abs(d.y - bot.y) < 2.2 && Math.hypot(d.x - bot.x, d.z - bot.z) < 2.6) {
+            toggleDoorState(d.id, true, true);
+          }
+        }
 
-        botList.push({
-          id: ent.id, name: ent.name, role: ent.role, caught: ent.caught,
-          x: ent.x, y: ent.y, z: ent.z, yaw: ent.yaw, crouching: ent.crouching
+        if (isMoving) {
+          const prevX = bot.x, prevZ = bot.z;
+          const bPos = new THREE.Vector3(bot.x + Math.sin(bot.botDir) * speed * dt, bot.y, bot.z + Math.cos(bot.botDir) * speed * dt);
+          resolveHorizontalCollisions(bPos, 0.42, 1.75, false);
+
+          if (Math.hypot(bPos.x - prevX, bPos.z - prevZ) < speed * dt * 0.25) {
+            bot.botDir += (Math.random() > 0.5 ? 1.4 : -1.4);
+            bot.patrolGoal = null;
+          }
+
+          bot.x = bPos.x;
+          bot.z = bPos.z;
+        }
+        bot.yaw = bot.botDir;
+
+        const stairLink = navWaypoints.find(w =>
+          w.type === 'stair_link' && Math.abs(w.y - bot.y) < 1.5 && Math.hypot(w.x - bot.x, w.z - bot.z) < 1.7
+        );
+        if (stairLink && bot.botElevCd <= 0 && (bot.botGoalFloorY === stairLink.linkData.toY || Math.random() < 0.14)) {
+          bot.x = stairLink.linkData.toX;
+          bot.y = stairLink.linkData.toY;
+          bot.z = stairLink.linkData.toZ;
+          bot.botElevCd = 7.0;
+          bot.botGoalFloorY = null;
+          bot.investigateGoal = null;
+        }
+
+        const gY = getGroundHeightUnder(bot.x, bot.z, bot.y + 0.5);
+        if (gY > -900) bot.y = gY;
+
+        bot.mesh.visible = !bot.inLocker;
+        bot.mesh.position.set(bot.x, bot.y, bot.z);
+        bot.mesh.rotation.y = bot.yaw;
+        bot.mesh.scale.y = bot.crouching ? 0.62 : 1.0;
+        animateCharacterLimbs(bot, isMoving, dt);
+
+        syncArray.push({
+          id: bot.id, name: bot.name, role: bot.role, caught: bot.caught,
+          x: bot.x, y: bot.y, z: bot.z, yaw: bot.yaw,
+          crouching: bot.crouching, invis: false, inLocker: bot.inLocker, phoneOpen: false
         });
       });
 
-      if (botList.length > 0) broadcast({ type: 'bots_sync', bots: botList });
+      if (Object.keys(connections).length > 0) {
+        broadcast({ type: 'bots_sync', bots: syncArray });
+      }
     }
 
     // =========================================================
-    // 9. ГЛАВНЫЙ ЦИКЛ ИГРЫ
+    // 9. ГЛАВНЫЙ ИГРОВОЙ ЦИКЛ (60 FPS)
     // =========================================================
     let lastTime = performance.now();
-    let netSyncAccum = 0;
-    let stepSoundAccum = 0;
-    let heartbeatAccum = 0;
+    let stepSoundTimer = 0;
+    let netSyncTimer = 0;
+    let hbTimer = 0;
 
-    function gameLoop(now) {
-      requestAnimationFrame(gameLoop);
+    function animate(now) {
+      requestAnimationFrame(animate);
       const dt = Math.min(0.05, (now - lastTime) / 1000);
       lastTime = now;
 
-      if (!gameActive) {
-        renderer.render(scene, camera);
-        return;
+      // Анимация башенного крана и снегопада
+      if (animatedCrane) {
+        animatedCrane.rotation.y = Math.sin(now * 0.00018) * 0.45;
       }
-
-      if (localPlayer.phoneCd > 0) {
-        localPlayer.phoneCd = Math.max(0, localPlayer.phoneCd - dt);
-        document.getElementById('phone-cd-lbl').textContent = localPlayer.phoneCd > 0 ? `КД: ${Math.ceil(localPlayer.phoneCd)}с` : 'Готов';
-      }
-
-      if (localPlayer.inLockerId) {
-        localPlayer.lockerOxygen -= dt;
-        const pct = Math.max(0, (localPlayer.lockerOxygen / 12.0) * 100);
-        document.getElementById('oxy-sec').textContent = Math.max(0, Math.ceil(localPlayer.lockerOxygen));
-        document.getElementById('oxy-bar-fill').style.width = pct + '%';
-        if (localPlayer.lockerOxygen <= 0) {
-          exitHidingLocker(true);
+      if (snowParticles) {
+        const arr = snowParticles.geometry.attributes.position.array;
+        for (let i = 1; i < arr.length; i += 3) {
+          arr[i] -= dt * 3.8;
+          if (arr[i] < 0) arr[i] = 35;
         }
+        snowParticles.geometry.attributes.position.needsUpdate = true;
       }
 
       doors.forEach(d => {
-        d.currentAngle += (d.targetAngle - d.currentAngle) * Math.min(1, dt * 10);
+        d.currentAngle += (d.targetAngle - d.currentAngle) * Math.min(1, dt * 11);
         d.pivot.rotation.y = d.baseRotY + d.currentAngle;
       });
 
       hidingLockers.forEach(lk => {
-        lk.currentDoorAngle += (lk.targetDoorAngle - lk.currentDoorAngle) * Math.min(1, dt * 10);
+        lk.currentDoorAngle += (lk.targetDoorAngle - lk.currentDoorAngle) * Math.min(1, dt * 12);
         lk.doorPivot.rotation.y = lk.baseRotY + lk.currentDoorAngle;
         if (lk.noiseTimer > 0) lk.noiseTimer = Math.max(0, lk.noiseTimer - dt);
       });
@@ -4267,62 +4573,10 @@
         if (pr.cooldown > 0) pr.cooldown = Math.max(0, pr.cooldown - dt);
       });
 
-      elevators.forEach(el => {
-        if (el.arrivalCooldown > 0) {
-          el.arrivalCooldown = Math.max(0, el.arrivalCooldown - dt);
-        }
-
-        const dy = el.targetY - el.currentY;
-        const moving = Math.abs(dy) > 0.02;
-
-        if (moving) {
-          el.doorOpenAmount = Math.max(0, el.doorOpenAmount - dt * 2.5);
-          if (el.doorOpenAmount === 0) {
-            const step = Math.sign(dy) * Math.min(Math.abs(dy), 3.6 * dt);
-            el.currentY += step;
-            el.mesh.position.y = el.currentY;
-            el.collider.minY = el.currentY - 0.5;
-            el.collider.maxY = el.currentY;
-
-            if (!localPlayer.caught && !localPlayer.inLockerId && Math.abs(localPlayer.pos.x - el.x) < el.w / 2 && Math.abs(localPlayer.pos.z - el.z) < el.d / 2 && Math.abs(localPlayer.pos.y - el.currentY) < 1.2) {
-              localPlayer.pos.y = el.currentY;
-            }
-          }
-        } else {
-          el.currentY = el.targetY;
-          el.mesh.position.y = el.currentY;
-          if (el.isBusy) {
-            el.isBusy = false;
-            el.arrivalCooldown = 2.0;
-          }
-          el.doorOpenAmount = Math.min(1, el.doorOpenAmount + dt * 2.0);
-        }
-
-        const cShift = el.doorOpenAmount * el.cLeafW * 0.88;
-        el.cLeftLeaf.position.z = -el.cLeafW / 2 - cShift;
-        el.cRightLeaf.position.z = el.cLeafW / 2 + cShift;
-
-        el.floorDoors.forEach(fd => {
-          const isCurrentFloor = !moving && Math.abs(el.currentY - fd.lvlY) < 0.08;
-          const openAmt = isCurrentFloor ? el.doorOpenAmount : 0;
-          fd.leftLeaf.position.z = fd.baseLeftZ - fd.openOffset * openAmt;
-          fd.rightLeaf.position.z = fd.baseRightZ + fd.openOffset * openAmt;
-          fd.collider.disabled = openAmt > 0.72;
-        });
-      });
-
       pickups.forEach(p => {
         if (p.active) {
           p.mesh.rotation.y += dt * 2.2;
           p.mesh.position.y = p.y + 0.85 + Math.sin(now * 0.004) * 0.12;
-          if (!localPlayer.caught && !localPlayer.inLockerId && !localPlayer.heldItem && Math.abs(p.y - localPlayer.pos.y) < 1.8 && Math.hypot(p.x - localPlayer.pos.x, p.z - localPlayer.pos.z) < 1.45) {
-            localPlayer.heldItem = p.type;
-            updateHeldItemUI();
-            AudioSys.pickup();
-            hidePickupLocal(p.id);
-            if (isHost) broadcast({ type: 'pickup_taken', pickupId: p.id });
-            else sendToHost({ type: 'pickup_taken', pickupId: p.id });
-          }
         } else {
           p.respawnTimer -= dt;
           if (p.respawnTimer <= 0) {
@@ -4335,19 +4589,14 @@
       for (let i = activeGadgets.length - 1; i >= 0; i--) {
         const g = activeGadgets[i];
         g.timer -= dt;
-        if (g.type === 'decoy') {
-          g.beepCd -= dt;
-          if (g.beepCd <= 0) {
-            g.beepCd = 1.6;
-            if (Math.hypot(g.x - localPlayer.pos.x, g.z - localPlayer.pos.z) < 28) AudioSys.decoyBeep();
-          }
-        } else if (g.type === 'disco') {
+        if (g.type === 'disco') {
           g.mesh.rotation.y += dt * 6;
           g.beatCd -= dt;
-          if (g.beatCd <= 0) {
-            g.beatCd = 0.65;
-            if (Math.hypot(g.x - localPlayer.pos.x, g.z - localPlayer.pos.z) < 25) AudioSys.discoBeat();
-          }
+          if (g.beatCd <= 0) { g.beatCd = 0.45; AudioSys.discoBeat(); }
+        }
+        if (g.type === 'decoy') {
+          g.beepCd -= dt;
+          if (g.beepCd <= 0) { g.beepCd = 0.9; AudioSys.decoyBeep(); }
         }
         if (g.timer <= 0) {
           mapGroup.remove(g.mesh);
@@ -4355,261 +4604,331 @@
         }
       }
 
-      if (localPlayer.speedBoost > 0) localPlayer.speedBoost -= dt;
-      if (localPlayer.invisTimer > 0) localPlayer.invisTimer -= dt;
-
-      if (gamePhase === 'hiding') {
-        phaseTimeLeft -= dt;
-        if (phaseTimeLeft <= 0) {
-          gamePhase = 'hunting';
-          phaseTimeLeft = matchConfig.huntTime;
-          if (seekerDomeMesh) seekerDomeMesh.visible = false;
-          AudioSys.siren();
-          showToast('🔥 ОХОТА НАЧАЛАСЬ! Водящий вышел на поиски!', '#f43f5e');
+      elevators.forEach(el => {
+        if (el.arrivalCooldown > 0) {
+          el.arrivalCooldown = Math.max(0, el.arrivalCooldown - dt);
         }
-        updatePhaseHUD();
-      } else if (gamePhase === 'hunting') {
-        if (matchConfig.huntTime > 0) {
+
+        const targetDoorOpen = el.isBusy ? 0 : 1;
+        el.doorOpenAmount += (targetDoorOpen - el.doorOpenAmount) * Math.min(1, dt * 7);
+
+        const cOffset = el.cLeafW * 0.88 * el.doorOpenAmount;
+        el.cLeftLeaf.position.z = -el.cLeafW / 2 - cOffset;
+        el.cRightLeaf.position.z = el.cLeafW / 2 + cOffset;
+
+        el.floorDoors.forEach(fd => {
+          const isCabinHere = !el.isBusy && Math.abs(el.currentY - fd.lvlY) < 0.25;
+          const fOpen = isCabinHere ? el.doorOpenAmount : 0;
+          fd.leftLeaf.position.z = fd.baseLeftZ - fd.openOffset * fOpen;
+          fd.rightLeaf.position.z = fd.baseRightZ + fd.openOffset * fOpen;
+          fd.collider.disabled = isCabinHere && el.doorOpenAmount > 0.72;
+        });
+
+        const diffY = el.targetY - el.currentY;
+        if (Math.abs(diffY) > 0.04) {
+          if (el.doorOpenAmount < 0.15) {
+            const stepY = Math.sign(diffY) * Math.min(Math.abs(diffY), 3.6 * dt);
+            el.currentY += stepY;
+            el.mesh.position.y = el.currentY;
+            el.collider.minY = el.currentY - 0.5;
+            el.collider.maxY = el.currentY;
+
+            if (Math.hypot(localPlayer.pos.x - el.x, localPlayer.pos.z - el.z) < 2.2 && Math.abs(localPlayer.pos.y - el.currentY) < 1.2) {
+              localPlayer.pos.y += stepY;
+            }
+          }
+        } else {
+          if (el.isBusy) {
+            el.currentY = el.targetY;
+            el.mesh.position.y = el.currentY;
+            el.collider.minY = el.currentY - 0.5;
+            el.collider.maxY = el.currentY;
+            el.isBusy = false;
+            el.arrivalCooldown = 2.0;
+          }
+        }
+      });
+
+      if (gameActive) {
+        if (localPlayer.phoneCd > 0) {
+          localPlayer.phoneCd = Math.max(0, localPlayer.phoneCd - dt);
+          document.getElementById('phone-cd-lbl').textContent = localPlayer.phoneCd > 0 ? `КД ${Math.ceil(localPlayer.phoneCd)}с` : 'Готов';
+        }
+
+        fpPhoneGroup.visible = localPlayer.phoneOpen && !localPlayer.caught;
+        if (fpPhoneGroup.visible) {
+          fpPhoneGroup.position.y = -0.18 + Math.sin(now * 0.005) * 0.005;
+        }
+
+        if (gamePhase === 'hiding') {
           phaseTimeLeft -= dt;
           if (phaseTimeLeft <= 0) {
-            if (isHost) {
+            gamePhase = 'hunting';
+            phaseTimeLeft = matchConfig.huntTime;
+            if (seekerDomeMesh) seekerDomeMesh.visible = false;
+            AudioSys.siren();
+            showToast('🔥 ОХОТА НАЧАЛАСЬ! Водящий вышел на поиски!', '#f43f5e');
+          }
+          updatePhaseHUD();
+        } else if (gamePhase === 'hunting') {
+          if (matchConfig.huntTime > 0) {
+            phaseTimeLeft -= dt;
+            if (phaseTimeLeft <= 0 && isHost) {
               const title = 'ПОБЕДА ПРЯЧУЩИХСЯ!';
-              const sub = 'Время вышло — выжившие перехитрили Водящего!';
+              const sub = 'Время вышло — выжившие победили!';
               broadcast({ type: 'round_end', title, subtitle: sub });
               finishRound(title, sub);
             }
           }
-        }
-        updatePhaseHUD();
-      }
-
-      let mx = input.moveX;
-      let mz = input.moveZ;
-      if (keys['KeyW'] || keys['ArrowUp']) mz -= 1;
-      if (keys['KeyS'] || keys['ArrowDown']) mz += 1;
-      if (keys['KeyA'] || keys['ArrowLeft']) mx -= 1;
-      if (keys['KeyD'] || keys['ArrowRight']) mx += 1;
-
-      const moveLen = Math.hypot(mx, mz);
-      if (moveLen > 1) { mx /= moveLen; mz /= moveLen; }
-
-      if (localPlayer.inLockerId) {
-        if (moveLen > 0.35) {
-          exitHidingLocker(false);
-        }
-      } else if (localPlayer.caught) {
-        const ghostSpeed = 12.0;
-        const forward = new THREE.Vector3(-Math.sin(localPlayer.yaw), 0, -Math.cos(localPlayer.yaw));
-        const right = new THREE.Vector3(Math.cos(localPlayer.yaw), 0, -Math.sin(localPlayer.yaw));
-        const wish = new THREE.Vector3().addScaledVector(forward, -mz).addScaledVector(right, mx);
-
-        localPlayer.pos.x = Math.max(-58, Math.min(58, localPlayer.pos.x + wish.x * ghostSpeed * dt));
-        localPlayer.pos.z = Math.max(-58, Math.min(58, localPlayer.pos.z + wish.z * ghostSpeed * dt));
-        if (keys['Space']) localPlayer.pos.y = Math.min(14, localPlayer.pos.y + 8 * dt);
-        if (keys['ShiftLeft'] || keys['KeyC']) localPlayer.pos.y = Math.max(-5.5, localPlayer.pos.y - 8 * dt);
-      } else {
-        const wantSprint = (keys['ShiftLeft'] || input.sprint) && moveLen > 0.2 && !localPlayer.crouching && localPlayer.stamina > 6;
-        if (wantSprint) localPlayer.stamina = Math.max(0, localPlayer.stamina - 24 * dt);
-        else localPlayer.stamina = Math.min(100, localPlayer.stamina + 18 * dt);
-        document.getElementById('stamina-bar').style.width = localPlayer.stamina + '%';
-
-        let speed = localPlayer.role === 'seeker' ? 7.2 : 6.1;
-        if (localPlayer.crouching) speed = 3.2;
-        else if (wantSprint) speed *= 1.42;
-        if (localPlayer.speedBoost > 0) speed *= 1.38;
-
-        const forward = new THREE.Vector3(-Math.sin(localPlayer.yaw), 0, -Math.cos(localPlayer.yaw));
-        const right = new THREE.Vector3(Math.cos(localPlayer.yaw), 0, -Math.sin(localPlayer.yaw));
-        const wish = new THREE.Vector3().addScaledVector(forward, -mz).addScaledVector(right, mx);
-
-        const bodyH = localPlayer.crouching ? 0.92 : 1.72;
-        const nextX = localPlayer.pos.x + wish.x * speed * dt;
-        const nextZ = localPlayer.pos.z + wish.z * speed * dt;
-
-        const targetFloorX = getSupportFloorY(nextX, localPlayer.pos.y, localPlayer.pos.z);
-        const stepUpX = targetFloorX - localPlayer.pos.y;
-        if (Math.abs(nextX) < 58 && stepUpX <= 0.48 && !checkHorizontalCollision(nextX, localPlayer.pos.z, Math.max(localPlayer.pos.y, targetFloorX), bodyH)) {
-          localPlayer.pos.x = nextX;
+          updatePhaseHUD();
         }
 
-        const targetFloorZ = getSupportFloorY(localPlayer.pos.x, localPlayer.pos.y, nextZ);
-        const stepUpZ = targetFloorZ - localPlayer.pos.y;
-        if (Math.abs(nextZ) < 58 && stepUpZ <= 0.48 && !checkHorizontalCollision(localPlayer.pos.x, nextZ, Math.max(localPlayer.pos.y, targetFloorZ), bodyH)) {
-          localPlayer.pos.z = nextZ;
-        }
+        if (localPlayer.speedBoost > 0) localPlayer.speedBoost = Math.max(0, localPlayer.speedBoost - dt);
+        if (localPlayer.invisTimer > 0) localPlayer.invisTimer = Math.max(0, localPlayer.invisTimer - dt);
 
-        if (gamePhase === 'hiding' && localPlayer.role === 'seeker') {
-          const sx = mapSpawns.seeker[0], sz = mapSpawns.seeker[2];
-          const d = Math.hypot(localPlayer.pos.x - sx, localPlayer.pos.z - sz);
-          if (d > 3.9) {
-            const a = Math.atan2(localPlayer.pos.z - sz, localPlayer.pos.x - sx);
-            localPlayer.pos.x = sx + Math.cos(a) * 3.9;
-            localPlayer.pos.z = sz + Math.sin(a) * 3.9;
-          }
-        }
-
-        localPlayer.velY -= 21 * dt;
-        localPlayer.pos.y += localPlayer.velY * dt;
-        const floorY = getSupportFloorY(localPlayer.pos.x, localPlayer.pos.y, localPlayer.pos.z);
-        if (localPlayer.pos.y <= floorY) {
-          localPlayer.pos.y = floorY;
-          localPlayer.velY = 0;
-          localPlayer.onGround = true;
-        }
-
-        if (moveLen > 0.2 && localPlayer.onGround && !localPlayer.crouching) {
-          stepSoundAccum += dt * (wantSprint ? 1.55 : 1.0);
-          if (stepSoundAccum > 0.46) {
-            stepSoundAccum = 0;
-            AudioSys.step();
-          }
-        }
-      }
-
-      const targetEyeY = localPlayer.pos.y + (localPlayer.inLockerId ? 1.55 : (localPlayer.crouching && !localPlayer.caught ? 0.85 : 1.65));
-      camera.position.x = localPlayer.pos.x;
-      camera.position.z = localPlayer.pos.z;
-      camera.position.y += (targetEyeY - camera.position.y) * Math.min(1, dt * 15);
-      camera.rotation.y = localPlayer.yaw;
-      camera.rotation.x = localPlayer.pitch;
-
-      fpPhoneGroup.visible = localPlayer.phoneOpen && !localPlayer.caught;
-      if (fpPhoneGroup.visible) {
-        fpPhoneGroup.position.y = -0.18 + Math.sin(now * 0.005) * 0.006;
-      }
-
-      const promptEl = document.getElementById('interact-prompt');
-      if (!localPlayer.caught) {
         if (localPlayer.inLockerId) {
-          promptEl.textContent = '[E / ✋] Выйти из шкафа';
-          promptEl.classList.remove('hidden');
-        } else {
-          let nearText = null;
-          if (localPlayer.role === 'hider') {
-            for (let lk of hidingLockers) {
-              if (!lk.occupiedBy && Math.abs(lk.y - localPlayer.pos.y) < 2.5 && Math.hypot(lk.x - localPlayer.pos.x, lk.z - localPlayer.pos.z) < 3.4) {
-                nearText = '[E / ✋] Спрятаться в шкаф (12с воздуха)';
-                break;
-              }
-            }
-          }
-          if (!nearText) {
-            for (let d of doors) {
-              if (Math.abs(d.y - localPlayer.pos.y) < 3.2 && Math.hypot(d.x - localPlayer.pos.x, d.z - localPlayer.pos.z) < 4.5) {
-                nearText = d.isOpen ? '[E / ✋] Закрыть дверь' : '[E / ✋] Открыть дверь';
-                break;
-              }
-            }
-          }
-          if (!nearText) {
-            for (let el of elevators) {
-              const inside = Math.hypot(el.x - localPlayer.pos.x, el.z - localPlayer.pos.z) < 3.5;
-              const atBtn = Math.hypot(el.frontX - localPlayer.pos.x, el.z - localPlayer.pos.z) < 3.4;
-              if (inside) {
-                nearText = el.isBusy ? '⏳ Лифт в движении...' : '[E / ✋] Поехать на следующий этаж';
-                break;
-              } else if (atBtn) {
-                nearText = el.isBusy ? '⏳ Лифт едет на вызов...' : '[E / ✋] Вызвать лифт на свой этаж';
-                break;
-              }
-            }
-          }
-          if (!nearText) {
-            for (let pr of interactiveProps) {
-              if (Math.abs(pr.y - localPlayer.pos.y) < 2.5 && Math.hypot(pr.x - localPlayer.pos.x, pr.z - localPlayer.pos.z) < 2.8) {
-                nearText = pr.prompt;
-                break;
-              }
-            }
-          }
-          if (nearText) {
-            promptEl.textContent = nearText;
-            promptEl.classList.remove('hidden');
-          } else {
-            promptEl.classList.add('hidden');
+          localPlayer.lockerOxygen -= dt;
+          const pct = Math.max(0, (localPlayer.lockerOxygen / 12.0) * 100);
+          document.getElementById('oxy-bar-fill').style.width = pct + '%';
+          document.getElementById('oxy-sec').textContent = Math.max(0, Math.ceil(localPlayer.lockerOxygen));
+          if (localPlayer.lockerOxygen <= 0) {
+            exitHidingLocker(true);
           }
         }
-      }
 
-      const vig = document.getElementById('heartbeat-vignette');
-      const stealthInd = document.getElementById('stealth-indicator');
-
-      if (localPlayer.role === 'hider' && !localPlayer.caught) {
-        let minSeekerDist = 999;
-        let seekerEntObj = null;
-
-        Object.values(remoteEntities).forEach(ent => {
-          if (ent.role === 'seeker' && Math.abs(ent.y - localPlayer.pos.y) < 3.8) {
-            const d = Math.hypot(ent.x - localPlayer.pos.x, ent.z - localPlayer.pos.z);
-            if (d < minSeekerDist) {
-              minSeekerDist = d;
-              seekerEntObj = ent;
-            }
+        let moveForward = 0, moveRight = 0;
+        if (!localPlayer.inLockerId) {
+          if (keys['KeyW'] || keys['ArrowUp']) moveForward += 1;
+          if (keys['KeyS'] || keys['ArrowDown']) moveForward -= 1;
+          if (keys['KeyD'] || keys['ArrowRight']) moveRight += 1;
+          if (keys['KeyA'] || keys['ArrowLeft']) moveRight -= 1;
+          if (joyState.active) {
+            moveForward -= joyState.dy;
+            moveRight += joyState.dx;
           }
-        });
+        }
 
-        const inShadow = darkShadowZones.some(z => Math.abs(z.y - localPlayer.pos.y) < 1.5 && Math.hypot(z.x - localPlayer.pos.x, z.z - localPlayer.pos.z) < z.r);
-        const isSpotted = seekerEntObj && canSeekerSpotTarget(seekerEntObj, {
-          x: localPlayer.pos.x, y: localPlayer.pos.y, z: localPlayer.pos.z,
-          caught: false, inLocker: !!localPlayer.inLockerId,
-          invis: localPlayer.invisTimer > 0, crouching: localPlayer.crouching
-        });
+        const len = Math.hypot(moveForward, moveRight);
+        if (len > 1) { moveForward /= len; moveRight /= len; }
 
-        if (isSpotted) {
-          stealthInd.className = 'stealth-spotted';
-          stealthInd.textContent = '🚨 ВАС ЗАМЕТИЛ ВОДЯЩИЙ!';
+        const forwardVec = new THREE.Vector3(-Math.sin(localPlayer.yaw), 0, -Math.cos(localPlayer.yaw));
+        const rightVec = new THREE.Vector3(Math.cos(localPlayer.yaw), 0, -Math.sin(localPlayer.yaw));
+        const wishDir = new THREE.Vector3()
+          .addScaledVector(forwardVec, moveForward)
+          .addScaledVector(rightVec, moveRight);
+
+        if (localPlayer.caught) {
+          const ghostSpeed = 12.0;
+          localPlayer.pos.addScaledVector(wishDir, ghostSpeed * dt);
+          if (keys['Space']) localPlayer.pos.y += 8.0 * dt;
+          if (keys['KeyC'] || keys['ControlLeft'] || keys['ShiftLeft']) localPlayer.pos.y -= 8.0 * dt;
+          localPlayer.pos.x = Math.max(-MAP_LIMIT, Math.min(MAP_LIMIT, localPlayer.pos.x));
+          localPlayer.pos.z = Math.max(-MAP_LIMIT, Math.min(MAP_LIMIT, localPlayer.pos.z));
+          localPlayer.pos.y = Math.max(-4.5, Math.min(28.0, localPlayer.pos.y));
+          camera.position.set(localPlayer.pos.x, localPlayer.pos.y + 1.5, localPlayer.pos.z);
+          camera.rotation.y = localPlayer.yaw;
+          camera.rotation.x = localPlayer.pitch;
         } else if (localPlayer.inLockerId) {
-          stealthInd.className = 'stealth-hidden';
-          stealthInd.textContent = '🚪 В ШКАФУ (НЕВИДИМ)';
-        } else if (localPlayer.invisTimer > 0) {
-          stealthInd.className = 'stealth-hidden';
-          stealthInd.textContent = `👻 НЕВИДИМОСТЬ (${Math.ceil(localPlayer.invisTimer)}с)`;
-        } else if (inShadow && localPlayer.crouching) {
-          stealthInd.className = 'stealth-hidden';
-          stealthInd.textContent = '🌑 СПРЯТАН ПОД СТОЛОМ / В ТЕНИ';
-        } else if (localPlayer.crouching) {
-          stealthInd.className = 'stealth-caution';
-          stealthInd.textContent = '🦆 ТИХИЙ ПРИСЕД';
+          const lk = hidingLockers.find(item => item.id === localPlayer.inLockerId);
+          if (lk) {
+            const cos = Math.cos(lk.rotY), sin = Math.sin(lk.rotY);
+            camera.position.set(lk.x + sin * 0.45, lk.y + 1.55, lk.z + cos * 0.45);
+            camera.rotation.y = localPlayer.yaw;
+            camera.rotation.x = localPlayer.pitch;
+          }
         } else {
-          stealthInd.className = 'stealth-caution';
-          stealthInd.textContent = '🏃 НА ВИДУ (СЛЫШНЫ ШАГИ)';
+          const wantsSprint = keys['ShiftLeft'] && len > 0.2 && !localPlayer.crouching && localPlayer.stamina > 5;
+          let speed = localPlayer.role === 'seeker' ? 6.5 : 5.6;
+          if (localPlayer.crouching) speed *= 0.52;
+          else if (wantsSprint) {
+            speed *= 1.48;
+            localPlayer.stamina = Math.max(0, localPlayer.stamina - 30 * dt);
+          } else {
+            localPlayer.stamina = Math.min(100, localPlayer.stamina + 20 * dt);
+          }
+          if (localPlayer.speedBoost > 0) speed *= 1.42;
+          document.getElementById('stamina-bar').style.width = localPlayer.stamina + '%';
+
+          localPlayer.pos.addScaledVector(wishDir, speed * dt);
+
+          const isSeekerLocked = (localPlayer.role === 'seeker' && gamePhase === 'hiding');
+          const playerH = localPlayer.crouching ? 1.05 : 1.75;
+          resolveHorizontalCollisions(localPlayer.pos, 0.42, playerH, isSeekerLocked);
+
+          localPlayer.velY -= 22.0 * dt;
+          localPlayer.pos.y += localPlayer.velY * dt;
+
+          const floorY = getGroundHeightUnder(localPlayer.pos.x, localPlayer.pos.z, localPlayer.pos.y + 0.5);
+          if (floorY > -900 && localPlayer.pos.y <= floorY && localPlayer.velY <= 0) {
+            localPlayer.pos.y = floorY;
+            localPlayer.velY = 0;
+            localPlayer.onGround = true;
+          } else {
+            localPlayer.onGround = false;
+          }
+
+          if (localPlayer.onGround && len > 0.2 && !localPlayer.crouching) {
+            stepSoundTimer -= dt * (wantsSprint ? 1.5 : 1.0);
+            if (stepSoundTimer <= 0) {
+              AudioSys.step();
+              stepSoundTimer = 0.42;
+            }
+          }
+
+          const eyeTarget = localPlayer.crouching ? 0.92 : 1.62;
+          camera.position.set(localPlayer.pos.x, localPlayer.pos.y + eyeTarget, localPlayer.pos.z);
+          camera.rotation.y = localPlayer.yaw;
+          camera.rotation.x = localPlayer.pitch;
+
+          if (!localPlayer.heldItem) {
+            for (let p of pickups) {
+              if (p.active && Math.abs(p.y - localPlayer.pos.y) < 1.8 && Math.hypot(p.x - localPlayer.pos.x, p.z - localPlayer.pos.z) < 1.5) {
+                localPlayer.heldItem = p.type;
+                updateHeldItemUI();
+                hidePickupLocal(p.id);
+                AudioSys.pickup();
+                const names = {
+                  banana: '🍌 Банановая кожура (брось под ноги Воде)',
+                  disco: '🪩 Диско-шар (заставит всех рядом танцевать!)',
+                  smoke: '💨 Дымовая шашка',
+                  decoy: '📻 Звуковая приманка',
+                  speed: '⚡ Энергетик',
+                  invis: '👻 Плащ-невидимка'
+                };
+                showToast(`Подобран предмет: ${names[p.type]} [G]`, '#facc15');
+                if (isHost) broadcast({ type: 'pickup_taken', pickupId: p.id });
+                else sendToHost({ type: 'pickup_taken', pickupId: p.id });
+                break;
+              }
+            }
+          }
         }
 
-        if (minSeekerDist < 16) {
-          const intensity = 1 - (minSeekerDist / 16);
-          vig.style.boxShadow = `inset 0 0 ${75 + intensity * 75}px rgba(225, 29, 72, ${intensity * 0.55})`;
-          heartbeatAccum += dt * (1.2 + intensity * 2.8);
-          if (heartbeatAccum > 1.0) {
-            heartbeatAccum = 0;
-            AudioSys.heartbeat();
+        const promptEl = document.getElementById('interact-prompt');
+        let promptText = '';
+        if (!localPlayer.caught) {
+          if (localPlayer.inLockerId) {
+            promptText = '[E / ✋] Выйти из шкафа';
+          } else {
+            if (localPlayer.role === 'hider') {
+              for (let lk of hidingLockers) {
+                if (Math.abs(lk.y - localPlayer.pos.y) < 2.5 && Math.hypot(lk.x - localPlayer.pos.x, lk.z - localPlayer.pos.z) < 3.4) {
+                  promptText = lk.occupiedBy ? '🚪 Шкаф занят' : '[E / ✋] Спрятаться в шкафу';
+                  break;
+                }
+              }
+            }
+            if (!promptText) {
+              for (let d of doors) {
+                if (Math.abs(d.y - localPlayer.pos.y) < 3.2 && Math.hypot(d.x - localPlayer.pos.x, d.z - localPlayer.pos.z) < 4.5) {
+                  promptText = d.isOpen ? '[E / ✋] Закрыть дверь' : '[E / ✋] Открыть дверь';
+                  break;
+                }
+              }
+            }
+            if (!promptText) {
+              for (let el of elevators) {
+                const insideCabin = Math.hypot(el.x - localPlayer.pos.x, el.z - localPlayer.pos.z) < 3.5;
+                const nearCallBtn = Math.hypot(el.frontX - localPlayer.pos.x, el.z - localPlayer.pos.z) < 3.4;
+                if (insideCabin) {
+                  promptText = el.isBusy ? '⏳ Лифт едет...' : '[E / ✋] Поехать на другой этаж';
+                  break;
+                } else if (nearCallBtn) {
+                  promptText = el.isBusy ? '⏳ Лифт в пути...' : '[E / ✋] Вызвать лифт';
+                  break;
+                }
+              }
+            }
+            if (!promptText) {
+              for (let pr of interactiveProps) {
+                if (Math.abs(pr.y - localPlayer.pos.y) < 2.5 && Math.hypot(pr.x - localPlayer.pos.x, pr.z - localPlayer.pos.z) < 2.8) {
+                  promptText = pr.prompt;
+                  break;
+                }
+              }
+            }
+          }
+        }
+        promptEl.textContent = promptText;
+        promptEl.classList.toggle('hidden', !promptText);
+
+        const vig = document.getElementById('heartbeat-vignette');
+        const stealthInd = document.getElementById('stealth-indicator');
+
+        if (localPlayer.role === 'hider' && !localPlayer.caught && gamePhase === 'hunting') {
+          let seekerEnt = null;
+          let minSeekerDist = 999;
+
+          Object.values(remoteEntities).forEach(ent => {
+            if (ent.role === 'seeker') {
+              const d = Math.hypot(ent.x - localPlayer.pos.x, ent.z - localPlayer.pos.z);
+              const dy = Math.abs(ent.y - localPlayer.pos.y);
+              if (dy < 3.5 && d < minSeekerDist) {
+                minSeekerDist = d;
+                seekerEnt = ent;
+              }
+            }
+          });
+
+          const inShadow = localPlayer.inLockerId || (localPlayer.crouching && isInsideDarkShadow(localPlayer.pos.x, localPlayer.pos.y, localPlayer.pos.z));
+          const inSmoke = isInsideSmoke(localPlayer.pos.x, localPlayer.pos.y, localPlayer.pos.z);
+          const hasLOS = seekerEnt ? hasLineOfSight(seekerEnt.x, seekerEnt.y, seekerEnt.z, localPlayer.pos.x, localPlayer.pos.y, localPlayer.pos.z) : false;
+
+          if (localPlayer.inLockerId) {
+            stealthInd.className = 'stealth-hidden';
+            stealthInd.textContent = '🚪 В ШКАФУ (НЕВИДИМ)';
+          } else if (hasLOS && !inSmoke && minSeekerDist < 22 && (!inShadow || minSeekerDist < 4.5)) {
+            stealthInd.className = 'stealth-spotted';
+            stealthInd.textContent = '🚨 ВОДЯЩИЙ ВАС ВИДИТ!';
+          } else if (inShadow || inSmoke || localPlayer.invisTimer > 0) {
+            stealthInd.className = 'stealth-hidden';
+            stealthInd.textContent = '👁 СКРЫТ В ТЕНИ';
+          } else {
+            stealthInd.className = 'stealth-caution';
+            stealthInd.textContent = '⚠️ НА ОТКРЫТОМ МЕСТЕ';
+          }
+
+          if (minSeekerDist < 18) {
+            const intensity = (1 - minSeekerDist / 18) * 0.65;
+            vig.style.boxShadow = `inset 0 0 110px rgba(225, 29, 72, ${intensity})`;
+            hbTimer -= dt * (1 + (1 - minSeekerDist / 18) * 2.5);
+            if (hbTimer <= 0) {
+              AudioSys.heartbeat();
+              hbTimer = 0.72;
+            }
+          } else {
+            vig.style.boxShadow = 'inset 0 0 90px rgba(225, 29, 72, 0)';
           }
         } else {
           vig.style.boxShadow = 'inset 0 0 90px rgba(225, 29, 72, 0)';
         }
+
+        updateBotsAI(dt);
+
+        netSyncTimer -= dt;
+        if (netSyncTimer <= 0) {
+          netSyncTimer = 0.05;
+          const myState = {
+            name: localPlayer.name, role: localPlayer.role, caught: localPlayer.caught,
+            x: localPlayer.pos.x, y: localPlayer.pos.y, z: localPlayer.pos.z,
+            yaw: localPlayer.yaw, crouching: localPlayer.crouching,
+            invis: localPlayer.invisTimer > 0, inLocker: !!localPlayer.inLockerId,
+            phoneOpen: localPlayer.phoneOpen
+          };
+          if (isHost) broadcast({ type: 'remote_state', id: myId, state: myState });
+          else sendToHost({ type: 'player_state', state: myState });
+        }
       } else {
-        vig.style.boxShadow = 'inset 0 0 90px rgba(225, 29, 72, 0)';
-      }
-
-      updateBots(dt);
-
-      netSyncAccum += dt;
-      if (netSyncAccum >= 0.05) {
-        netSyncAccum = 0;
-        const state = {
-          name: localPlayer.name, role: localPlayer.role, caught: localPlayer.caught,
-          x: localPlayer.pos.x, y: localPlayer.pos.y, z: localPlayer.pos.z,
-          yaw: localPlayer.yaw, crouching: localPlayer.crouching,
-          invis: localPlayer.invisTimer > 0, inLocker: !!localPlayer.inLockerId,
-          phoneOpen: localPlayer.phoneOpen
-        };
-        if (isHost) broadcast({ type: 'remote_state', id: myId, state });
-        else sendToHost({ type: 'player_state', state });
+        const angle = now * 0.00018;
+        camera.position.set(Math.cos(angle) * 48, 22, Math.sin(angle) * 48);
+        camera.lookAt(0, 4, -15);
       }
 
       renderer.render(scene, camera);
     }
 
-    requestAnimationFrame(gameLoop);
+    buildMegaMap('construction');
+    requestAnimationFrame(animate);
   </script>
 </body>
 </html>
